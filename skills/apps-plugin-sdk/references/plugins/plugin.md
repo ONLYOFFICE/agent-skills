@@ -67,10 +67,10 @@ getLanguage = () => currentLocale();
 
 Item labels are captured when the item is built, which is why factories are **functions returning a fresh object**, never module-level constants — a constant is built before `setLanguage` and keeps whatever language it initialised in.
 
-**A language change reloads the plugin rather than notifying it.** Switching the interface language drops every plugin and runs the whole sequence again — a fresh `import()` of the bundle as a *new* module, then `setLanguage`, then `onLoadCallback` — so labels come out translated with no work of yours. Opening Settings → Integration does the same. Two consequences, and neither is about text:
+**A language change reloads the plugin rather than notifying it.** Switching the interface language drops every plugin and runs the whole sequence again — a fresh `import()` of the bundle as a *new* module, then `setLanguage`, then `onLoadCallback` — so labels come out translated with no work of yours. Before portal 4.1, opening Settings → Integration does the same. Two consequences, and neither is about text:
 
 - **Module-scope state resets.** A cache, a counter, a `targetId` a menu click stored: gone, and any module variable a still-mounted surface closed over belongs to the previous copy of the module.
-- **Module-scope side effects accumulate.** The old instance is dropped without being told, and nothing calls a teardown the SDK does not have — so a `setInterval` or a `window` listener started at module scope or in `onLoadCallback` **keeps running**, and the reload starts a second one beside it. Every language switch and every visit to the Integration tab adds another. Start timers and listeners in a component effect, where the cleanup runs, and never at module scope.
+- **Module-scope side effects accumulate.** The old instance is dropped without being told, and nothing calls a teardown the SDK does not have — so a `setInterval` or a `window` listener started at module scope or in `onLoadCallback` **keeps running**, and the reload starts a second one beside it. Every language switch adds another, and before portal 4.1 so does every visit to the Integration tab. Start timers and listeners in a component effect, where the cleanup runs, and never at module scope.
 
 `nameLocale`/`descriptionLocale` in the manifest are separate — the portal reads those for the plugin list, under the locale `getLanguage()` returns, or under the interface language when the class has no `getLanguage()`. Components call `t()` at render time and follow the language on their own.
 
