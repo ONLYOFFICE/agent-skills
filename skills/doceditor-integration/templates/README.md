@@ -17,7 +17,7 @@ This mirrors the vendoring principle already applied to document files in [`temp
 
 1. Copy [`structure.md`](structure.md)'s tree into the target project, translated into the target language's file/folder conventions.
 2. Copy the six template files, fill in every `{{PLACEHOLDER}}`, delete the guidance comments from each.
-3. Implement each row of [`endpoints.md`](endpoints.md) against its port/use-case per `structure.md`, using the config/signature/callback reference files for exact field shapes - and the sibling `web-converter` skill for `/convert`'s.
+3. Implement each row of [`endpoints.md`](endpoints.md) against its port/use-case per `structure.md`, using the sibling `doceditor` skill and the official [Config](https://api.onlyoffice.com/docs/docs-api/usage-api/config.md), [Signature](https://api.onlyoffice.com/docs/docs-api/additional-api/signature.md) and [Callback handler](https://api.onlyoffice.com/docs/docs-api/usage-api/callback-handler.md) pages for exact field shapes - and the sibling `web-converter` skill for `/convert`'s.
 4. Run [`example-checklist.md`](../references/example-checklist.md) before calling the result done.
 
 **Exception - the whole stack is Next.js/React/TypeScript, backend included:** run `python3 scaffold.py <project-dir>` first; it produces a working file manager + editor page + JWT config + callback handlers already wired close to the five-endpoint contract. Treat its output as the starting point for steps 2-4 above - it still needs this skill's Definition of Done applied on top (the `/convert` route made reachable on its own per `example.md`'s Endpoints note, `JWT_SECRET` read from the environment with no hardcoded fallback, etc.), not skipped because it came from an official generator. This does not replace `example.md`'s Node.js/Express+EJS reference - that stays the path for a plain Node/Express request or one naming that stack directly; `create-app` is the path specifically when the request is Next.js/React/TypeScript **end to end**. A request naming React (or any other frontend framework) for the UI while asking for a *different* language on the backend never triggers this exception - see the note on `scaffold.py` above.
@@ -25,7 +25,3 @@ This mirrors the vendoring principle already applied to document files in [`temp
 ## Relationship to the rest of the skill
 
 This directory is a **derived artifact**, not a new source of rules - `architecture/hexagonal.md` and `infrastructure/*.md` remain authoritative. If a rule here and a prose guide ever disagree, the prose guide is right and this directory has drifted; fix the drift here, don't follow the stale copy.
-
-## Maintaining it
-
-Whenever `hexagonal.md`'s suggested layout or an `infrastructure/*.md` guide's checklist changes, re-check every file in this directory against it - these templates exist to save re-deriving that content each session, which only holds if they stay in sync with the guides they were derived from.

@@ -10,7 +10,6 @@
 * **Scope by deliverable:** Follow [`infrastructure/backend.md`](infrastructure/backend.md)'s decision table for what was actually generated. Backend-only -> run every backend-tagged phase/bullet below and skip the frontend-tagged ones entirely, don't stub them out. Backend + sample UI -> run both.
 * **Sample UI feature source:** When scope includes a UI, [`example.md`](./example.md)'s "Optional Sample UI" section is the enumeration Phase 1, Phase 3b, and Phase 4 test against - the file list's per-mode links and CRUD actions, the auto-convert flow, and every `editor.ejs` event handler are each independently in scope, not just whichever subset the generated UI happens to implement.
 * **Minimal Build:** Test exclusively the foundational integration parameters (`documentType`, `document.key`, `document.url`, `editorConfig.callbackUrl`) before validating optional customization structures.
-* **Fallback:** Check live docs only for edge cases a specific contract file already calls out (e.g. a JWT vector on the [Signature](https://api.onlyoffice.com/docs/docs-api/additional-api/signature.md) pages).
 
 ## Why Generated Integration Code Needs a Different Test Posture
 

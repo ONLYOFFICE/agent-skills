@@ -55,3 +55,5 @@ This skill decides *what* gets built and *how it's structured* - project layout,
 ## Maintaining it
 
 Every reference file is hand-synced against its own "Reference Documentation Map" links and the [`document-server-integration`](https://github.com/ONLYOFFICE/document-server-integration) sample repo. On every Docs API release: diff the changed live pages/repo against the matching reference file, update the fields/behavior that moved, and bump the version with `node tools/sync-sources.mjs --skill doceditor-integration --set-version <x.y.z>` (currently v8.2.0+).
+
+`templates/` is derived from `references/architecture/hexagonal.md` and `references/infrastructure/*.md`: whenever the suggested layout or an infrastructure guide's checklist changes, re-check every file in `templates/` against it.
