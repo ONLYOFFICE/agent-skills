@@ -21,9 +21,13 @@ RUN {{BUILD_COMMAND}}
 # ---- runtime stage ----
 FROM {{RUNTIME_BASE_IMAGE}}
 WORKDIR /app
-# Non-distroless bases: create the non-root user here instead of relying
-# on a pre-chowned directory copied from the builder.
-# RUN {{CREATE_NONROOT_USER_COMMAND}}
+# Non-distroless bases: create the non-root user and the storage directory
+# here. compose mounts a named volume at /data, and Docker seeds an empty
+# named volume with the owner of the image's own /data - one the image never
+# chowned comes up root-owned and every save fails with "permission denied".
+# Distroless/scratch: delete this line and use the builder-stage pattern
+# above with the COPY --chown line below.
+RUN {{CREATE_NONROOT_USER_COMMAND}} && mkdir -p /data && chown {{RUNTIME_UID}}:{{RUNTIME_GID}} /data
 COPY --from=builder {{BUILD_ARTIFACT_PATH}} {{RUNTIME_ARTIFACT_PATH}}
 # COPY --from=builder --chown={{RUNTIME_UID}}:{{RUNTIME_GID}} /app/data /data
 USER {{RUNTIME_USER}}
