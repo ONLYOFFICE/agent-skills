@@ -8,8 +8,6 @@ metadata:
 
 # Nginx Reverse Proxy Guidelines
 
-*Bare mentions of `api.md` and `callback/handler.md` below are the sibling **`doceditor`** skill's files, not ones in this directory.*
-
 ## When to Use
 
 Apply when writing or reviewing an `nginx.conf`/server block that:
@@ -74,7 +72,7 @@ If a backend framework already sets its own CORS headers (Express `cors()`, a Se
 
 ## CSP: the editor iframe needs an explicit `frame-src`
 
-A strict `default-src 'self'` Content-Security-Policy silently blocks the ONLYOFFICE editor from ever rendering, because `api.md`'s `DocsAPI.DocEditor` replaces the placeholder with an iframe pointed at the Document Server origin. That origin has to be named:
+A strict `default-src 'self'` Content-Security-Policy silently blocks the ONLYOFFICE editor from ever rendering, because [`DocsAPI.DocEditor`](https://api.onlyoffice.com/docs/docs-api/usage-api/doceditor.md) replaces the placeholder with an iframe pointed at the Document Server origin. That origin has to be named:
 
 ```nginx
 add_header Content-Security-Policy "default-src 'self'; frame-src 'self' https://your-documentserver-public-origin; script-src 'self' https://your-documentserver-public-origin; connect-src 'self' https://your-documentserver-public-origin wss://your-documentserver-public-origin;" always;
@@ -126,7 +124,7 @@ If a sub-path mount is genuinely required (e.g. only one port can be published),
 
 * **Rewrite the path correctly** - `proxy_pass` to the container's root with the subpath stripped (`rewrite ^/docserver/(.*)$ /$1 break;` ahead of `proxy_pass http://documentserver;`), and make sure every asset/script/API path the editor's own JS requests resolves back through the same subpath, not a bare root reference.
 * **Pass WebSocket upgrade headers** - `proxy_set_header Upgrade $http_upgrade;` and `proxy_set_header Connection "upgrade";` on the location(s) that proxy to Document Server. Without these, the editor still loads and looks fine, but real-time co-authoring's socket connection fails silently - the single most common "it works alone but breaks for two users" symptom in a proxied setup.
-* **Mind the two-address split** - the browser needs to resolve and reach this proxy's own public address for the Document Server origin (script tag, iframe, WebSocket), while the app's *backend* talks to Document Server over whatever internal address the compose network provides. Conflating them is the `ERR_NAME_NOT_RESOLVED` / `DocsAPI is not defined` failure `api.md`'s Bootstrap section describes, and the mirror-image problem on the callback side is `callback/handler.md`'s `url`-rewrite section. This proxy is usually where the "public" address in that split terminates.
+* **Mind the two-address split** - the browser needs to resolve and reach this proxy's own public address for the Document Server origin (script tag, iframe, WebSocket), while the app's *backend* talks to Document Server over whatever internal address the compose network provides. Conflating them is the `ERR_NAME_NOT_RESOLVED` / `DocsAPI is not defined` failure in [`doceditor`'s audit.md](../../../doceditor/references/audit.md)'s embedding rows, and the mirror-image problem on the callback side is the `url` rewrite in [`compose.md`](compose.md)'s address-split section. This proxy is usually where the "public" address in that split terminates.
 
 ## Docker/Compose Placement
 

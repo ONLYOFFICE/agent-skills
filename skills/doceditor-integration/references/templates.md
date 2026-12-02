@@ -13,7 +13,7 @@ Source of the **actual binary files** behind two things a generated sample commo
 
 ## Documentation Query Rules
 
-* **Baseline:** Per `api.md` - this guide is self-sufficient. `api.md` itself is the sibling **`doceditor`** skill's file, not one in this directory.
+* **Baseline:** This guide is self-sufficient.
 * **Fallback:** Check the live repo only if a locale a user needs is missing from the table below (the set grows over releases) or to confirm a specific file's current byte content before a re-vendor.
 
 ## Repository Layout

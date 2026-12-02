@@ -26,7 +26,7 @@ services:
       # FROM THE BROWSER" section explains why these must never be
       # conflated, and why your callback handler needs its own rewrite
       # step when a Document-Server-issued URL's origin matches the public
-      # one (see callback/handler.md's WithPublicOrigin pattern).
+      # one (the same section describes the rewrite).
       DOCUMENT_SERVER_URL: http://documentserver
     depends_on:
       documentserver:
