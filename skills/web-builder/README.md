@@ -6,7 +6,7 @@ The builder contract fails quietly in its own ways, several of them by looking l
 
 ## Installing it
 
-As part of the `onlyoffice` plugin - see [Install](../../README.md#install) in the root README. On its own: copy this directory to where your agent scans for skills (for example `~/.claude/skills/web-builder/`), or hand it `SKILL.md`.
+As part of the `onlyoffice-devtools` plugin - see [Install](../../README.md#install) in the root README. On its own: copy this directory to where your agent scans for skills (for example `~/.claude/skills/web-builder/`), or hand it `SKILL.md`.
 
 ## What it targets
 
@@ -19,7 +19,7 @@ This skill is a router plus two references: [`SKILL.md`](SKILL.md) links directl
 
 ## Relationship to `web-converter`, `doceditor` and `doceditor-integration`
 
-All ship together in the `onlyoffice` plugin. `web-converter` is "take file A, hand back file B"; this skill is "run this script, hand back the files it made" - the two services share a Document Server and a JWT scheme but not a request shape, and the most common builder bug is carrying converter habits over, so `SKILL.md` names the differences explicitly. A task that needs both (generate a docx, then convert it to PDF - though a script can `SaveFile("pdf", ...)` directly) draws on both skills.
+All ship together in the `onlyoffice-devtools` plugin. `web-converter` is "take file A, hand back file B"; this skill is "run this script, hand back the files it made" - the two services share a Document Server and a JWT scheme but not a request shape, and the most common builder bug is carrying converter habits over, so `SKILL.md` names the differences explicitly. A task that needs both (generate a docx, then convert it to PDF - though a script can `SaveFile("pdf", ...)` directly) draws on both skills.
 
 ## Maintaining it
 

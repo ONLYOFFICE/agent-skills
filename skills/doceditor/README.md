@@ -6,7 +6,7 @@ The API fails quietly in its own ways. A stale `document.key` reused across a sa
 
 ## Installing it
 
-As part of the `onlyoffice` plugin — see [Install](../../README.md#install) in the root README. On its own: copy this directory to where your agent scans for skills (for example `~/.claude/skills/doceditor/`), or hand it `SKILL.md`.
+As part of the `onlyoffice-devtools` plugin — see [Install](../../README.md#install) in the root README. On its own: copy this directory to where your agent scans for skills (for example `~/.claude/skills/doceditor/`), or hand it `SKILL.md`.
 
 ## What it targets
 
@@ -19,7 +19,7 @@ This skill is a router plus two references: [`SKILL.md`](SKILL.md) links directl
 
 ## Relationship to the sibling skills
 
-This skill is scoped to *using* the API correctly, wherever it's called from. `doceditor-integration` is the one that decides whether a whole sample app gets a UI, scaffolds its project layout, and tests the generated result end to end - it comes back to this skill for the API contract as it builds each piece. `web-converter` is the standalone Conversion API, with no editor session in the picture. All three ship together in the `onlyoffice` plugin, so a task that spans them (a full sample app with an auto convert on upload path, say) draws on all three without any of them duplicating another's content.
+This skill is scoped to *using* the API correctly, wherever it's called from. `doceditor-integration` is the one that decides whether a whole sample app gets a UI, scaffolds its project layout, and tests the generated result end to end - it comes back to this skill for the API contract as it builds each piece. `web-converter` is the standalone Conversion API, with no editor session in the picture. All three ship together in the `onlyoffice-devtools` plugin, along with `web-builder` for generating documents from a script, so a task that spans them (a full sample app with an auto convert on upload path, say) draws on all three without any of them duplicating another's content.
 
 ## Maintaining it
 
