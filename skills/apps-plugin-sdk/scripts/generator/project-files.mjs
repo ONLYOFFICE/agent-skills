@@ -126,7 +126,7 @@ The uploadable archive is \`dist/plugin.zip\`.
 
 ## Install
 
-Upload \`dist/plugin.zip\` in the portal under Settings → Integration → Plugins.
+Upload \`dist/plugin.zip\` in the portal under Developer Tools → Plugin SDK (portal 4.1) or Settings → Integration → Plugins (before 4.1).
 Bump \`version\` in \`package.json\` before every re-upload, otherwise the portal
 keeps serving the cached bundle and icons.
 
