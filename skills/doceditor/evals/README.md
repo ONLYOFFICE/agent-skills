@@ -10,7 +10,7 @@ The skill's whole claim is that it stops integrations from failing *quietly* - a
 
 | # | Name | SKILL.md section under strain | What it tests |
 |---|---|---|---|
-| 0 | `callback-retry-loop` | Callback handler core rules, Token in body | the callback contract read from a symptom, not a spec: the exact `{"error": 0}` body, the full status table, verification before the download, claims compared to the sibling root fields, a genuine failure still answering non-zero |
+| 0 | `callback-save-warning` | Callback handler core rules, Token in body | the callback contract read from a symptom, not a spec: the exact `{"error": 0}` body, the full status table, verification before the download, claims compared to the sibling root fields, a genuine failure still answering non-zero |
 | 1 | `audit-broken-embed` | DocEditor/Config core rules, Browser signature, the fault catalogue | reading someone else's integration: two symptoms traced to their real causes, the flat-config pollution and the browser-side secret found on the way, and the one file that's actually correct left alone |
 
 Two separate deliverables rather than one, so a failure in one doesn't darken the other's check. The Automation API and Methods pages aren't directly exercised by either remaining scenario - they're straightforward catalogs with no interesting failure mode to probe, unlike the callback/config/JWT contracts above.
