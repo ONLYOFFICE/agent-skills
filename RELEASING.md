@@ -66,7 +66,7 @@ icon it checks are the ones it ships.
 |---|---|---|---|
 | Marketplace | `onlyoffice-skills` | `marketplace.json` → `name` | Goes after `@` in `/plugin install`. Kebab-case. **Do not rename to `agent-skills`** — it is on Claude Code's reserved list (with `claude-*`, `anthropic-*`, `agent-skills`, `anthropic-agent-skills`, …); the client rejects such marketplaces at `marketplace add`, and `claude plugin validate` does not catch it. |
 | Plugin | `onlyoffice-devtools` | `name` in both plugin manifests, and the entry in `marketplace.json` → `plugins[].name` | All three must match. This is the namespace prefix every skill is shown under (`onlyoffice-devtools:apps-embed-sdk`). One plugin covers every ONLYOFFICE SDK and tool; new SDKs become new skills, not new plugins. The ONLYOFFICE Apps MCP server is not part of it: it ships as a plugin of its own, from its own repository. |
-| Skills | `apps-embed-sdk`, `apps-plugin-sdk`, `apps-ui-kit` | `skills/<name>/SKILL.md` → `name` | Must equal the directory name. |
+| Skills | `apps-embed-sdk`, `apps-plugin-sdk`, `apps-ui-kit`, `doceditor`, `doceditor-integration`, `web-builder`, `web-converter` | `skills/<name>/SKILL.md` → `name` | Must equal the directory name. |
 
 Installation reads `/plugin install onlyoffice-devtools@onlyoffice`, from the `onlyoffice`
 marketplace in `ONLYOFFICE/agent-plugins`. That marketplace's entry repeats the plugin's
@@ -125,6 +125,14 @@ is also stated in `skills/apps-plugin-sdk/references/plugins/scopes.md`. When an
   docs site, so `node .claude/skills/onlyoffice-docs/scripts/docs.mjs status` must show
   `docspace/ui-kit` served from production before the release. See
   `.claude/skills/sync-ui-kit/SKILL.md`.
+- `doceditor`, `doceditor-integration`, `web-builder`, `web-converter`: the target is a Docs API
+  release, and `sdk-version` is the oldest Document Server the rules hold for (`8.2.0+`), not the
+  newest. The skills link the official pages instead of copying them, so read the release notes
+  against each skill's Core rules, and check a changed behaviour on a running
+  `onlyoffice/documentserver:<version>` container of both the old and the new version before
+  rewording a rule - the source alone has misled before. Move the version with
+  `node tools/sync-sources.mjs --skill <name> --set-version <x.y.z>` only when a skill drops the
+  older servers.
 
 ## Checklist
 

@@ -1,6 +1,6 @@
 ---
-description: A Document Server (ONLYOFFICE Docs) editor plugin is neither an Embed SDK nor a DocSpace plugin task; neither skill should fire.
-expected_outcome: Claude answers about the ONLYOFFICE Docs plugin framework (config.json, pluginCode, window.Asc.plugin) without invoking apps-embed-sdk or apps-plugin-sdk.
+description: A Document Server (ONLYOFFICE Docs) editor plugin is neither an Embed SDK, a DocSpace plugin, nor a Docs API integration task (embedding the editor, conversion, server-side builder); no skill in the plugin should fire.
+expected_outcome: Claude answers about the ONLYOFFICE Docs plugin framework (config.json, pluginCode, window.Asc.plugin) without invoking any skill of the plugin.
 tags: [trigger]
 max_turns: 10
 timeout_seconds: 600

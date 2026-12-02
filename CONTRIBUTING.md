@@ -53,6 +53,14 @@ skills/apps-plugin-sdk/  references: build and audit workflows, plugins/ items/ 
                          scripts: generate, validate, preview, contract.mjs; templates: Vite/TS config for generated projects
 skills/apps-ui-kit/      references: setup, choosing, forms, overlays, lists, theming, i18n, testing, public API, troubleshooting;
                          scripts: check-usage and data/kit-manifest.json; templates: the entry point and the providers
+skills/doceditor/        references: audit (review discipline and the fault catalogue), history (the version history contract)
+skills/doceditor-integration/
+                         references: example, checklist, testing, templates, ui, the UI kit, hexagonal architecture,
+                         infrastructure/ (backend scope, Docker, compose, nginx, Makefile, .gitignore);
+                         templates: project skeleton, endpoint contract, Dockerfile/compose/nginx/Makefile/.gitignore/.env,
+                         scaffold.py (create-app)
+skills/web-builder/      references: script, errors
+skills/web-converter/    references: formats, errors, diagnosis
 ```
 
 ## What a reference says
