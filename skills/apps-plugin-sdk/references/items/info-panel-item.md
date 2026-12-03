@@ -25,4 +25,4 @@ Each field, with its type and a line, is on [`IInfoPanelItem`](https://api.onlyo
 - `itemId` compares ids as text, so `123` and `"123"` pick the same entry.
 - `subMenu.onClick` is not a click: the portal calls it itself on every selection change while the tab is open, with the id as a **number** (a third-party string id arrives as `NaN`), and ignores what it returns. A React tab reads the selection from `useCurrentFile()` instead.
 
-Renders after the portal's own tabs; ~337px wide and already scrolls — do not add a scroll container. No plugin tab on a multi-selection, in Trash, on the root folder, on a room template or anywhere in the AI agents section.
+Renders after the portal's own tabs and already scrolls — do not add a scroll container. The tab is ~337px wide by default, but on a desktop the person can drag the panel's inner edge out to 800px (the tab then ~737px), and the portal remembers that width: lay the tab out fluidly, with no fixed width, or a widened panel shows it as a narrow column with empty space beside it. No plugin tab on a multi-selection, in Trash, on the root folder, on a room template or anywhere in the AI agents section.
