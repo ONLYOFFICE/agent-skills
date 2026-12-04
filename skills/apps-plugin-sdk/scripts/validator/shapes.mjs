@@ -296,7 +296,7 @@ export class ShapeChecks extends Check {
     )
       this.error(
         "item",
-        `${where} has a developerToolsCard but appears does not list DeveloperTools - the card opens the item's Developer Tools page, so without that section the portal draws no card`,
+        `${where} has a developerToolsCard but appears does not list DeveloperTools - the portal draws no card for an item that Developer Tools does not show`,
       );
   }
 
