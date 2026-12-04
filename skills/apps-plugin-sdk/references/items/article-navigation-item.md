@@ -8,7 +8,7 @@ A whole screen of the plugin's own — a dashboard, a list, a workspace.
 | The loader reads | `getArticleNavigationItems()`, keyed by `key`, which is also the URL segment |
 | Role filter | `usersTypes` — [the filter field trap](common-fields.md#the-filter-field-trap) |
 | People and groups filter | `users`, `groups` — [below](#showing-the-entry-to-some-people-only) |
-| Surface | a full page at `/p/<key>` (under the section's path), `component`; with `dashboardCard`, also a card on the Home page ([below](#a-card-on-the-home-page)) |
+| Surface | a full page at `/p/<key>` (under the section's path), `component`; with `dashboardCard`, also a card on the Home page ([below](#a-card-on-the-home-page)); with `developerToolsCard`, a card on the Developer Tools overview ([below](#in-developer-tools)) |
 | `useCurrentFile()` | `null` |
 | Redraw after a change | `updateArticleNavigationItems` ([actions.md](../react/actions.md#changing-an-item-from-a-component)) |
 
@@ -16,10 +16,10 @@ A whole screen of the plugin's own — a dashboard, a list, a workspace.
 
 Each field, with its type and a line, is on [`IArticleNavigationItem`](https://api.onlyoffice.com/docspace/plugins-sdk/usage-sdk/coding-plugin/interfaces/items/IArticleNavigationItem.md), the sections on [`Section`](https://api.onlyoffice.com/docspace/plugins-sdk/usage-sdk/coding-plugin/enums/Section.md); what the portal does beyond it:
 
-- `key` is the last URL segment — `/p/<key>`, `/accounts/p/<key>` or `/portal-settings/p/<key>`. Keep it to letters, digits and hyphens: a portal before 4.1 puts the key in the address as is, so a `/`, `?` or `#` breaks the link (4.1 encodes it), and a `navigate` of the plugin's own to the page has to `encodeURIComponent` any other key.
+- `key` is the last URL segment — `/p/<key>`, `/accounts/p/<key>`, `/portal-settings/p/<key>` or `/developer-tools/p/<key>`. Keep it to letters, digits and hyphens: a portal before 4.1 puts the key in the address as is, so a `/`, `?` or `#` breaks the link (4.1 encodes it), and a `navigate` of the plugin's own to the page has to `encodeURIComponent` any other key.
 - A rename needs `updateArticleNavigationItem` + `updateArticleNavigationItems()`.
 - `component` is the whole page. `useCurrentFile()` is `null`; work from `useCurrentUser()` and `usePluginAPI()`.
-- `appears` restricts the entry to those sidebars **and** the page to their paths.
+- `appears` restricts the entry to those sidebars **and** the page to their paths. Left out, the entry is in Files, Accounts and Settings: Developer Tools takes only an item that lists it ([below](#in-developer-tools)).
 - `icon` must be an **SVG** asset: the sidebar inlines it as SVG markup, so a `.png` or `.jpg` draws an empty slot. It is drawn at 16×16 and recolored with the other entries — give it a `viewBox` (without one it is cropped, not scaled) and draw it in one color with filled shapes.
 
 A first-class entry beside Rooms and Documents; the page is a full section — own route, deep-linkable, the portal's header and sidebar around it, no folder context. An unknown key or a section not in `appears` redirects to the root. The scope for anything that is a **screen**: dashboards, lists, a plugin's own workspace.
@@ -39,7 +39,15 @@ Settings are one string of 4096 characters (255 before 4.1), so about 100 ids. P
 
 `dashboardCard` puts the page among the apps on the Home page as well, after the portal's own: the item's `label` as the title, its `icon` at 16px, `description` under them (the plugin's description from the manifest without one), and a button worded `buttonLabel` ("Open" without one). The button navigates to the page; with `onClick` it calls that instead, as a class-side callback whose returned `IMessage` is dispatched — so it [catches its own errors](../plugins/plugin.md#two-kinds-of-callback), and since nothing stops a second click while it runs, a slow one guards itself.
 
-The card goes to everyone who sees the entry — every filter above applies — and who can open its page: it links to the first section in `appears` (`Section.Files` without `appears`) that the person may enter. Files is open to everyone signed in, Accounts to the owner, full admins and room admins, Settings to the owner and full admins; a person who can open none of the listed sections gets no card. The card always carries the portal's *Enabled* badge. A portal before 4.1 ignores the field. For a block with content of its own on that page, use [`DashboardWidget`](dashboard-widget-item.md).
+The card goes to everyone who sees the entry — every filter above applies — and who can open its page: it links to the first section in `appears` (`Section.Files` without `appears`) that the person may enter. Files is open to everyone signed in, Accounts to the owner, full admins and room admins, Settings to the owner and full admins, Developer Tools as its visibility setting says ([below](#in-developer-tools)); a person who can open none of the listed sections gets no card. The card always carries the portal's *Enabled* badge. A portal before 4.1 ignores the field. For a block with content of its own on that page, use [`DashboardWidget`](dashboard-widget-item.md).
+
+## In Developer Tools
+
+`Section.DeveloperTools` puts the entry in the Developer Tools sidebar, in an *Integrations* group under the portal's own tools, and the page at `/developer-tools/p/<key>`. The section is **opt-in**: an item without `appears` stays out of it, so list it alone or beside the others (`appears: [Section.Settings, Section.DeveloperTools]`). Developer Tools is open to everyone but guests, or only to the owner and full admins once Settings → Security → *Developer Tools visibility* is off; the item's own filters apply on top.
+
+`developerToolsCard` puts a card on the Developer Tools overview, after the portal's own tools and drawn like them: the item's `label` as the title, its `icon` at 16px on a tinted square, `description` under them (the plugin's description from the manifest without one), and a link worded `buttonLabel` ("Open" without one). The link and the rest of the card open the item's Developer Tools page; with `onClick` they call that instead, a class-side callback exactly as on [`dashboardCard`](#a-card-on-the-home-page). The card links to that one section, so **without `Section.DeveloperTools` in `appears` there is no card** — the validator reports it. It carries no badge.
+
+A portal before 4.1 knows neither: the field is ignored, and an item whose `appears` lists only `Section.DeveloperTools` is shown nowhere.
 
 ## Where it renders
 

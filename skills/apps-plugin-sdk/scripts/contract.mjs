@@ -208,8 +208,11 @@ export const SCOPE_CONTRACT = {
 
 export const SCOPES = Object.keys(SCOPE_CONTRACT);
 
-/** The sections an ArticleNavigation or ArticleWidget item may be pinned to with `appears`. */
-export const SECTIONS = ["Files", "Accounts", "Settings"];
+/**
+ * The sections an ArticleNavigation or ArticleWidget item may be pinned to with `appears`.
+ * Developer Tools is opt-in: an item without `appears` stays in the other three.
+ */
+export const SECTIONS = ["Files", "Accounts", "Settings", "DeveloperTools"];
 
 /** The server's assetMaxCount. */
 const MAX_ASSETS = 10;

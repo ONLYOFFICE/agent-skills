@@ -68,9 +68,11 @@ const INVOCATIONS = {
   EventListener: (item) => (isFn(item.eventHandler) ? [["eventHandler", () => item.eventHandler()]] : []),
   InfoPanel: (item) => (isFn(item.subMenu?.onClick) ? [["subMenu.onClick", () => item.subMenu.onClick(1)]] : []),
   ArticleButton: () => [],
-  // The Home page card's button; without an onClick the card only navigates to the page.
+  // The buttons of the Home page and Developer Tools cards; without an onClick a card only navigates to the page.
   ArticleNavigation: (item) =>
-    isFn(item.dashboardCard?.onClick) ? [["dashboardCard.onClick", () => item.dashboardCard.onClick()]] : [],
+    ["dashboardCard", "developerToolsCard"]
+      .filter((card) => isFn(item[card]?.onClick))
+      .map((card) => [`${card}.onClick`, () => item[card].onClick()]),
   DashboardWidget: () => [],
   ProfileTab: () => [],
   ProfileField: () => [],

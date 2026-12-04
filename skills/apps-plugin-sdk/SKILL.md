@@ -68,7 +68,7 @@ A question that turns out to need a whole feature is better answered by building
 
 | They want | Scope | Visible surface |
 |---|---|---|
-| A whole screen of their own — a dashboard, a list, a workspace | [`ArticleNavigation`](references/items/article-navigation-item.md) | a full page, `component` |
+| A whole screen of their own — a dashboard, a list, a workspace; a tool for developers goes in Developer Tools, which takes only an item whose `appears` lists `Section.DeveloperTools` | [`ArticleNavigation`](references/items/article-navigation-item.md) | a full page, `component`; a card for it on Home (`dashboardCard`) or the Developer Tools overview (`developerToolsCard`) (portal 4.1) |
 | An action on a selected file, folder or room | [`ContextMenu`](references/items/context-menu-item.md) | none, or a modal it opens |
 | A "create new…" entry | [`MainButton`](references/items/main-button-item.md) | none, or a dialog it opens |
 | An entry point in the user's own profile menu | [`ProfileMenu`](references/items/profile-menu-item.md) | none — one item; what its click opens is up to you |

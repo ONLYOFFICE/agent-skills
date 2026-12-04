@@ -40,7 +40,7 @@ Every portal section is a route ending in `/filter`, and an entity is that route
 | A folder inside a room | the same shape with the folder's id — `/rooms/shared/{folderId}/filter?folder={folderId}` |
 | The Rooms list / the Archive | `/rooms/shared/filter` / `/rooms/archived/filter` |
 | My documents / Recent / Favourites / Trash | `/rooms/personal/filter` / `/recent/filter` / `/files/favorite/filter` / `/files/trash/filter` |
-| Your own `ArticleNavigation` page | `/p/{key}` — under `Section.Accounts` `/accounts/p/{key}`, under `Section.Settings` `/portal-settings/p/{key}` |
+| Your own `ArticleNavigation` page | `/p/{key}` — under `Section.Accounts` `/accounts/p/{key}`, under `Section.Settings` `/portal-settings/p/{key}`, under `Section.DeveloperTools` `/developer-tools/p/{key}` |
 | Your own `ProfileTab` | `/profile/p/{key}` |
 | A document, in the editor | **not a `navigate` path** — `/doceditor?fileId={id}` opened as a page load, [below](#opening-a-document-is-a-page-load) |
 

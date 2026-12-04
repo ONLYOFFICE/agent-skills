@@ -278,7 +278,7 @@ export class ShapeChecks extends Check {
       else if (item.appears.length === 0)
         this.error(
           "item",
-          `${where} appears is an empty array - the entry is shown in no section at all; leave appears out to show it in every section`,
+          `${where} appears is an empty array - the entry is shown in no section at all; leave appears out to show it in Files, Accounts and Settings`,
         );
       else
         for (const section of item.appears)
@@ -288,6 +288,16 @@ export class ShapeChecks extends Check {
               `${where} appears contains "${section}", which is not a Section value (${SECTIONS.join(", ")}) - it matches no section, so the entry is missing from the one it was meant for`,
             );
     }
+
+    if (
+      scope === "ArticleNavigation" &&
+      item.developerToolsCard !== undefined &&
+      !(Array.isArray(item.appears) && item.appears.includes("DeveloperTools"))
+    )
+      this.error(
+        "item",
+        `${where} has a developerToolsCard but appears does not list DeveloperTools - the card opens the item's Developer Tools page, so without that section the portal draws no card`,
+      );
   }
 
   /** A key that is also a page address should read as one URL segment. */

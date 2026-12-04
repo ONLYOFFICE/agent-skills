@@ -499,6 +499,41 @@ export default ({ workspace, check }) => {
     navCard.messageSummary,
   );
 
+  // --- Developer Tools: an opt-in section, and a card on its overview -----------
+
+  const devToolsCard = workspace.validateProject(
+    "nav-devtools-card",
+    {
+      pkg: manifestFor("nav-devtools-card", "FixtureNavDevToolsCard", { scopes: ["ArticleNavigation"] }),
+      bundle: mapScopePlugin({
+        field: "pages",
+        adder: "addArticleNavigationItem",
+        getter: "getArticleNavigationItems",
+        onLoadBody: `this.pages.set("fixture-nav-devtools-card-page", { key: "fixture-nav-devtools-card-page", label: "Page", icon: "logo.svg", component: () => null, appears: ["DeveloperTools"],
+      developerToolsCard: { async onClick() { return { actions: ["show-toast"] }; } } });
+    this.pages.set("fixture-nav-devtools-card-files", { key: "fixture-nav-devtools-card-files", label: "Files", icon: "logo.svg", component: () => null, appears: ["Files"], developerToolsCard: {} });
+    this.pages.set("fixture-nav-devtools-card-default", { key: "fixture-nav-devtools-card-default", label: "Default", icon: "logo.svg", component: () => null, developerToolsCard: {} });`,
+      }),
+      src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
+    },
+    "--invoke",
+  );
+
+  check(
+    "DeveloperTools is a Section value, and a Developer Tools card's onClick is invoked and checked like any click",
+    !devToolsCard.errorsMention('appears contains "DeveloperTools"') &&
+      devToolsCard.errorsMention('"fixture-nav-devtools-card-page" developerToolsCard.onClick returns action "show-toast" without toastProps'),
+    devToolsCard.messageSummary,
+  );
+
+  check(
+    "a developerToolsCard on an item whose appears leaves out DeveloperTools, or is left out, is an error, since the portal draws no card",
+    devToolsCard.errorsMention('"fixture-nav-devtools-card-files" has a developerToolsCard but appears does not list DeveloperTools') &&
+      devToolsCard.errorsMention('"fixture-nav-devtools-card-default" has a developerToolsCard but appears does not list DeveloperTools') &&
+      !devToolsCard.hasFindingMentioning('"fixture-nav-devtools-card-page" has a developerToolsCard'),
+    devToolsCard.messageSummary,
+  );
+
   const widgets = workspace.validateProject("dashboard-widget", {
     pkg: manifestFor("dashboard-widget", "FixtureWidget", { scopes: ["DashboardWidget"] }),
     bundle: mapScopePlugin({
