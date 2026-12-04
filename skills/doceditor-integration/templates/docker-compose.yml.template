@@ -26,7 +26,7 @@ services:
       # FROM THE BROWSER" section explains why these must never be
       # conflated, and why your callback handler needs its own rewrite
       # step when a Document-Server-issued URL's origin matches the public
-      # one (see callback/handler.md's WithPublicOrigin pattern).
+      # one (the same section describes the rewrite).
       DOCUMENT_SERVER_URL: http://documentserver
     depends_on:
       documentserver:
@@ -86,7 +86,11 @@ services:
       - "{{PUBLISHED_PORT}}:80"
       - "{{DOCUMENTSERVER_PUBLISHED_PORT}}:{{DOCUMENTSERVER_PUBLISHED_PORT}}"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      # nginx.conf.template holds http-level directives (map, server) with
+      # no events/http wrapper, so it goes in conf.d - mounted over the
+      # image's /etc/nginx/nginx.conf it fails with "map directive is not
+      # allowed here".
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       backend:
         condition: service_healthy

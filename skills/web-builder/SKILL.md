@@ -18,7 +18,7 @@ This is a standalone concern from its siblings. Turning an *existing* file into 
 1. Read [Document Builder API](https://api.onlyoffice.com/docs/docs-api/additional-api/document-builder-api.md) - the request and response fields, the async/sync/token/argument/multi-output/compare examples, and the error code table, all on one page.
 2. [Token in body - Document builder](https://api.onlyoffice.com/docs/docs-api/additional-api/signature/request/token-in-body.md#document-builder) covers JWT signing the request when the Document Server has token auth enabled.
 3. The script itself: [Script file](https://api.onlyoffice.com/docs/document-builder/using-cli/script-file.md) for its structure and syntax rules, [builder vs builderJS](https://api.onlyoffice.com/docs/document-builder/using-cli/overview.md#builder-vs-builderjs), [command line arguments](https://api.onlyoffice.com/docs/document-builder/using-cli/command-line-arguments.md) for the global `Argument` object the request's `argument` lands in, and the [Office JavaScript API](https://api.onlyoffice.com/docs/office-api/get-started/overview.md) for the `Api.*` calls that build content.
-4. **A detail these pages don't cover is a required lookup, not license to guess** - follow that page's own links, the [Document Builder index](https://api.onlyoffice.com/docs/document-builder/llms.txt), or [Basic concepts](https://api.onlyoffice.com/docs/docs-api/get-started/basic-concepts.md) generally, rather than filling a gap from memory. That goes double for Office API method names in the script: a misspelled or invented method fails the whole generation with `-3`.
+4. **A detail these pages don't cover is a required lookup, not license to guess** - follow that page's own links, the [Document Builder index](https://api.onlyoffice.com/docs/document-builder/llms.txt), or [Basic concepts](https://api.onlyoffice.com/docs/docs-api/get-started/basic-concepts.md) generally, rather than filling a gap from memory. That goes double for Office API method names in the script - look each one up in the [Office API index](https://api.onlyoffice.com/docs/office-api/llms.txt): a misspelled or invented method fails the whole generation with `-3`.
 
 ## Definition of done
 
@@ -33,7 +33,7 @@ The request `POST`s to `https://documentserver/docbuilder` with `url` pointing a
 - [Using Document Builder CLI - overview](https://api.onlyoffice.com/docs/document-builder/using-cli/overview.md) - `builder` vs `builderJS`, working with multiple files, `OpenTmpFile`, `GlobalVariable`
 - [Command line arguments](https://api.onlyoffice.com/docs/document-builder/using-cli/command-line-arguments.md) - the global `Argument` object the request's `argument` becomes
 - [Comparing documents](https://api.onlyoffice.com/docs/document-builder/using-cli/comparing-documents.md) - the `OpenTmpFile` + `CompareDocuments` pattern
-- [Office JavaScript API](https://api.onlyoffice.com/docs/office-api/get-started/overview.md) - the `Api` classes for text documents, spreadsheets, presentations, forms and PDF
+- [Office JavaScript API](https://api.onlyoffice.com/docs/office-api/get-started/overview.md) - the `Api` classes for text documents, spreadsheets, presentations, forms and PDF; its [index](https://api.onlyoffice.com/docs/office-api/llms.txt) lists every class and method page
 - [Supported formats](https://api.onlyoffice.com/docs/document-builder/get-started/supported-formats.md) - what `CreateFile`/`OpenFile`/`SaveFile` accept
 
 ## Core rules

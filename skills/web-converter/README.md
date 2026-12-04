@@ -6,7 +6,7 @@ The conversion contract fails quietly in its own ways: with JWT on, a parameter 
 
 ## Installing it
 
-As part of the `onlyoffice` plugin - see [Install](../../README.md#install) in the root README. On its own: copy this directory to where your agent scans for skills (for example `~/.claude/skills/web-converter/`), or hand it `SKILL.md`.
+As part of the `onlyoffice-devtools` plugin - see [Install](../../README.md#install) in the root README. On its own: copy this directory to where your agent scans for skills (for example `~/.claude/skills/web-converter/`), or hand it `SKILL.md`.
 
 ## What it targets
 
@@ -19,7 +19,7 @@ This skill is a router plus three references: [`SKILL.md`](SKILL.md) links direc
 
 ## Relationship to `doceditor` and `doceditor-integration`
 
-All three skills ship together in the `onlyoffice` plugin. `doceditor` covers the interactive Document Editor's own API contract - config payload, callback, JWT, Command Service - for wiring the editor into an app that already exists. `doceditor-integration` covers generating a whole sample/demo integration from scratch (scaffolding, UI, infra, testing), building each piece per `doceditor`'s contract and, for its `/convert` route, per this skill's. This skill covers standalone format conversion - a task shaped like "take file A, hand back file B," with no editor in the picture. A build that needs more than one (an editor with a legacy format auto convert on upload path, say) draws on the relevant skills together; none duplicates another's reference files.
+All four skills ship together in the `onlyoffice-devtools` plugin; `web-builder`, which generates a new document from a script, is the fourth. `doceditor` covers the interactive Document Editor's own API contract - config payload, callback, JWT, Command Service - for wiring the editor into an app that already exists. `doceditor-integration` covers generating a whole sample/demo integration from scratch (scaffolding, UI, infra, testing), building each piece per `doceditor`'s contract and, for its `/convert` route, per this skill's. This skill covers standalone format conversion - a task shaped like "take file A, hand back file B," with no editor in the picture. A build that needs more than one (an editor with a legacy format auto convert on upload path, say) draws on the relevant skills together; none duplicates another's reference files.
 
 ## Maintaining it
 

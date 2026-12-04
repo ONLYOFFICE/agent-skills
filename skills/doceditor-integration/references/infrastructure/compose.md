@@ -6,8 +6,6 @@ metadata:
   author: ONLYOFFICE
 ---
 
-*Bare mentions of `callback/handler.md` below are the sibling **`doceditor`** skill's file, not one in this directory.*
-
 ## When to Use
 
 Apply these guidelines when:
@@ -105,8 +103,8 @@ RUNNING AN ONLYOFFICE DOCUMENT SERVER + BACKEND LOCALLY IN COMPOSE
     configured values equal), and does real, identical work whenever a
     production deployment splits an internal address (private VPC,
     internal load balancer) from a public one the browser uses - not just
-    a dev-only shim. See `callback/handler.md`
-    for the full rationale and the `WithPublicOrigin` pattern.
+    a dev-only shim. Apply it to every URL Document Server hands the
+    backend to fetch - the callback's `url` and `changesurl` both.
 
 MAKING DOCUMENT SERVER REACHABLE LOCALLY (one command, on a fresh machine)
 ├── Ship a documentserver service in the compose file even when the
@@ -244,5 +242,5 @@ Flag these without being asked:
 
 * **The image each service builds from** -> [`docker.md`](docker.md) — Dockerfile checklist, base image selection, multi-stage patterns, Dockerfile-side security audit.
 * **Reverse proxy in front of this stack** -> [`nginx.md`](nginx.md).
-* **The `WithPublicOrigin` rewrite this stack's two-address split depends on** -> `callback/handler.md`.
+* **The callback `url` rewrite this stack's two-address split depends on** -> the address-split section above, and the `url` field on the official [Callback handler](https://api.onlyoffice.com/docs/docs-api/usage-api/callback-handler.md) page.
 * **Backend vs. sample-UI scope this compose file needs to reflect** -> [`backend.md`](backend.md).

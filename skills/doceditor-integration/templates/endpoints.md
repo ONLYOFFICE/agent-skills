@@ -2,13 +2,11 @@
 
 The routing surface for the Build task shape, in one table - implement each row against the linked file's exact schema; this table is the map, not the schema source. Maps one-to-one onto [`structure.md`](structure.md)'s `adapters/input/http/` folders.
 
-*Bare mentions of `api.md`, `configuration/config.md`, `configuration/document.md`, and `callback/handler.md` below are the sibling **`doceditor`** skill's files, not ones in this directory.*
-
 | Method | Path | Purpose | Required in | Required out | Schema / rules |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/editor` | Embeds `DocsAPI.DocEditor` for one file with the server-signed config | file id, mode, optional return URL for `onRequestClose` (and `goback.url`) | HTML page that loads the API script and constructs the editor | `api.md`, `configuration/config.md` |
-| `POST` | `/callback` | Editor callback (save, force-save, error, ...) | `status`, `url` (present only for `status` 2/6), a signed `token` | exactly `{"error": 0}` for every status this handler acted on | `callback/handler.md` |
-| `GET` | `/download` | Streams the stored file to Document Server | a token/query proving the request is Document Server's own fetch | file bytes | `configuration/document.md`'s `document.url` |
+| `GET` | `/editor` | Embeds `DocsAPI.DocEditor` for one file with the server-signed config | file id, mode, optional return URL for `onRequestClose` (and `goback.url`) | HTML page that loads the API script and constructs the editor | [DocEditor](https://api.onlyoffice.com/docs/docs-api/usage-api/doceditor.md), [Config](https://api.onlyoffice.com/docs/docs-api/usage-api/config.md) |
+| `POST` | `/callback` | Editor callback (save, force-save, error, ...) | `status`, `url` (present only for `status` 2/6), a signed `token` | exactly `{"error": 0}` for every status this handler acted on | [Callback handler](https://api.onlyoffice.com/docs/docs-api/usage-api/callback-handler.md) |
+| `GET` | `/download` | Streams the stored file to Document Server | a token/query proving the request is Document Server's own fetch | file bytes | [Document](https://api.onlyoffice.com/docs/docs-api/usage-api/config/document.md)'s `document.url` |
 | `POST` | `/upload` | Ingests a locally-uploaded file | multipart file, enforced size limit | stored file id/key | [`example.md`](../references/example.md) |
 | `POST` | `/convert` | Converts between formats via the Conversion API | `filetype`, `key`, `outputtype`, `url`, all inside the signed body token, `Accept: application/json` | converted file location, or the async poll's in-progress state (`endConvert: false`) | the sibling **`web-converter`** skill |
 

@@ -6,7 +6,7 @@ Generated integrations fail in their own ways: a sample UI that quietly ships a 
 
 ## Installing it
 
-As part of the `onlyoffice` plugin - see [Install](../../README.md#install) in the root README. On its own: copy this directory to where your agent scans for skills (for example `~/.claude/skills/doceditor-integration/`), or hand it `SKILL.md`.
+As part of the `onlyoffice-devtools` plugin - see [Install](../../README.md#install) in the root README. On its own: copy this directory to where your agent scans for skills (for example `~/.claude/skills/doceditor-integration/`), or hand it `SKILL.md`.
 
 ## What it targets
 
@@ -50,8 +50,10 @@ Unlike the sibling `doceditor` and `web-converter` skills, this one keeps a `ref
 
 ## Relationship to the sibling skills
 
-This skill decides *what* gets built and *how it's structured* - project layout, the backend/UI scope call, infra, testing. It is not the authority on whether any one piece is *correct*: the config payload, JWT signing, the callback contract, and the Command Service are the sibling **`doceditor`** skill's, and the Conversion API backing a generated `/convert` route is the sibling **`web-converter`** skill's. All three ship together in the `onlyoffice` plugin, so a full build draws on all three without any of them duplicating another's reference files.
+This skill decides *what* gets built and *how it's structured* - project layout, the backend/UI scope call, infra, testing. It is not the authority on whether any one piece is *correct*: the config payload, JWT signing, the callback contract, and the Command Service are the sibling **`doceditor`** skill's, and the Conversion API backing a generated `/convert` route is the sibling **`web-converter`** skill's. All three ship together in the `onlyoffice-devtools` plugin, along with `web-builder` for generating documents from a script, so a full build draws on all three without any of them duplicating another's reference files.
 
 ## Maintaining it
 
 Every reference file is hand-synced against its own "Reference Documentation Map" links and the [`document-server-integration`](https://github.com/ONLYOFFICE/document-server-integration) sample repo. On every Docs API release: diff the changed live pages/repo against the matching reference file, update the fields/behavior that moved, and bump the version with `node tools/sync-sources.mjs --skill doceditor-integration --set-version <x.y.z>` (currently v8.2.0+).
+
+`templates/` is derived from `references/architecture/hexagonal.md` and `references/infrastructure/*.md`: whenever the suggested layout or an infrastructure guide's checklist changes, re-check every file in `templates/` against it.

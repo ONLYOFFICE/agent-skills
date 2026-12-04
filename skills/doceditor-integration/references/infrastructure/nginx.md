@@ -8,8 +8,6 @@ metadata:
 
 # Nginx Reverse Proxy Guidelines
 
-*Bare mentions of `api.md` and `callback/handler.md` below are the sibling **`doceditor`** skill's files, not ones in this directory.*
-
 ## When to Use
 
 Apply when writing or reviewing an `nginx.conf`/server block that:
@@ -74,13 +72,17 @@ If a backend framework already sets its own CORS headers (Express `cors()`, a Se
 
 ## CSP: the editor iframe needs an explicit `frame-src`
 
-A strict `default-src 'self'` Content-Security-Policy silently blocks the ONLYOFFICE editor from ever rendering, because `api.md`'s `DocsAPI.DocEditor` replaces the placeholder with an iframe pointed at the Document Server origin. That origin has to be named:
+A strict `default-src 'self'` Content-Security-Policy silently blocks the ONLYOFFICE editor from ever rendering, because [`DocsAPI.DocEditor`](https://api.onlyoffice.com/docs/docs-api/usage-api/doceditor.md) replaces the placeholder with an iframe pointed at the Document Server origin. That origin has to be named:
 
 ```nginx
 add_header Content-Security-Policy "default-src 'self'; frame-src 'self' https://your-documentserver-public-origin; script-src 'self' https://your-documentserver-public-origin; connect-src 'self' https://your-documentserver-public-origin wss://your-documentserver-public-origin;" always;
 ```
 
 `connect-src` needs the `wss://` (or `ws://` in local dev) form too, not just `https://` - the editor's real-time co-authoring channel is a WebSocket to that same origin, and a CSP that only allows the `https://` scheme blocks it without ever blocking the initial page load, so the failure only shows up once two users try to co-edit.
+
+### This CSP also blocks the inline script that opens the editor
+
+`script-src` names no `'unsafe-inline'`, so an editor page that writes its signed config into an inline `<script>` and calls `new DocsAPI.DocEditor(...)` there never runs that script: `api.js` loads from the Document Server origin, `DocsAPI` is defined, and the page stays blank - no iframe, no failed request, nothing in the console but a `script-src-elem` violation. Serve that code as a same-origin script file instead - the backend renders `/editor.js?file=…` with the signed config in it, or a static script fetches the config from a JSON route - and keep the page itself free of inline script. Don't add `'unsafe-inline'` to make the inline version work; a per-response nonce is the only acceptable inline exception, and nginx can't mint one, so it would have to be the backend that sends this header.
 
 ### This CSP also blocks every inline style in the app's own pages - not just Document Server's
 
@@ -94,7 +96,7 @@ A session/auth cookie marked `Secure` is silently dropped by the browser over pl
 
 ## `client_max_body_size`
 
-The default (1MB) rejects realistic office documents outright with a `413` before the request even reaches the app. Size this above the largest file the integration is expected to accept - the upload route and, if conversion is proxied through here, the conversion request's own body - and keep it in an env-substituted value rather than a hardcoded number so it can be raised without editing the config file.
+The default (1MB) rejects realistic office documents outright with a `413` before the request even reaches the app. Size this above the largest file the integration is expected to accept - the upload route and, if conversion is proxied through here, the conversion request's own body - and keep it in an env-substituted value rather than a hardcoded number so it can be raised without editing the config file. Set it in the Document Server's own `server` block too: the editor uploads through it (an image inserted into a document), and there the 1MB default answers `413` for a file Document Server itself would accept.
 
 **The backend has its own body limit, and it has to match.** Every framework enforces one, and each spells sizes its own way - suffixes, units, or plain bytes - so a single value passed verbatim to both nginx and the backend breaks whichever side doesn't parse it. Keep one source of truth and convert it into each side's format (or keep two variables side by side in `.env.example`), then test an upload just under the limit through the proxy.
 
@@ -122,7 +124,7 @@ If a sub-path mount is genuinely required (e.g. only one port can be published),
 
 * **Rewrite the path correctly** - `proxy_pass` to the container's root with the subpath stripped (`rewrite ^/docserver/(.*)$ /$1 break;` ahead of `proxy_pass http://documentserver;`), and make sure every asset/script/API path the editor's own JS requests resolves back through the same subpath, not a bare root reference.
 * **Pass WebSocket upgrade headers** - `proxy_set_header Upgrade $http_upgrade;` and `proxy_set_header Connection "upgrade";` on the location(s) that proxy to Document Server. Without these, the editor still loads and looks fine, but real-time co-authoring's socket connection fails silently - the single most common "it works alone but breaks for two users" symptom in a proxied setup.
-* **Mind the two-address split** - the browser needs to resolve and reach this proxy's own public address for the Document Server origin (script tag, iframe, WebSocket), while the app's *backend* talks to Document Server over whatever internal address the compose network provides. Conflating them is the `ERR_NAME_NOT_RESOLVED` / `DocsAPI is not defined` failure `api.md`'s Bootstrap section describes, and the mirror-image problem on the callback side is `callback/handler.md`'s `url`-rewrite section. This proxy is usually where the "public" address in that split terminates.
+* **Mind the two-address split** - the browser needs to resolve and reach this proxy's own public address for the Document Server origin (script tag, iframe, WebSocket), while the app's *backend* talks to Document Server over whatever internal address the compose network provides. Conflating them is the `ERR_NAME_NOT_RESOLVED` / `DocsAPI is not defined` failure in [`doceditor`'s audit.md](../../../doceditor/references/audit.md)'s embedding rows, and the mirror-image problem on the callback side is the `url` rewrite in [`compose.md`](compose.md)'s address-split section. This proxy is usually where the "public" address in that split terminates.
 
 ## Docker/Compose Placement
 
