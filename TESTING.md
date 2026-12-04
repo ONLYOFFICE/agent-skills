@@ -8,7 +8,7 @@ change needs. There is no CI yet; this is the protocol it will run.
 | Layer | Command | Catches | Cost |
 |---|---|---|---|
 | Manifests and structure | `claude plugin validate . --strict` **and** `claude plugin validate skills --strict` | a broken `plugin.json` / `marketplace.json` (the first), a skill without frontmatter or with a bad `name` (the second — the first stops at the manifest and never reads a `SKILL.md`) | seconds |
-| Validator self-tests | `node skills/apps-embed-sdk/scripts/test-validator.mjs`, `node skills/apps-plugin-sdk/scripts/test-validator.mjs`, `node skills/apps-ui-kit/scripts/test-validator.mjs` | a rule the validators stopped enforcing; the apps-embed-sdk one also runs `sync-sources --check` and compares the validator's dictionaries with the pinned SDK (`--from <checkout at the tag or installed package>`, else an installed `@onlyoffice/docspace-sdk-js` up the directory chain); the apps-ui-kit one also runs `sync-ui-kit --check` | seconds |
+| Validator self-tests | `node skills/apps-embed-sdk/scripts/test-validator.mjs`, `node skills/apps-plugin-sdk/scripts/test-validator.mjs`, `node skills/apps-ui-kit/scripts/test-validator.mjs`, `node skills/doceditor-plugins/scripts/test-validator.mjs` | a rule the validators stopped enforcing; the apps-embed-sdk one also runs `sync-sources --check` and compares the validator's dictionaries with the pinned SDK (`--from <checkout at the tag or installed package>`, else an installed `@onlyoffice/docspace-sdk-js` up the directory chain); the apps-ui-kit one also runs `sync-ui-kit --check` | seconds |
 | Kit manifest | `node tools/sync-ui-kit.mjs --from <kit> --check` | a `skills/apps-ui-kit` manifest that no longer matches the kit's metadata — rerun with `--write`; needs a kit checkout or an installed package | seconds |
 | Docs script self-test | `node .claude/skills/onlyoffice-docs/scripts/test-docs.mjs` | the parsers behind the internal docs script, offline | seconds |
 | Plugin manifests | `node tools/check-manifests.mjs` | `plugin.json` and `.claude-plugin/plugin.json` disagreeing on a shared field, a marketplace entry or version out of step, an OpenAI listing over its length limits or naming an icon that is not there or that a directory would refuse | seconds |
@@ -29,6 +29,7 @@ claude plugin validate skills --strict
 node skills/apps-embed-sdk/scripts/test-validator.mjs
 node skills/apps-plugin-sdk/scripts/test-validator.mjs
 node skills/apps-ui-kit/scripts/test-validator.mjs
+node skills/doceditor-plugins/scripts/test-validator.mjs
 node .claude/skills/onlyoffice-docs/scripts/test-docs.mjs
 node tools/sync-sources.mjs --check
 node tools/check-manifests.mjs
@@ -36,7 +37,7 @@ node tools/build-plugin.mjs
 node tools/sync-ui-kit.mjs --from <kit> --check     # with a kit checkout or an installed package at hand
 ```
 
-All eight are offline and finish in seconds; a red one blocks the commit.
+All of them are offline and finish in seconds; a red one blocks the commit.
 
 **After a content change** to a skill (a rule, a reference passage, a description), add the
 cheap behaviour suite:
@@ -89,11 +90,11 @@ lists the cases and how each is graded. What to know before running it:
 ## The per-skill A/B protocol
 
 `skills/<name>/evals/` keeps the older, hand-graded protocol in skill-creator format: long
-scenarios with `[C]`/`[Q]` expectations (`evals.json`), the G1 admin-panel task with its
-39-checkpoint rubric, and twenty trigger messages per skill. Use it to iterate on a skill inside
-a session — the skill-creator plugin runs the with/without pairs and opens a viewer — and when a
-scenario is too long or too open-ended for a plugin-eval grader. Each directory's `README.md`
-has the steps and the results table; the trigger tests have a runner
+scenarios with their expectations (`evals.json`), and in some skills a hand-graded task with its
+rubric or trigger messages (`trigger-tests.md`). Use it to iterate on a skill inside a session —
+the skill-creator plugin runs the with/without pairs and opens a viewer — and when a scenario is
+too long or too open-ended for a plugin-eval grader.
+Each directory's `README.md` has the steps and the results table; the trigger tests have a runner
 (`node tools/run-triggers.mjs --skill <name> --model sonnet`) that the plugin suite's
 `tool_used: Skill` graders replace for the cases it covers.
 
