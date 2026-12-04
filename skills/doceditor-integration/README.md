@@ -50,7 +50,7 @@ Unlike the sibling `doceditor` and `web-converter` skills, this one keeps a `ref
 
 ## Relationship to the sibling skills
 
-This skill decides *what* gets built and *how it's structured* - project layout, the backend/UI scope call, infra, testing. It is not the authority on whether any one piece is *correct*: the config payload, JWT signing, the callback contract, and the Command Service are the sibling **`doceditor`** skill's, and the Conversion API backing a generated `/convert` route is the sibling **`web-converter`** skill's. All three ship together in the `onlyoffice-devtools` plugin, along with `web-builder` for generating documents from a script, so a full build draws on all three without any of them duplicating another's reference files.
+This skill decides *what* gets built and *how it's structured* - project layout, the backend/UI scope call, infra, testing. It is not the authority on whether any one piece is *correct*: the config payload, JWT signing, the callback contract, and the Command Service are the sibling **`doceditor`** skill's, and the Conversion API backing a generated `/convert` route is the sibling **`web-converter`** skill's. All ship together in the `onlyoffice-devtools` plugin, along with `web-builder` for generating documents from a script and `doceditor-plugins` for plugins that run inside the editor, so a full build draws on all three without any of them duplicating another's reference files.
 
 ## Maintaining it
 
