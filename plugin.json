@@ -19,7 +19,11 @@
     "iframe",
     "plugins",
     "react",
-    "document-management"
+    "document-management",
+    "docs-api",
+    "document-editor",
+    "document-builder",
+    "conversion"
   ],
   "extensions": {
     "com.openai": {

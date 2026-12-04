@@ -90,11 +90,11 @@ lists the cases and how each is graded. What to know before running it:
 ## The per-skill A/B protocol
 
 `skills/<name>/evals/` keeps the older, hand-graded protocol in skill-creator format: long
-scenarios with `[C]`/`[Q]` expectations (`evals.json`), the G1 admin-panel task with its
-39-checkpoint rubric, and twenty trigger messages per skill. Use it to iterate on a skill inside
-a session — the skill-creator plugin runs the with/without pairs and opens a viewer — and when a
-scenario is too long or too open-ended for a plugin-eval grader. Each directory's `README.md`
-has the steps and the results table; the trigger tests have a runner
+scenarios with their expectations (`evals.json`), and in some skills a hand-graded task with its
+rubric or trigger messages (`trigger-tests.md`). Use it to iterate on a skill inside a session —
+the skill-creator plugin runs the with/without pairs and opens a viewer — and when a scenario is
+too long or too open-ended for a plugin-eval grader.
+Each directory's `README.md` has the steps and the results table; the trigger tests have a runner
 (`node tools/run-triggers.mjs --skill <name> --model sonnet`) that the plugin suite's
 `tool_used: Skill` graders replace for the cases it covers.
 
