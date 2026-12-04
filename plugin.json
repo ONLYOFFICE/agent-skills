@@ -26,7 +26,7 @@
       "interface": {
         "displayName": "ONLYOFFICE Developer Tools",
         "shortDescription": "Build on the ONLYOFFICE SDKs",
-        "longDescription": "Skills that teach the agent to build on the ONLYOFFICE developer SDKs: embed ONLYOFFICE Apps (formerly DocSpace) into a web page with the Embed SDK, build and audit portal plugins with the Plugins SDK, and build React screens with the ONLYOFFICE UI kit. When a task matches, the agent loads the right skill, reads the SDK's documentation and types, applies the rules the documentation cannot state, and checks its work with the scripts the skill carries.",
+        "longDescription": "Skills that teach the agent to build on the ONLYOFFICE developer SDKs: embed ONLYOFFICE Apps (formerly DocSpace) into a web page with the Embed SDK, build and audit portal plugins with the Plugins SDK, build React screens with the ONLYOFFICE UI kit, wire the ONLYOFFICE Docs editor into an application with the Docs API or generate a whole sample integration around it, build plugins that run inside the Docs editors, and generate or convert documents server side with the Document Builder and Conversion APIs. When a task matches, the agent loads the right skill, reads the SDK's documentation and types, applies the rules the documentation cannot state, and checks its work with the scripts the skill carries.",
         "developerName": "Ascensio System SIA",
         "category": "Developer Tools",
         "capabilities": [],

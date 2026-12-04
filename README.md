@@ -34,7 +34,8 @@ Install the `onlyoffice-devtools` plugin from the ONLYOFFICE marketplace,
 `/plugin`, and the skills appear as `onlyoffice-devtools:apps-embed-sdk`,
 `onlyoffice-devtools:apps-plugin-sdk`, `onlyoffice-devtools:apps-ui-kit`,
 `onlyoffice-devtools:doceditor`, `onlyoffice-devtools:doceditor-integration`,
-`onlyoffice-devtools:web-builder` and `onlyoffice-devtools:web-converter`:
+`onlyoffice-devtools:doceditor-plugins`, `onlyoffice-devtools:web-builder` and
+`onlyoffice-devtools:web-converter`:
 
 ```
 /plugin marketplace add ONLYOFFICE/agent-plugins
@@ -96,13 +97,12 @@ script works on local files and stays offline, except for these:
   pages, OAuth discovery and the CSP allow-list endpoint. It sends no credentials and no request
   body.
 - **The documentation.** The agent reads the SDKs' pages on `api.onlyoffice.com`, the Embed SDK's
-  type definitions on `raw.githubusercontent.com`, and, when it weighs a dependency, its download
+  and the editor plugin API's type definitions on `raw.githubusercontent.com`, and, when it weighs a dependency, its download
   count on `api.npmjs.org`.
 - **`npm install`.** A plugin project that `apps-plugin-sdk` scaffolds, an application that
   `apps-ui-kit` adds the UI kit to, a project that `doceditor-integration` generates, and an editor
   plugin that `doceditor-plugins` sets up type checking for install their packages from the npm
-  registry. The agent runs the install in your project; the scripts
-  never do.
+  registry. The agent runs the install in your project; the scripts never do.
 - **`doceditor-integration/templates/scaffold.py`** runs `npx --yes @onlyoffice/create-app@1.0.0`,
   which downloads that package from the npm registry and writes a Next.js project into the
   directory named on its command line. The agent runs it only when the whole stack is
