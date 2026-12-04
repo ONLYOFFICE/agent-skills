@@ -4,7 +4,7 @@
 
 A review nobody asked to be a rewrite stays a review.
 
-- Run `node scripts/validate-plugin.mjs <plugin-dir>` first and read its findings as leads, not verdicts: a `warning` is something to confirm in the code.
+- Run `node "$SKILL/scripts/validate-plugin.mjs" <plugin-dir>` first and read its findings as leads, not verdicts: a `warning` is something to confirm in the code.
 - Report each finding as **symptom -> cause -> change**, ranked by what a user would hit first. Say what you checked and found sound - a review that only lists faults leaves the reader guessing what was looked at.
 - Do not report what is not there. A plugin that loads `plugins.js` from the absolute URL, answers every `onContextMenuShow`, and declares its click events is correct on those points even if it looks unusual.
 - Sweep every script, built bundles included, for code that leaves the plugin API: `\.parent\b`, `\.top\b`, `\.opener\b`, `\.frames\b`, `frameElement`, `contentWindow`, `Asc\.editor`, `\basc_\w+`. Search by the property, not `window.parent`: a bundler renames `window` (`e=window,r=e.parent`), and the spelled-out form then finds nothing. A hit in a library (`.parent()` in jQuery, `rect.top`) is not a finding.

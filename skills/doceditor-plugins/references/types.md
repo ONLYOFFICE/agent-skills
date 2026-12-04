@@ -59,4 +59,4 @@ export {};
 
 - Whether an event the code listens for is declared in `config.json` `"events"` - see [menus.md](menus.md) and [runtime.md](runtime.md).
 - Calls in a branch for another editor in a multi-editor plugin, until that editor is in the union.
-- `config.json` itself - point it at the schema (`$schema`, [config.md](config.md)) and run `scripts/validate-plugin.mjs`.
+- `config.json` itself - point it at the schema (`$schema`, [config.md](config.md)) and run `$SKILL/scripts/validate-plugin.mjs`.

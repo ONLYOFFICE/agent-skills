@@ -16,7 +16,7 @@ The plugin framework is documented at [Plugins](https://api.onlyoffice.com/docs/
 1. **Discover first:** which editors (`word`, `cell`, `slide`, `pdf`), which kind (panel, right panel, modal window, background, context-menu/toolbar only), the lowest editor version it must run on, and whether the users have Community or Developer Edition. These decide fields in `config.json` and which API members exist.
 2. **Name the task shape** (table below) and read what it routes to.
 3. **A member you are not sure exists is a required lookup, not a guess** - the types and the docs pages are the authority; an invented `executeMethod` name or `Api` method fails only at run time, in the editor.
-4. Finish with `node scripts/validate-plugin.mjs <plugin-dir>` and fix every `error`.
+4. Finish with `node "$SKILL/scripts/validate-plugin.mjs" <plugin-dir>` and fix every `error`. `$SKILL` is the directory holding this file - `<repo>/skills/doceditor-plugins`, or `${CLAUDE_PLUGIN_ROOT}/skills/doceditor-plugins` when installed as a Claude Code plugin; resolve it to an absolute path once, the script is not on the project's path.
 
 | Shape | Sounds like | Path | Done when |
 | :--- | :--- | :--- | :--- |
