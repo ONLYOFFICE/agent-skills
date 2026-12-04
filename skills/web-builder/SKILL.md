@@ -11,7 +11,7 @@ metadata:
 
 Guidance for the **ONLYOFFICE Docs Document Builder API**: generating one or more files by having the Document Server run a `.js` builder script, via a single HTTP endpoint, with no editor session and no `config`/`editorConfig`/`events` payload involved. The official docs below are the field by field source; **Core rules** is what they don't say explicitly: the ways a request, a script or a response fails *quietly*. Detail that only some tasks need is in `references/`, routed from **References** below.
 
-This is a standalone concern from its siblings. Turning an *existing* file into another format is the **`web-converter`** skill (`/converter`, a different request and response shape - don't carry its habits over, see below). A live editing session is the **`doceditor`** skill, and generating a whole sample integration around the editor is **`doceditor-integration`**. Reach for this one when the task is "run this script, hand back the files it made".
+This is a standalone concern from its siblings. Turning an *existing* file into another format is the **`web-converter`** skill (`/converter`, a different request and response shape - don't carry its habits over, see below). A live editing session is the **`doceditor`** skill, and generating a whole sample integration around the editor is **`doceditor-integration`**. Office API code that a plugin runs inside an open editor (`callCommand`) is the **`doceditor-plugins`** skill. Reach for this one when the task is "run this script, hand back the files it made".
 
 ## How to use
 

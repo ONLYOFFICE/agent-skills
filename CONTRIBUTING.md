@@ -59,6 +59,8 @@ skills/doceditor-integration/
                          infrastructure/ (backend scope, Docker, compose, nginx, Makefile, .gitignore);
                          templates: project skeleton, endpoint contract, Dockerfile/compose/nginx/Makefile/.gitignore/.env,
                          scaffold.py (create-app)
+skills/doceditor-plugins/ references: config (kinds by editor version, icons, the marketplace), runtime (commands, methods,
+                         events, windows), menus (context menu and toolbar), types, audit; scripts: validate-plugin
 skills/web-builder/      references: script, errors
 skills/web-converter/    references: formats, errors, diagnosis
 ```

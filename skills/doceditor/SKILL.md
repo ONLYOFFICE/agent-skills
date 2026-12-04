@@ -1,6 +1,6 @@
 ---
 name: doceditor
-description: Guidance for the ONLYOFFICE Document Editor's own API contract (v8.2.0+) - embedding it via DocsAPI.DocEditor, assembling the config/document/editorConfig/events payload, implementing the callbackUrl handler, signing JWT tokens (browser, header, body), and calling the server to server Command Service. Use when wiring the editor into an app that already exists - the config object, the callback handler, JWT, force-save, version history. For generating a whole sample/demo integration from scratch (project scaffolding, a file-list UI, Docker/infra, the testing methodology), use the separate `doceditor-integration` skill instead. For standalone document format conversion with no editor session involved, use `web-converter`. For generating documents server side from a builder script, use `web-builder`.
+description: Guidance for the ONLYOFFICE Document Editor's own API contract (v8.2.0+) - embedding it via DocsAPI.DocEditor, assembling the config/document/editorConfig/events payload, implementing the callbackUrl handler, signing JWT tokens (browser, header, body), and calling the server to server Command Service. Use when wiring the editor into an app that already exists - the config object, the callback handler, JWT, force-save, version history. For generating a whole sample/demo integration from scratch (project scaffolding, a file-list UI, Docker/infra, the testing methodology), use the separate `doceditor-integration` skill instead. For standalone document format conversion with no editor session involved, use `web-converter`. For generating documents server side from a builder script, use `web-builder`. For a plugin that runs inside the editor (config.json, window.Asc.plugin), use `doceditor-plugins`.
 license: Apache-2.0
 metadata:
   author: ONLYOFFICE
@@ -11,10 +11,11 @@ metadata:
 
 The field by field reference is the official docs, linked directly below - **Core rules** covers what they don't say explicitly (the ways a request or response fails *quietly*). Detail that only some tasks need lives in `references/`, routed from the table below: [audit.md](references/audit.md) is a symptom - cause index with no official-docs equivalent, for reviewing code someone else wrote, and [history.md](references/history.md) is the version history contract.
 
-This skill is scoped to *using* the API correctly, wherever it's being called from - an existing backend, a route added to a larger app, a single page. Two adjacent concerns live in sibling skills instead of here:
+This skill is scoped to *using* the API correctly, wherever it's being called from - an existing backend, a route added to a larger app, a single page. Adjacent concerns live in sibling skills instead of here:
 
 - **Generating a whole sample/demo integration from scratch** - project scaffolding, the reusable-backend-vs-sample-UI decision, a UI built on ONLYOFFICE's UI kit, Docker/nginx/compose, hexagonal architecture, and the testing methodology for generated code - is the sibling **`doceditor-integration`** skill. Reach for that one when the task is "build me something I can click through," not just "wire the editor into what we have." It also carries the official React/Angular/Vue component walkthroughs.
 - **Standalone document format conversion**, no live editing session involved, is the sibling **`web-converter`** skill; **server-side document generation from a builder script** is the sibling **`web-builder`** skill.
+- **A plugin that runs inside the editor** - a `config.json`, an `index.html` with `window.Asc.plugin`, a toolbar button or context-menu item added to the editor itself - is the sibling **`doceditor-plugins`** skill.
 
 ## How to use
 

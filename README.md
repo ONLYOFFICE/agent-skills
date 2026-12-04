@@ -15,11 +15,12 @@ and checks its work with the scripts the skill carries.
 | [`apps-ui-kit`](skills/apps-ui-kit/README.md) | "a settings form like the portal's", "a dialog in the DocSpace style in our admin", "the kit's labels are blank" | Builds React 19 screens in your own application with the [ONLYOFFICE UI kit](https://api.onlyoffice.com/docspace/ui-kit/getting-started): picks the components, mounts the providers, uses the prop names the kit reads, checks the result | UI kit **4.0.1** |
 | [`doceditor`](skills/doceditor/README.md) | "open documents from our app in the ONLYOFFICE editor", "write the callback handler that saves edits", "why does the editor say the document could not be saved" | Wires the Document Editor into an existing application with the [Docs API](https://api.onlyoffice.com/docs/docs-api/get-started/basic-concepts): assembles the `DocsAPI.DocEditor` config, implements the `callbackUrl` handler, signs JWT tokens, calls the Command Service | Docs API **8.2.0+** |
 | [`doceditor-integration`](skills/doceditor-integration/README.md) | "a sample app we can click through and show the team", "integrate ONLYOFFICE with our service from zero", "a demo with a file list and the editor" | Generates a whole editor integration from scratch: project skeleton, a UI on the official editor components or the UI kit, Docker/nginx/compose, and the tests for the result, with each piece built per `doceditor` and `web-converter` | Docs API **8.2.0+** |
+| [`doceditor-plugins`](skills/doceditor-plugins/README.md) | "a button in the editor that inserts our signature block", "a right-click action on the selected text", "my context menu item shows up but clicking does nothing" | Builds, fixes and reviews plugins that run inside the editors with the [plugin API](https://api.onlyoffice.com/docs/plugins/get-started/overview.md): the `config.json` kind for the editor versions in use, commands and their data, events the editor actually delivers, context-menu and toolbar items; sets up type checking and validates the folder offline | Docs plugin API **10.0.0** |
 | [`web-builder`](skills/web-builder/README.md) | "generate an invoice from this order row", "fill the contract template from the database", "compare two documents into a tracked-changes result" | Generates documents, spreadsheets, presentations and PDFs server side with the [Document Builder API](https://api.onlyoffice.com/docs/docs-api/additional-api/document-builder-api): writes the builder script, passes data in through `argument`, signs the request, polls by the server-issued key | Docs API **8.2.0+** |
 | [`web-converter`](skills/web-converter/README.md) | "convert uploaded docx files to PDF", "a bulk csv-to-xlsx job", "why does conversion fail with -8" | Converts files between formats with the [Conversion API](https://api.onlyoffice.com/docs/docs-api/additional-api/conversion-api): validates the format pair, signs the request, polls with a stable key, maps each error code to its cause | Docs API **8.2.0+** |
 
 Every skill is a `SKILL.md` the agent reads whole and a `references/` folder it reads on demand.
-The `apps-*` skills add `scripts/` it runs — Node only, no dependencies; `doceditor-integration`
+The `apps-*` skills and `doceditor-plugins` add `scripts/` it runs — Node only, no dependencies; `doceditor-integration`
 adds `templates/` it copies from, one of them a Python script that runs ONLYOFFICE's own project
 generator. What reaches the network is listed under
 [What the skills run, send and fetch](#what-the-skills-run-send-and-fetch).
@@ -98,8 +99,9 @@ script works on local files and stays offline, except for these:
   type definitions on `raw.githubusercontent.com`, and, when it weighs a dependency, its download
   count on `api.npmjs.org`.
 - **`npm install`.** A plugin project that `apps-plugin-sdk` scaffolds, an application that
-  `apps-ui-kit` adds the UI kit to, and a project that `doceditor-integration` generates install
-  their packages from the npm registry. The agent runs the install in your project; the scripts
+  `apps-ui-kit` adds the UI kit to, a project that `doceditor-integration` generates, and an editor
+  plugin that `doceditor-plugins` sets up type checking for install their packages from the npm
+  registry. The agent runs the install in your project; the scripts
   never do.
 - **`doceditor-integration/templates/scaffold.py`** runs `npx --yes @onlyoffice/create-app@1.0.0`,
   which downloads that package from the npm registry and writes a Next.js project into the
@@ -123,7 +125,8 @@ script works on local files and stays offline, except for these:
   [REST API](https://api.onlyoffice.com/docspace/api-backend/get-started/basic-concepts)
 - [Docs API](https://api.onlyoffice.com/docs/docs-api/get-started/basic-concepts) ·
   [Document Builder API](https://api.onlyoffice.com/docs/docs-api/additional-api/document-builder-api) ·
-  [Conversion API](https://api.onlyoffice.com/docs/docs-api/additional-api/conversion-api)
+  [Conversion API](https://api.onlyoffice.com/docs/docs-api/additional-api/conversion-api) ·
+  [Plugins](https://api.onlyoffice.com/docs/plugins/get-started/overview)
 - Changing or adding a skill: [CONTRIBUTING.md](CONTRIBUTING.md); checking one:
   [TESTING.md](TESTING.md); releasing: [RELEASING.md](RELEASING.md).
 

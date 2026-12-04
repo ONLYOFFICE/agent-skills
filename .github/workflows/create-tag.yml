@@ -49,6 +49,7 @@ jobs:
           node skills/apps-embed-sdk/scripts/test-validator.mjs
           node skills/apps-plugin-sdk/scripts/test-validator.mjs
           node skills/apps-ui-kit/scripts/test-validator.mjs
+          node skills/doceditor-plugins/scripts/test-validator.mjs
           node .claude/skills/onlyoffice-docs/scripts/test-docs.mjs
           node tools/sync-sources.mjs --check
       - name: Build the plugin

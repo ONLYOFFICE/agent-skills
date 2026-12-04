@@ -68,7 +68,7 @@ icon it checks are the ones it ships.
 |---|---|---|---|
 | Marketplace | `onlyoffice-skills` | `marketplace.json` → `name` | Goes after `@` in `/plugin install`. Kebab-case. **Do not rename to `agent-skills`** — it is on Claude Code's reserved list (with `claude-*`, `anthropic-*`, `agent-skills`, `anthropic-agent-skills`, …); the client rejects such marketplaces at `marketplace add`, and `claude plugin validate` does not catch it. |
 | Plugin | `onlyoffice-devtools` | `name` in both plugin manifests, and the entry in `marketplace.json` → `plugins[].name` | All three must match. This is the namespace prefix every skill is shown under (`onlyoffice-devtools:apps-embed-sdk`). One plugin covers every ONLYOFFICE SDK and tool; new SDKs become new skills, not new plugins. The ONLYOFFICE Apps MCP server is not part of it: it ships as a plugin of its own, from its own repository. |
-| Skills | `apps-embed-sdk`, `apps-plugin-sdk`, `apps-ui-kit`, `doceditor`, `doceditor-integration`, `web-builder`, `web-converter` | `skills/<name>/SKILL.md` → `name` | Must equal the directory name. |
+| Skills | `apps-embed-sdk`, `apps-plugin-sdk`, `apps-ui-kit`, `doceditor`, `doceditor-integration`, `doceditor-plugins`, `web-builder`, `web-converter` | `skills/<name>/SKILL.md` → `name` | Must equal the directory name. |
 
 Installation reads `/plugin install onlyoffice-devtools@onlyoffice`, from the `onlyoffice`
 marketplace in `ONLYOFFICE/agent-plugins`. That marketplace's entry repeats the plugin's
@@ -135,6 +135,12 @@ is also stated in `skills/apps-plugin-sdk/references/plugins/scopes.md`. When an
   rewording a rule - the source alone has misled before. Move the version with
   `node tools/sync-sources.mjs --skill <name> --set-version <x.y.z>` only when a skill drops the
   older servers.
+- `doceditor-plugins`: the target is the newest editor release whose plugin API the skill
+  describes, as typed by `@onlyoffice/doceditor-plugin-types`; a rule that starts in an older
+  version names it. On an editor release, re-read the places `scripts/README.md` lists for the
+  validator's rules, update the references where a consequence changed, run
+  `node skills/doceditor-plugins/scripts/test-validator.mjs`, then
+  `node tools/sync-sources.mjs --skill doceditor-plugins --set-version <x.y.z>` and the README table.
 
 ## Checklist
 
@@ -146,7 +152,8 @@ Before tagging a release:
    has never checked a `SKILL.md`, which is most of what a release changes.
    `node tools/check-manifests.mjs` passes too: `validate` reads only the Claude manifest.
 2. `node skills/apps-embed-sdk/scripts/test-validator.mjs`,
-   `node skills/apps-plugin-sdk/scripts/test-validator.mjs` and
+   `node skills/apps-plugin-sdk/scripts/test-validator.mjs`,
+   `node skills/doceditor-plugins/scripts/test-validator.mjs` and
    `node skills/apps-ui-kit/scripts/test-validator.mjs` pass. Run the last one once more with
    `--kit-project <dir>`, naming a project that has the kit installed — the `apps-ui-kit` eval
    fixture after its install will do: that type-checks `skills/apps-ui-kit/templates/*` against the
