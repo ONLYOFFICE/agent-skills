@@ -23,20 +23,22 @@ public mirror. Two workflows in `.github/workflows/` turn a version bump into a 
 running on one side only:
 
 1. **`create-tag.yml`, on Gitea.** A push to `main` that changes `.claude-plugin/plugin.json`
-   runs `tools/check-manifests.mjs` and tags the commit `v<version>`, unless that tag exists.
-2. The mirror carries the tag to GitHub.
-3. **`release.yml`, on GitHub.** The tag checks that it matches the manifest's version, runs
-   the offline checks of [TESTING.md](TESTING.md), runs `tools/build-plugin.mjs`, then
-   - commits `dist/` as the next commit of the `plugin` branch, a history of
-     its own that holds the plugin and nothing else, and pushes it; a build identical to the
-     branch's tip is not committed again;
-   - zips `dist/` and creates the GitHub release `v<version>` with
-     `onlyoffice-devtools-<version>.zip` attached, the archive submitted to OpenAI's directory.
+   runs `tools/check-manifests.mjs`, and stops there if the tag `v<version>` exists. Otherwise it
+   runs the offline checks of [TESTING.md](TESTING.md) and `tools/build-plugin.mjs`, commits `dist/`
+   as the next commit of the `plugin` branch — a history of its own that holds the plugin and
+   nothing else; a build identical to the branch's tip is not committed again — and pushes that
+   commit and the tag `v<version>` in one atomic push: both land or neither does.
+2. The mirror carries the branch and the tag to GitHub.
+3. **`release.yml`, on GitHub.** The tag checks that it matches the manifest's version, builds
+   `dist/` again and fails unless the tip of `plugin` holds exactly that build, then zips `dist/`
+   and creates the GitHub release `v<version>` with `onlyoffice-devtools-<version>.zip` attached,
+   the archive submitted to OpenAI's directory. It pushes nothing.
 
 The `plugin` branch is what Anthropic's directory follows (*Branch or tag* in the developer
-portal) and what a marketplace entry outside this repository points at. It exists only on
-GitHub: a push mirror from Gitea that prunes refs missing on Gitea deletes it at the next sync,
-so the mirror must not prune, or must leave `plugin` alone.
+portal) and what a marketplace entry outside this repository points at. It is made on Gitea
+because the push mirror runs `git push --mirror`, which deletes from GitHub every ref missing on
+Gitea and cannot be told not to: a branch pushed to GitHub alone is gone at the next sync. Never
+push to `plugin` on GitHub directly, and never delete it on Gitea.
 
 ## What ships
 
@@ -66,7 +68,7 @@ icon it checks are the ones it ships.
 |---|---|---|---|
 | Marketplace | `onlyoffice-skills` | `marketplace.json` → `name` | Goes after `@` in `/plugin install`. Kebab-case. **Do not rename to `agent-skills`** — it is on Claude Code's reserved list (with `claude-*`, `anthropic-*`, `agent-skills`, `anthropic-agent-skills`, …); the client rejects such marketplaces at `marketplace add`, and `claude plugin validate` does not catch it. |
 | Plugin | `onlyoffice-devtools` | `name` in both plugin manifests, and the entry in `marketplace.json` → `plugins[].name` | All three must match. This is the namespace prefix every skill is shown under (`onlyoffice-devtools:apps-embed-sdk`). One plugin covers every ONLYOFFICE SDK and tool; new SDKs become new skills, not new plugins. The ONLYOFFICE Apps MCP server is not part of it: it ships as a plugin of its own, from its own repository. |
-| Skills | `apps-embed-sdk`, `apps-plugin-sdk`, `apps-ui-kit` | `skills/<name>/SKILL.md` → `name` | Must equal the directory name. |
+| Skills | `apps-embed-sdk`, `apps-plugin-sdk`, `apps-ui-kit`, `doceditor`, `doceditor-integration`, `doceditor-plugins`, `web-builder`, `web-converter` | `skills/<name>/SKILL.md` → `name` | Must equal the directory name. |
 
 Installation reads `/plugin install onlyoffice-devtools@onlyoffice`, from the `onlyoffice`
 marketplace in `ONLYOFFICE/agent-plugins`. That marketplace's entry repeats the plugin's
@@ -126,6 +128,20 @@ is also stated in `skills/apps-plugin-sdk/references/plugins/scopes.md`. When an
   docs site, so `node .claude/skills/onlyoffice-docs/scripts/docs.mjs status` must show
   `docspace/ui-kit` served from production before the release. See
   `.claude/skills/sync-ui-kit/SKILL.md`.
+- `doceditor`, `doceditor-integration`, `web-builder`, `web-converter`: the target is a Docs API
+  release, and `sdk-version` is the oldest Document Server the rules hold for (`8.2.0+`), not the
+  newest. The skills link the official pages instead of copying them, so read the release notes
+  against each skill's Core rules, and check a changed behaviour on a running
+  `onlyoffice/documentserver:<version>` container of both the old and the new version before
+  rewording a rule - the source alone has misled before. Move the version with
+  `node tools/sync-sources.mjs --skill <name> --set-version <x.y.z>` only when a skill drops the
+  older servers.
+- `doceditor-plugins`: the target is the newest editor release whose plugin API the skill
+  describes, as typed by `@onlyoffice/doceditor-plugin-types`; a rule that starts in an older
+  version names it. On an editor release, re-read the places `scripts/README.md` lists for the
+  validator's rules, update the references where a consequence changed, run
+  `node skills/doceditor-plugins/scripts/test-validator.mjs`, then
+  `node tools/sync-sources.mjs --skill doceditor-plugins --set-version <x.y.z>` and the README table.
 
 ## Checklist
 
@@ -137,7 +153,8 @@ Before tagging a release:
    has never checked a `SKILL.md`, which is most of what a release changes.
    `node tools/check-manifests.mjs` passes too: `validate` reads only the Claude manifest.
 2. `node skills/apps-embed-sdk/scripts/test-validator.mjs`,
-   `node skills/apps-plugin-sdk/scripts/test-validator.mjs` and
+   `node skills/apps-plugin-sdk/scripts/test-validator.mjs`,
+   `node skills/doceditor-plugins/scripts/test-validator.mjs` and
    `node skills/apps-ui-kit/scripts/test-validator.mjs` pass. Run the last one once more with
    `--kit-project <dir>`, naming a project that has the kit installed — the `apps-ui-kit` eval
    fixture after its install will do: that type-checks `skills/apps-ui-kit/templates/*` against the
@@ -161,20 +178,18 @@ Before tagging a release:
    `claude plugin eval . --json evals/results/release.json --threshold 0.8 --trust-plugin --no-publish --allow-tools Write Edit Bash WebFetch`
    (the `heavy` cases need the network for npm; run them once, `--tag heavy`). Pin `--model`
    and `--judge-model` in the notes so the number is reproducible. The per-skill A/B
-   protocols ([apps-embed-sdk](skills/apps-embed-sdk/evals/README.md),
-   [apps-plugin-sdk](skills/apps-plugin-sdk/evals/README.md),
-   [apps-ui-kit](skills/apps-ui-kit/evals/README.md)) are for iterating on a skill, not a
-   release gate.
+   protocols (`skills/<name>/evals/`) are for iterating on a skill, not a release gate.
 4. `version` in both plugin manifests and `metadata.version` in `marketplace.json` are bumped
    and equal (`node tools/check-manifests.mjs`).
 5. `metadata.sdk-version` in every `SKILL.md` matches the "Targets" column in the README.
 5a. `node tools/build-plugin.mjs` passes on the release commit, and
    `claude plugin validate dist --strict` and `claude plugin validate dist/skills --strict` pass
    on what it built.
-6. Merge into `main` on Gitea; `create-tag.yml` tags the merge commit `v<version>`. Once the
-   mirror has carried the tag, `release.yml` on GitHub publishes the `plugin` branch and the
+6. Merge into `main` on Gitea; `create-tag.yml` publishes the `plugin` branch and tags the merge
+   commit `v<version>`. Once the mirror has carried both, `release.yml` on GitHub creates the
    release: `git ls-remote https://github.com/ONLYOFFICE/agent-skills refs/heads/plugin refs/tags/v<version>`
-   lists both, and the release has the zip attached.
+   lists both, the tip of `plugin` says `built from v<version>`, and the release has the zip
+   attached.
 
 ## Not yet done
 
