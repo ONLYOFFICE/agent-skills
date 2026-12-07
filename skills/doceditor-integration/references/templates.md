@@ -7,8 +7,8 @@ Source of the **actual binary files** behind two things a generated sample commo
 ## Reference Documentation Map
 
 * **Repository:** https://github.com/ONLYOFFICE/document-templates
-* **New files location pattern:** `https://github.com/ONLYOFFICE/document-templates/raw/refs/heads/master/new/<locale/default>/<file>.<extension>`
-* **Sample files location pattern:** `https://github.com/ONLYOFFICE/document-templates/raw/refs/heads/master/sample/sample.<extension>`
+* **New files location pattern:** `https://github.com/ONLYOFFICE/document-templates/raw/refs/heads/master/new/{locale}/new.{extension}`, where `{locale}` is a locale folder such as `en-US`, or `default`
+* **Sample files location pattern:** `https://github.com/ONLYOFFICE/document-templates/raw/refs/heads/master/sample/sample.{extension}`
 * **Reference consumer (vendoring pattern to copy):** [document-server-integration's `docManager.js`](https://github.com/ONLYOFFICE/document-server-integration/blob/main/web/documentserver-example/nodejs/helpers/docManager.js) - its `createDemo(isSample, fileExt, ...)` reads from a locally vendored `public/assets/document-templates/{new,sample}/` tree, not a live fetch; its `getLang()` is the locale-resolution pattern in **Target Implementations** below.
 
 ## Documentation Query Rules
