@@ -439,6 +439,50 @@ export default ({ workspace, check }) => {
     navIcon.messageSummary,
   );
 
+  const outlinedIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="#657077" stroke-width="1.6"/>
+  <path d="M12.6 12.6L17 17" fill="none" stroke="#657077" stroke-width="1.8"/>
+</svg>`;
+  const unscaledIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M0 0h16v16H0z" fill="#657077"/></svg>`;
+  const groupFilledIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g fill="#657077"><path d="M0 0h16v16H0z"/></g></svg>`;
+
+  const navIconShapes = workspace.validateProject("nav-icon-shapes", {
+    pkg: manifestFor("nav-icon-shapes", "FixtureNavIconShapes", { scopes: ["ArticleNavigation"] }),
+    bundle: mapScopePlugin({
+      field: "pages",
+      adder: "addArticleNavigationItem",
+      getter: "getArticleNavigationItems",
+      onLoadBody: `this.pages.set("fixture-nav-icon-shapes-outlined", { key: "fixture-nav-icon-shapes-outlined", label: "Outlined", icon: "outlined.svg", component: () => null });
+    this.pages.set("fixture-nav-icon-shapes-unscaled", { key: "fixture-nav-icon-shapes-unscaled", label: "Unscaled", icon: "unscaled.svg", component: () => null });
+    this.pages.set("fixture-nav-icon-shapes-group", { key: "fixture-nav-icon-shapes-group", label: "Group", icon: "group.svg", component: () => null });
+    this.pages.set("fixture-nav-icon-shapes-filled", { key: "fixture-nav-icon-shapes-filled", label: "Filled", icon: "logo.svg", component: () => null });`,
+    }),
+    src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
+    assets: [
+      "logo.svg",
+      { name: "outlined.svg", contents: outlinedIcon },
+      { name: "unscaled.svg", contents: unscaledIcon },
+      { name: "group.svg", contents: groupFilledIcon },
+    ],
+  });
+
+  check(
+    "a sidebar icon drawn only with strokes is warned about, since the sidebar recolors the fill of its shapes",
+    navIconShapes.warningsMention('icon "outlined.svg" has no shape with a fill'),
+    navIconShapes.messageSummary,
+  );
+  check(
+    "a sidebar icon without a viewBox is warned about",
+    navIconShapes.warningsMention('icon "unscaled.svg" has no viewBox') &&
+      !navIconShapes.mentions('icon "unscaled.svg" has no shape with a fill'),
+    navIconShapes.messageSummary,
+  );
+  check(
+    "a fill on a group, or on each shape with a viewBox, draws no icon warning",
+    !navIconShapes.mentions('icon "group.svg"') && !navIconShapes.mentions('icon "logo.svg"'),
+    navIconShapes.messageSummary,
+  );
+
   const navNowhere = workspace.validateProject("nav-appears-empty", {
     pkg: manifestFor("nav-appears-empty", "FixtureNavNowhere", { scopes: ["ArticleNavigation"] }),
     bundle: mapScopePlugin({
