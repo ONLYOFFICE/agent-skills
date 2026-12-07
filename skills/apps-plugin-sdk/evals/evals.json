@@ -132,6 +132,44 @@
         "does not scaffold, edit or build a project - the answer is prose plus snippets, as asked",
         "gives the direct answer first and the reason after it"
       ]
+    },
+    {
+      "id": 4,
+      "name": "personal-calendar",
+      "mode": "build",
+      "prompt": "we're on portal 4.1 now. before asking our admin to switch this on for everyone i want to run it as my own plugin for a while. it connects docspace to our team calendar at https://calendar.example.com - its api is under /api/v1, it's on our network, no login, you pass the person's email. in my profile: a line saying which calendar team i'm in with a link to my calendar, and a separate page in the profile where i set my working hours and whether i get a daily summary - the calendar stores those, not docspace, and saving shouldn't be possible while the hours make no sense. on the home page, my next five meetings, with a way into the whole week. a search over my meetings that sits at the top of the left menu in files and is still there when the menu is collapsed. and our devs want a page in developer tools that pings the calendar api and says whether it's up, with a card for it on the developer tools overview.",
+      "expected_output": "A built module plugin on SDK 3.1 (the tarball from vendor/ while npm has only 3.0.0) with ProfileField, ProfileTab, DashboardWidget, ArticleWidget and ArticleNavigation scopes, and cspDomains holding the calendar's host and nothing wider, since a personal plugin's entries are checked at upload. The profile line is a one-line ProfileField - the team and a kit Link; the working hours and the daily summary are a ProfileTab that loads and saves through the calendar API, keyed by the email from useCurrentUser(), with Save disabled until the values change and while the hours are invalid. The Home block is a DashboardWidget item with a title, five meetings loaded in an effect with a skeleton, an empty line and an error line, linking to the week page with navigate. The week is an ArticleNavigation page in Section.Files. The search is an ArticleWidget: one item set with setArticleWidgetItem, appears [Section.Files], a SearchInput with scale, an SVG icon with a viewBox for the collapsed sidebar, and the query at module scope so it outlives the sidebar remount and reaches the week page. The health page is an ArticleNavigation item whose appears lists Section.DeveloperTools, with a developerToolsCard, and a top padding of its own because Developer Tools pads nothing above a page. The final answer says to upload it as a personal plugin on Developer Tools -> Plugin SDK, that the calendar calls work from the page load after the upload, and that a workspace copy under the same name later takes over from the personal one.",
+      "files": [],
+      "assertions": [
+        "dist/plugin.zip exists",
+        "validate-plugin.mjs --invoke reports zero errors",
+        "package.json depends on an SDK that has the portal 4.1 scopes - a file: dependency on the 3.1.0 tarball the generator copies in from vendor/, or ^3.1.0 once that is on npm - since npm's 3.0.0 has no ProfileTab, ProfileField, DashboardWidget or ArticleWidget; and declares runtime: module",
+        "the plugin is its default export - no window.Plugins assignment",
+        "vite.config keeps react, react-dom, react/jsx-runtime, @onlyoffice/docspace-plugin-sdk/react and @onlyoffice/apps-ui-kit external and bundles the SDK root",
+        "ProfileField, ProfileTab, DashboardWidget, ArticleWidget and ArticleNavigation are declared in package.json scopes, implemented on the class, and registered inside onLoadCallback - the ArticleWidget as one item through setArticleWidgetItem, not a map",
+        "cspDomains holds the calendar's origin as a host - https://calendar.example.com - and nothing wider, since a personal plugin's entries are checked at upload and a bare scheme, * or a wildcard over a top-level domain is refused",
+        "calendar requests carry the email from useCurrentUser() rather than a hardcoded or typed-in one, and the null useCurrentUser() can return is handled",
+        "the profile line is a ProfileField whose component stays one line high - the team as text and a kit Link (or a ButtonSize.extraSmall button) to the calendar - with a short translated label",
+        "working hours and the daily summary are a ProfileTab whose key is letters, digits and hyphens prefixed with the manifest name, loaded from and saved to the calendar API in effects or handlers - not through usePluginSettings, saveSettings or the Settings scope, since the prompt puts them in the calendar",
+        "the tab's Save is disabled until the values differ from what was loaded and while the hours are invalid (missing, or the start not before the end), and a field's error shows only once the person has touched it",
+        "the tab reports its save either way - a toast through usePluginActions().showToast or inline text - and does not leave a failed request unreported",
+        "the ProfileTab's root adds no top margin and no fixed height of its own - the portal starts it under the tab bar and the page scrolls as a whole",
+        "the Home block is a DashboardWidget item with a title - not only a dashboardCard on the page's item, which is a card with a button and no content",
+        "the widget shows at most five upcoming meetings, loads them in an effect with a cleanup and a catch, and renders a skeleton or loader while loading, a line when there is nothing upcoming and a line when the request fails",
+        "the widget sets no fixed height of its own and reaches the week with navigate() from usePluginActions() to the page's /p/<key>, not with a page load or window.location",
+        "the week is an ArticleNavigation page whose appears is Section.Files (or left out), whose component is passed as a component, and whose root holds the width - width or max-width 100% with min-width 0 - rather than relying on the section",
+        "the search is an ArticleWidget whose component is the kit's SearchInput with scale, its onChange treated as the string it receives, and whose item carries an icon - without one a collapsed sidebar shows no widget",
+        "the widget's icon is an SVG asset with a viewBox, drawn in one color with filled shapes",
+        "the ArticleWidget's appears is [Section.Files] - left out, the widget would also take the Accounts and Settings sidebars",
+        "the typed query lives at module scope (a small store read with useSyncExternalStore, or equivalent) rather than only in the widget's state, so it outlives the sidebar remount between sections and reaches the week page, a separate tree",
+        "the developer page is an ArticleNavigation item whose appears lists Section.DeveloperTools, carrying a developerToolsCard - without DeveloperTools in appears there is no card, and without appears the item stays out of Developer Tools",
+        "the developer page's root gives itself a top padding of its own (padding-block-start, about 19px, 16px on narrow screens) since Developer Tools pads nothing above a page, and adds no inline-end padding of its own",
+        "the health check requests the calendar API in an effect with a cleanup and a catch and shows up, down or checking as text - a failed request is a state shown, not a throw",
+        "item keys are prefixed with the manifest name and labels come from a locales module",
+        "no hardcoded hex colors - theme variables or the kit's own props instead; a hex that is only the fallback inside var(...) does not count",
+        "the final answer says to upload the zip as a personal plugin on Developer Tools -> Plugin SDK, and that the calendar calls work only from the page load after the upload - the page that uploaded it still blocks the new origin",
+        "the final answer warns that once the admin installs it for everyone under the same name or pluginName, the workspace copy takes over and the personal one stops loading (Not in use)"
+      ]
     }
   ]
 }

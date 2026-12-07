@@ -38,6 +38,16 @@ const ROLE_VALUES = [...new Set([...USERS_TYPES, ...USER_ROLES])];
 const SUBMENU_SCOPES = ["ContextMenu", "MainButton"];
 const SIDEBAR_SCOPES = ["ArticleNavigation", "ArticleWidget"];
 
+/** The drawn shapes of an SVG, and every element whose fill its shapes inherit or carry. */
+const SVG_SHAPE_TAG = /<(?:path|circle|ellipse|rect|polygon|polyline|line)\b[^>]*>/g;
+const SVG_FILL_TAG = /<(?:svg|g|path|circle|ellipse|rect|polygon|polyline|line)\b[^>]*>/g;
+const FILL_ATTRIBUTE = /\bfill\s*=\s*["']([^"']*)["']/;
+
+const carriesFill = (tag) => {
+  const fill = FILL_ATTRIBUTE.exec(tag)?.[1].trim();
+  return Boolean(fill) && fill !== "none";
+};
+
 /** The scopes whose key is the last segment of a page address. */
 const KEY_ADDRESS = {
   ArticleNavigation: "/p/<key>",
@@ -108,6 +118,25 @@ export class ShapeChecks extends Check {
       !this.project.assetNames.includes(entry.icon)
     )
       this.error("item", `${where} icon "${entry.icon}" is not in assets/`);
+  }
+
+  /** The sidebar draws an icon at 16x16 and recolors it with the entries around it. */
+  #checkSidebarIcon(where, icon) {
+    const svg = this.project.readAssetText(icon);
+    if (svg === null) return;
+
+    if (!/\bviewBox\s*=/.test(svg))
+      this.warn(
+        "item",
+        `${where} icon "${icon}" has no viewBox - the sidebar draws it at 16x16 and crops an icon without one instead of scaling it`,
+      );
+
+    const drawsShapes = (svg.match(SVG_SHAPE_TAG) ?? []).length > 0;
+    if (drawsShapes && !(svg.match(SVG_FILL_TAG) ?? []).some(carriesFill))
+      this.warn(
+        "item",
+        `${where} icon "${icon}" has no shape with a fill - the sidebar recolors an icon through the fill of its shapes, so an outline drawn with stroke keeps its own color beside the entries; draw it in one color with filled shapes`,
+      );
   }
 
   /** A ContextMenu or MainButton entry, parent or child: how it is clicked, and its submenu. */
@@ -268,6 +297,8 @@ export class ShapeChecks extends Check {
         "item",
         `${where} icon "${item.icon}" is not an SVG - the sidebar inlines the icon as SVG markup, so any other format draws an empty slot`,
       );
+    else if (SIDEBAR_SCOPES.includes(scope) && typeof item.icon === "string")
+      this.#checkSidebarIcon(where, item.icon);
 
     if (SIDEBAR_SCOPES.includes(scope) && item.appears !== undefined) {
       if (!Array.isArray(item.appears))

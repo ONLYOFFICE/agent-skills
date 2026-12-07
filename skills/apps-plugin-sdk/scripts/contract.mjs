@@ -324,6 +324,7 @@ export const ACTION_PAYLOAD = {
   "update-floating-operations-button": "floatingOperationsButtonProps",
   "remove-floating-operations-button": "floatingOperationsButtonPropsId",
   "send-post-message": "postMessage",
+  "show-html-in-frame": "htmlFrameProps",
   "save-settings": "settings",
   navigate: "navigatePath",
 };

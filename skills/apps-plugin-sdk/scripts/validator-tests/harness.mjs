@@ -30,7 +30,7 @@ import { VITE_CONFIG } from "./fixtures.mjs";
 
 const validatorPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), "validate-plugin.mjs");
 
-const PLACEHOLDER_SVG = "<svg xmlns='http://www.w3.org/2000/svg'/>";
+const PLACEHOLDER_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='#657077'/></svg>";
 
 const SDK_DIR = "@onlyoffice/docspace-plugin-sdk";
 
@@ -160,7 +160,11 @@ export class FixtureWorkspace {
 
     this.#installHostPackages(dir);
 
-    for (const asset of assets) fs.writeFileSync(path.join(dir, "assets", asset), PLACEHOLDER_SVG);
+    // An asset is a file name, written as the placeholder, or { name, contents }.
+    for (const asset of assets) {
+      const { name, contents } = typeof asset === "string" ? { name: asset, contents: PLACEHOLDER_SVG } : asset;
+      fs.writeFileSync(path.join(dir, "assets", name), contents);
+    }
 
     return dir;
   }
