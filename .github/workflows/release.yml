@@ -53,13 +53,16 @@ jobs:
           tree="$(git write-tree)"
           for attempt in $(seq "$ATTEMPTS"); do
             if git ls-remote --exit-code --heads origin "$PLUGIN_BRANCH" > /dev/null; then
-              git fetch -q --no-tags --depth=1 origin "$PLUGIN_BRANCH"
-              if [ "$(git rev-parse "FETCH_HEAD^{tree}")" = "$tree" ]; then
+              if ! git fetch -q --no-tags --depth=1 origin "$PLUGIN_BRANCH"; then
+                state="unfetched"
+                echo "could not fetch $PLUGIN_BRANCH ($attempt/$ATTEMPTS)"
+              elif [ "$(git rev-parse "FETCH_HEAD^{tree}")" = "$tree" ]; then
                 echo "$PLUGIN_BRANCH ($(git rev-parse --short FETCH_HEAD)) holds the build of $GITHUB_REF_NAME"
                 exit 0
+              else
+                state="differs"
+                echo "$PLUGIN_BRANCH ($(git rev-parse --short FETCH_HEAD)) does not hold this build yet ($attempt/$ATTEMPTS)"
               fi
-              state="differs"
-              echo "$PLUGIN_BRANCH ($(git rev-parse --short FETCH_HEAD)) does not hold this build yet ($attempt/$ATTEMPTS)"
             else
               state="missing"
               echo "$PLUGIN_BRANCH is not on GitHub yet ($attempt/$ATTEMPTS)"
@@ -68,6 +71,8 @@ jobs:
           done
           if [ "$state" = "missing" ]; then
             echo "::error::$PLUGIN_BRANCH is not on GitHub: the mirror has not carried it from Gitea, or it is missing there too. Check create-tag.yml on Gitea and the mirror, then re-run this job."
+          elif [ "$state" = "unfetched" ]; then
+            echo "::error::$PLUGIN_BRANCH is on GitHub but could not be fetched. Re-run this job."
           else
             echo "::error::$PLUGIN_BRANCH ($(git rev-parse --short FETCH_HEAD): $(git log -1 --format=%s FETCH_HEAD)) does not hold the build of $GITHUB_REF_NAME. If create-tag.yml on Gitea published it, the mirror has not synced yet; re-run this job once it has."
           fi
