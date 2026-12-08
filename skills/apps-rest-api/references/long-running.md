@@ -1,0 +1,5 @@
+# Long-running operations
+
+Archive, batch move/copy and deletion can return one or more operation records. Persist their IDs before reporting progress. Poll `GET /api/2.0/files/fileops` under the initiating identity. For each matching ID, surface `error` immediately or finish when `finished` signals completion. Keep pending IDs separate from unrelated jobs. A missing record by itself cannot establish success. Reconcile the destination or report the result as unknown at a bounded timeout. Use a delay between reads, honor throttling and avoid resubmitting the initiating write. [File operation status](https://api.onlyoffice.com/docspace/api-backend/usage-api/files/operations/get-operation-statuses.md) · [Protocol](https://api.onlyoffice.com/docspace/api-backend/get-started/how-it-works/long-running-operations.md)
+
+Backups have their own progress endpoint, `GET /api/2.0/backup/getbackupprogress`. Read `progress`, `isCompleted`, `error` and `warning`, and keep the returned `taskId` where available. [Backup progress](https://api.onlyoffice.com/docspace/api-backend/usage-api/backup/get-backup-progress.md)

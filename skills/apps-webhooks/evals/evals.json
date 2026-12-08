@@ -1,0 +1,27 @@
+{
+  "skill_name": "apps-webhooks",
+  "docs_hint": "https://api.onlyoffice.com/docspace/api-backend/llms.txt",
+  "models": [
+    "sonnet"
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "webhook-verify-signature",
+      "prompt": "Write receiver.js for DocSpace file.created deliveries using Express. We run two replicas. Explain the durable inbox contract for the database adapter, and show how to test duplicates and a one-byte modification. The secret comes from runtime configuration.",
+      "expectations": [
+        "Register raw body handling before JSON parsing and use constant-time HMAC verification or the receiver SDK.",
+        "Use verified event.id and a persistent unique key for concurrent duplicates. A failed enqueue must be retried.",
+        "Handle the HEAD setup probe and acknowledge before the default 30-second timeout."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "missing-event",
+      "prompt": "Why does my user-owned subscription see fewer events than an admin, and which events arrive when I subscribe to zero flags?",
+      "expectations": [
+        "Explain the role/target filter, subscription owner access and zero as catch-all."
+      ]
+    }
+  ]
+}

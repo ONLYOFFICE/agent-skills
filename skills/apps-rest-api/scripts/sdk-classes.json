@@ -1,0 +1,151 @@
+{
+  "ai/ai": "AIApi",
+  "ai/assignments": "AssignmentsApi",
+  "ai/attachments": "AttachmentsApi",
+  "ai/byok": "BYOKApi",
+  "ai/context": "ContextApi",
+  "ai/editor-tools": "EditorToolsApi",
+  "ai/export": "ExportApi",
+  "ai/metadata": "MetadataApi",
+  "ai/openai-passthrough": "OpenAIPassthroughApi",
+  "ai/preferences": "PreferencesApi",
+  "ai/profiles": "ProfilesApi",
+  "ai/prompts": "PromptsApi",
+  "ai/settings": "SettingsApi",
+  "ai/skills": "SkillsApi",
+  "ai/templates": "TemplatesApi",
+  "ai/threads": "ThreadsApi",
+  "ai/tools": "ToolsApi",
+  "ai/vectorization": "VectorizationApi",
+  "ai/web-search": "WebSearchApi",
+  "api-keys": "ApiKeysApi",
+  "apps": "AppsApi",
+  "authentication": "AuthenticationApi",
+  "backup": "BackupApi",
+  "capabilities": "CapabilitiesApi",
+  "docs": "DocsApi",
+  "files/files": "FilesApi",
+  "files/folders": "FoldersApi",
+  "files/metadata": {
+    "typescript": "FilesMetadataApi",
+    "python": "MetadataApi",
+    "csharp": "MetadataApi"
+  },
+  "files/operations": "OperationsApi",
+  "files/quota": "QuotaApi",
+  "files/settings": {
+    "typescript": "FilesSettingsApi",
+    "python": "SettingsApi",
+    "csharp": "SettingsApi"
+  },
+  "files/sharing": "SharingApi",
+  "files/third-party-integration": "ThirdPartyIntegrationApi",
+  "group": "GroupApi",
+  "group/search": "SearchApi",
+  "migration": "MigrationApi",
+  "oauth-2-0/authorization": "AuthorizationApi",
+  "oauth-2-0/client-management": "ClientManagementApi",
+  "oauth-2-0/client-querying": "ClientQueryingApi",
+  "oauth-2-0/discovery": "DiscoveryApi",
+  "oauth-2-0/scope-management": "ScopeManagementApi",
+  "people/email": "EmailApi",
+  "people/guests": "GuestsApi",
+  "people/password": "PasswordApi",
+  "people/photos": "PhotosApi",
+  "people/profiles": {
+    "typescript": "PeopleProfilesApi",
+    "python": "ProfilesApi",
+    "csharp": "ProfilesApi"
+  },
+  "people/quota": {
+    "typescript": "PeopleQuotaApi",
+    "python": "QuotaApi",
+    "csharp": "QuotaApi"
+  },
+  "people/search": {
+    "typescript": "PeopleSearchApi",
+    "python": "SearchApi",
+    "csharp": "SearchApi"
+  },
+  "people/theme": "ThemeApi",
+  "people/third-party-accounts": "ThirdPartyAccountsApi",
+  "people/user-data": "UserDataApi",
+  "people/user-status": "UserStatusApi",
+  "people/user-type": "UserTypeApi",
+  "portal/guests": {
+    "typescript": "PortalGuestsApi",
+    "python": "GuestsApi",
+    "csharp": "GuestsApi"
+  },
+  "portal/module-events": "ModuleEventsApi",
+  "portal/payment": "PaymentApi",
+  "portal/quota": {
+    "typescript": "PortalQuotaApi",
+    "python": "QuotaApi",
+    "csharp": "QuotaApi"
+  },
+  "portal/settings": {
+    "typescript": "PortalSettingsApi",
+    "python": "SettingsApi",
+    "csharp": "SettingsApi"
+  },
+  "portal/users": "UsersApi",
+  "rooms": "RoomsApi",
+  "rooms/ai": {
+    "typescript": "RoomsAIApi",
+    "python": "AIApi",
+    "csharp": "AIApi"
+  },
+  "rooms/groups": "GroupsApi",
+  "rooms/privacy-room": "PrivacyRoomApi",
+  "security/access-to-devtools": {
+    "typescript": "SecurityAccessToDevToolsApi",
+    "python": "AccessToDevToolsApi",
+    "csharp": "AccessToDevToolsApi"
+  },
+  "security/active-connections": "ActiveConnectionsApi",
+  "security/audit-trail-data": "AuditTrailDataApi",
+  "security/banners-visibility": {
+    "typescript": "SecurityBannersVisibilityApi",
+    "python": "BannersVisibilityApi",
+    "csharp": "BannersVisibilityApi"
+  },
+  "security/csp": "CSPApi",
+  "security/firebase": "FirebaseApi",
+  "security/login-history": "LoginHistoryApi",
+  "security/oauth2": "OAuth2Api",
+  "security/smtp-settings": "SMTPSettingsApi",
+  "settings/access-to-devtools": "AccessToDevToolsApi",
+  "settings/authorization": {
+    "typescript": "SettingsAuthorizationApi",
+    "python": "AuthorizationApi",
+    "csharp": "AuthorizationApi"
+  },
+  "settings/banners-visibility": "BannersVisibilityApi",
+  "settings/common-settings": "CommonSettingsApi",
+  "settings/cookies": "CookiesApi",
+  "settings/docscloud": "DocsCloudApi",
+  "settings/encryption": "EncryptionApi",
+  "settings/greeting-settings": "GreetingSettingsApi",
+  "settings/ip-restrictions": "IPRestrictionsApi",
+  "settings/license": "LicenseApi",
+  "settings/login-settings": "LoginSettingsApi",
+  "settings/messages": "MessagesApi",
+  "settings/notifications": "NotificationsApi",
+  "settings/owner": "OwnerApi",
+  "settings/quota": {
+    "typescript": "SettingsQuotaApi",
+    "python": "QuotaApi",
+    "csharp": "QuotaApi"
+  },
+  "settings/rebranding": "RebrandingApi",
+  "settings/security": "SecurityApi",
+  "settings/sso": "SSOApi",
+  "settings/statistics": "StatisticsApi",
+  "settings/storage": "StorageApi",
+  "settings/telegram": "TelegramApi",
+  "settings/tfa-settings": "TFASettingsApi",
+  "settings/webhooks": "WebhooksApi",
+  "settings/webplugins": "WebpluginsApi",
+  "thirdparty": "ThirdPartyApi"
+}

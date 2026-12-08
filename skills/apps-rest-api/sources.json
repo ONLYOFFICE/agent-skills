@@ -1,0 +1,78 @@
+{
+  "version": "4.1.0",
+  "sources": {
+    "docs": {
+      "host": "apiSite",
+      "path": "/docspace/api-backend",
+      "verify": true
+    },
+    "spec": {
+      "host": "github",
+      "path": "/docspace-api-spec",
+      "verify": true
+    },
+    "typescript": {
+      "host": "github",
+      "path": "/docspace-api-sdk-typescript",
+      "verify": true
+    },
+    "python": {
+      "host": "github",
+      "path": "/docspace-api-sdk-python",
+      "verify": true
+    },
+    "csharp": {
+      "host": "github",
+      "path": "/docspace-api-sdk-csharp",
+      "verify": true
+    },
+    "java": {
+      "host": "github",
+      "path": "/docspace-api-sdk-java",
+      "verify": true
+    },
+    "kotlin": {
+      "host": "github",
+      "path": "/docspace-api-sdk-kotlin",
+      "verify": true
+    },
+    "php": {
+      "host": "github",
+      "path": "/docspace-api-sdk-php",
+      "verify": true
+    },
+    "go": {
+      "host": "github",
+      "path": "/docspace-api-sdk-go",
+      "verify": true
+    },
+    "ruby": {
+      "host": "github",
+      "path": "/docspace-api-sdk-ruby",
+      "verify": true
+    },
+    "swift": {
+      "host": "github",
+      "path": "/docspace-api-sdk-swift",
+      "verify": true
+    }
+  },
+  "placeholderHosts": [
+    "portal.example.com",
+    "localhost"
+  ],
+  "versionPatterns": [
+    {
+      "file": "SKILL.md",
+      "pattern": "sdk-version: \"{v}\""
+    },
+    {
+      "file": "README.md",
+      "pattern": "DocSpace REST API \\*\\*{v}\\*\\*"
+    },
+    {
+      "file": "SKILL.md",
+      "pattern": "DocSpace REST API \\*\\*{v}\\*\\*"
+    }
+  ]
+}

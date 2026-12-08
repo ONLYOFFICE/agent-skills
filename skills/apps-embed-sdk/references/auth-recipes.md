@@ -130,7 +130,7 @@ sends `Authorization: Bearer <token>` on its API requests. The SDK does not pars
   and discards the result — it kills the real session.
 - Revoke both tokens at `POST {portal}/oauth2/token/revoke`-equivalent on logout;
   never expose `client_secret` or refresh tokens to the browser.
-- Scopes: read the catalogue from `GET {portal}/api/2.0/scopes` (authenticated; anonymous → 403)
+- Scopes: `GET {portal}/api/2.0/oauth2/scopes` and `GET {portal}/api/2.0/scopes` serve the same catalogue. Read it at setup (authenticated; anonymous → 403)
   when the app is registered and put the chosen list in configuration, not in code; discovery is
   `GET {portal}/.well-known/openid-configuration`. Scopes differ between portal versions — a list
   typed from memory is the second most common OAuth defect after the refresh handling. The chat and personal pages need the

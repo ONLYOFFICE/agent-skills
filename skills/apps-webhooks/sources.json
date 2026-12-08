@@ -1,0 +1,44 @@
+{
+  "version": "1.0.0",
+  "sources": {
+    "docs": {
+      "host": "apiSite",
+      "path": "/docspace/api-backend",
+      "verify": true
+    },
+    "spec": {
+      "host": "github",
+      "path": "/docspace-api-spec",
+      "verify": true
+    },
+    "typescript": {
+      "host": "github",
+      "path": "/docspace-api-sdk-typescript",
+      "verify": true
+    },
+    "python": {
+      "host": "github",
+      "path": "/docspace-api-sdk-python",
+      "verify": true
+    },
+    "csharp": {
+      "host": "github",
+      "path": "/docspace-api-sdk-csharp",
+      "verify": true
+    }
+  },
+  "placeholderHosts": [
+    "portal.example.com",
+    "localhost"
+  ],
+  "versionPatterns": [
+    {
+      "file": "SKILL.md",
+      "pattern": "sdk-version: \"{v}\""
+    },
+    {
+      "file": "README.md",
+      "pattern": "webhook contract \\*\\*{v}\\*\\*"
+    }
+  ]
+}

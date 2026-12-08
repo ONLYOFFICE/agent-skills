@@ -25,13 +25,11 @@ The wire payload is wider than either enum — one shape for files and folders, 
 
 ## Identifiers
 
-An entry the portal stores has an **integer** id; an entry inside a connected third-party storage (a Google Drive folder mounted into a room) has an opaque **string** id. Every id field on the wire — `id`, `folderId`, `parentId`, `rootFolderId`, `destFolderId`, `fileIds[]`, `folderIds[]` — is one or the other by where the entry lives, which is why the SDK types callback and hook ids `number | string` (only the `File`-scope `File` and the info panel's `subMenu.onClick` are typed as plain numbers). Users and groups are GUID strings. **A room is a folder**: `GET /files/rooms/{id}` and `GET /files/folder/{id}` describe the same entity, `roomType` marks it, and `roomId` anywhere means that folder id. Only the second is a plain read: [`GET /files/rooms/{id}`](https://api.onlyoffice.com/docspace/api-backend/usage-api/rooms/get-room-info.md) also clears the caller's new-item badges on that room, so a surface that reads a room's `security` or title on every open takes them from `GET /files/folder/{id}`. A file's `folderId` is its immediate parent — the room only at the room's top level; `rootFolderId` is the section root, not the room.
+Keep the `number | string` ID supplied by the plugin hook or callback. Portal files and folders have integer IDs. Connected-storage entries have opaque string IDs. Users and directory groups have GUIDs. Two narrower SDK types are the `File`-scope file and the info-panel `subMenu.onClick` callback, which take numeric IDs. For connected storage, use the selection hook in the info-panel component.
 
-**The JSON type of an id routes the request.** In a URL path an id is text either way, and `/files/folder/6358129` works whatever the variable's type. In a JSON body — `copyas`, `fileops/move|copy|delete`, room quotas — `destFolderId`, `fileIds[]`, `folderIds[]` and `roomIds[]` are dispatched on their JSON type: a number to the portal's storage, a string to the third-party layer. `{ destFolderId: "6358129" }` therefore resolves to no folder and fails with the **security** error (*You don't have enough permission…*) over a folder the user can write to. Check the type before the rights.
+The JSON type selects storage. A local `destFolderId` sent as `"6358129"` resolves through connected storage and can return a permissions error. Preserve original values through component state. If a form converted a **known local ID** to text, restore it at the request boundary with `typeof id === "string" && /^\d+$/.test(id) ? Number(id) : id`. Keep provider IDs as received, even numeric-looking ones. Applying `Number()` to an opaque ID yields `NaN`, which becomes `null` in JSON. For selection comparisons across text and numbers, use `String(a) === String(b)`.
 
-- Carry ids as they arrived, `string | number`; never `String(id)` into state.
-- An id that went through text (a URL, a form, `localStorage`) is restored at the request boundary only: `typeof id === "string" && /^\d+$/.test(id) ? Number(id) : id`. Never `Number()` unconditionally — a provider id becomes `NaN`, serialised as `null`.
-- Compare with `String(a) === String(b)`.
+A room is a folder. A file’s `folderId` is its immediate parent. Its `rootFolderId` identifies the section root. Use the actual target folder’s ID for writes. `GET /files/rooms/{id}` also clears the caller’s new-item badges. To read metadata or permissions without clearing them, use `GET /files/folder/{id}`.
 
 ## Endpoints to start from
 
@@ -171,17 +169,40 @@ Both are a `PUT` carrying the bytes as multipart and both write a new version, s
 
 ## Uploading a file
 
-Create a [session](https://api.onlyoffice.com/docspace/api-backend/usage-api/files/operations/create-upload-session.md), then post the bytes to the returned location — a full URL, so plain `fetch`. The chunked protocol behind it is described in [Uploading large files](https://api.onlyoffice.com/docspace/api-backend/get-started/how-it-works/uploading-large-files.md):
+For the session API, read the portal’s `chunkUploadSize` first. The component below has a `usePluginAPI()` client called `api`, a destination `folderId` and a browser `File` named `file`. The hook unwraps the HTTP `response`, so creation gives the session’s `id` directly. A raw class-side `fetch` against `getAPI()` reads it from `(await res.json()).response.id` after checking `res.ok`. [File settings](https://api.onlyoffice.com/docspace/api-backend/usage-api/files/settings/get-files-settings.md) · [Session creation](https://api.onlyoffice.com/docspace/api-backend/usage-api/files/operations/create-upload-session-in-folder.md)
 
 ```ts
-const session = await api.post<{ data: { location: string } }>(`/files/${folderId}/upload/create_session`,
-  { createOn: new Date().toISOString(), fileName, fileSize: blob.size });
-const form = new FormData();
-form.append("file", new File([blob], fileName));
-await fetch(session.data.location, { method: "POST", body: form, credentials: "include" });
+type UploadResult = { uploaded: boolean; file?: { id: number | string } };
+const { chunkUploadSize } = await api.get<{ chunkUploadSize: number }>("/files/settings");
+if (!Number.isSafeInteger(chunkUploadSize) || chunkUploadSize <= 0) {
+  throw new Error("Missing or invalid portal chunkUploadSize");
+}
+const sessions = `/files/${encodeURIComponent(folderId)}/session`;
+const { id } = await api.post<{ id: string }>(sessions, {
+  fileName: file.name, fileSize: file.size,
+});
+const session = `${sessions}/${encodeURIComponent(id)}`;
+function part(bytes: Blob) {
+  const form = new FormData();
+  form.append("File", bytes, file.name);
+  return form;
+}
+
+let result: UploadResult;
+if (file.size < chunkUploadSize) {
+  result = await api.post<UploadResult>(session, part(file));
+} else {
+  for (let offset = 0; offset < file.size; offset += chunkUploadSize) {
+    const chunkNumber = 1 + offset / chunkUploadSize;
+    const bytes = file.slice(offset, offset + chunkUploadSize);
+    await api.post(`${session}/upload`, part(bytes), { params: { chunkNumber } });
+  }
+  result = await api.put<UploadResult>(`${session}/finalize`);
+}
+if (!result.uploaded || !result.file) throw new Error("Upload did not complete");
 ```
 
-Class-side the location is under `.response.data.location`.
+The single POST and finalize return HTTP 201 with the stored file. For a numbered upload, resend a failed part with the same `chunkNumber` and bytes. With no number, a repeat appends a duplicate. Finalizing with missing parts can return 400. Each accepted part renews the session’s 12-hour lifetime. On an older portal without the session route, use the legacy `upload/create_session` protocol only after checking that the destination exists. [Single POST](https://api.onlyoffice.com/docspace/api-backend/usage-api/files/operations/upload-session.md) · [Numbered parts](https://api.onlyoffice.com/docspace/api-backend/usage-api/files/operations/upload-async-session.md) · [Finalize](https://api.onlyoffice.com/docspace/api-backend/usage-api/files/operations/finalize-session.md)
 
 ## Third-party origins
 

@@ -68,10 +68,7 @@ not the checks — the login samples never look at `status` ([auth-recipes](refe
 
 ## Not covered here — name the edge when you reach it
 
-- **The portal REST API** (`/api/2.0/...`): folders vs sections (`folderId` is a destination, `rootFolderId` the root of a
-  section — using it as a destination returns 403), templates, sharing, users. Sources:
-  `https://api.onlyoffice.com/docspace/api-backend/get-started/basic-concepts` (one page per operation under `usage-api/`)
-  and the `@onlyoffice/docspace-api-sdk` packages.
+- **The portal REST API** (`/api/2.0/...`): use `apps-rest-api` for standalone calls, generated clients, rooms, users and sharing. Use the actual destination folder ID. Passing the section root (`rootFolderId`) as a write destination can return 403.
 - **The editor's own APIs** (Docs API, Document Builder, plugins) beyond [editor-automation](references/editor-automation.md).
 - **One portal's deployment** — proxies, cookie policies, header rewrites. Step 0 probes; interpreting an odd result is the admin's job.
 

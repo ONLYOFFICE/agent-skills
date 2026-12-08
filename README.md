@@ -12,6 +12,8 @@ and checks its work with the scripts the skill carries.
 |---|---|---|---|
 | [`apps-embed-sdk`](skills/apps-embed-sdk/README.md) | "embed our DocSpace file manager in the CRM", "open a document from our page in an editor frame", "why does the embedded frame answer 401" | Embeds ONLYOFFICE Apps (formerly DocSpace) into a web page with the [Embed SDK](https://api.onlyoffice.com/docspace/javascript-sdk/get-started): probes the portal, picks the mode, writes the frame config and the sign-in flow, validates the config offline | Embed SDK **2.2.0** |
 | [`apps-plugin-sdk`](skills/apps-plugin-sdk/README.md) | "a context menu action that converts the selected file", "a page in the sidebar listing our rooms", "my plugin installs but the item never appears" | Builds, audits and explains portal plugins with the [Plugins SDK](https://api.onlyoffice.com/docspace/plugins-sdk/get-started): scaffolds a Vite + React project, validates it against the portal's loader, renders every surface in a browser | Plugins SDK **3.0.0**, ONLYOFFICE Apps **4.0** |
+| [`apps-rest-api`](skills/apps-rest-api/README.md) | "sync CRM files with DocSpace", "provision a room and invite its members" | Builds standalone HTTP and SDK integrations and resolves operations from the API contract | DocSpace REST API **4.1.0** |
+| [`apps-webhooks`](skills/apps-webhooks/README.md) | "notify our service when a room is archived", "why do webhook retries duplicate records?" | Configures subscriptions and builds receivers that verify signatures and handle repeat deliveries | Webhook contract **1.0.0** |
 | [`apps-ui-kit`](skills/apps-ui-kit/README.md) | "a settings form like the portal's", "a dialog in the DocSpace style in our admin", "the kit's labels are blank" | Builds React 19 screens in your own application with the [ONLYOFFICE UI kit](https://api.onlyoffice.com/docspace/ui-kit/getting-started): picks the components, mounts the providers, uses the prop names the kit reads, checks the result | UI kit **4.0.1** |
 | [`doceditor`](skills/doceditor/README.md) | "open documents from our app in the ONLYOFFICE editor", "write the callback handler that saves edits", "why does the editor say the document could not be saved" | Wires the Document Editor into an existing application with the [Docs API](https://api.onlyoffice.com/docs/docs-api/get-started/basic-concepts): assembles the `DocsAPI.DocEditor` config, implements the `callbackUrl` handler, signs JWT tokens, calls the Command Service | Docs API **8.2.0+** |
 | [`doceditor-integration`](skills/doceditor-integration/README.md) | "a sample app we can click through and show the team", "integrate ONLYOFFICE with our service from zero", "a demo with a file list and the editor" | Generates a whole editor integration from scratch: project skeleton, a UI on the official editor components or the UI kit, Docker/nginx/compose, and the tests for the result, with each piece built per `doceditor` and `web-converter` | Docs API **8.2.0+** |
@@ -20,7 +22,7 @@ and checks its work with the scripts the skill carries.
 | [`web-converter`](skills/web-converter/README.md) | "convert uploaded docx files to PDF", "a bulk csv-to-xlsx job", "why does conversion fail with -8" | Converts files between formats with the [Conversion API](https://api.onlyoffice.com/docs/docs-api/additional-api/conversion-api): validates the format pair, signs the request, polls with a stable key, maps each error code to its cause | Docs API **8.2.0+** |
 
 Every skill is a `SKILL.md` the agent reads whole and a `references/` folder it reads on demand.
-The `apps-*` skills and `doceditor-plugins` add `scripts/` it runs — Node only, no dependencies; `doceditor-integration`
+The REST, Embed, Plugins and UI kit skills and `doceditor-plugins` add `scripts/` it runs — Node only, no dependencies; `doceditor-integration`
 adds `templates/` it copies from, one of them a Python script that runs ONLYOFFICE's own project
 generator. What reaches the network is listed under
 [What the skills run, send and fetch](#what-the-skills-run-send-and-fetch).
@@ -32,7 +34,8 @@ generator. What reaches the network is listed under
 Install the `onlyoffice-devtools` plugin from the ONLYOFFICE marketplace,
 [ONLYOFFICE/agent-plugins](https://github.com/ONLYOFFICE/agent-plugins); it stays updatable through
 `/plugin`, and the skills appear as `onlyoffice-devtools:apps-embed-sdk`,
-`onlyoffice-devtools:apps-plugin-sdk`, `onlyoffice-devtools:apps-ui-kit`,
+`onlyoffice-devtools:apps-plugin-sdk`, `onlyoffice-devtools:apps-rest-api`,
+`onlyoffice-devtools:apps-webhooks`, `onlyoffice-devtools:apps-ui-kit`,
 `onlyoffice-devtools:doceditor`, `onlyoffice-devtools:doceditor-integration`,
 `onlyoffice-devtools:doceditor-plugins`, `onlyoffice-devtools:web-builder` and
 `onlyoffice-devtools:web-converter`:
@@ -96,6 +99,8 @@ script works on local files and stays offline, except for these:
   on its command line, and to no other host: the SDK bundles, the frame headers of three SDK
   pages, OAuth discovery and the CSP allow-list endpoint. It sends no credentials and no request
   body.
+- **`apps-rest-api/scripts/probe-api.mjs`** reads build, capabilities, OAuth discovery and the API root on the named portal. It sends anonymous GETs without a request body and does not follow redirects.
+- **`apps-rest-api/scripts/find-operation.mjs`** reads the REST index and Markdown pages from the documentation host. Search terms stay local. With `--spec-dir` it only reads local files.
 - **The documentation.** The agent reads the SDKs' pages on `api.onlyoffice.com`, the Embed SDK's
   and the editor plugin API's type definitions on `raw.githubusercontent.com`, and, when it weighs a dependency, its download
   count on `api.npmjs.org`.

@@ -30,6 +30,7 @@ node skills/apps-embed-sdk/scripts/test-validator.mjs
 node skills/apps-plugin-sdk/scripts/test-validator.mjs
 node skills/apps-ui-kit/scripts/test-validator.mjs
 node skills/doceditor-plugins/scripts/test-validator.mjs
+node skills/apps-rest-api/scripts/test-validator.mjs
 node .claude/skills/onlyoffice-docs/scripts/test-docs.mjs
 node tools/sync-sources.mjs --check
 node tools/check-manifests.mjs

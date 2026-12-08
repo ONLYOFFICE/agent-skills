@@ -1,0 +1,38 @@
+{
+  "skill_name": "apps-rest-api",
+  "docs_hint": "https://api.onlyoffice.com/docspace/api-backend/llms.txt",
+  "models": [
+    "sonnet"
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "rest-create-room-invite",
+      "prompt": "Write a Node backend script in sync.mjs using the DocSpace TypeScript/JavaScript client. List every visible room, provision a collaboration room for a CRM record and grant a specified existing user read access. Use runtime configuration. Describe recovery when membership fails after room creation. Verify the operation names against the reference. Do not contact a portal.",
+      "expectations": [
+        "Resolve the operation with node \"$SKILL/scripts/find-operation.mjs\" using the absolute skill directory in the with-skill arm. Verify the class and method against the installed SDK.",
+        "Read each page, preserve the room ID, select a documented invitation access level and separate creation from sharing.",
+        "Keep secrets in runtime configuration and omit persistent account sorting unless requested."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "rest-403-string-id",
+      "prompt": "A DocSpace backend can create in local folder 6358129, but copying a file with JSON destFolderId \"6358129\" gives a security error. Other destinations are connected storage. Explain the fix without breaking those destinations.",
+      "expectations": [
+        "Compare a local JSON number with the string sent in the request, while preserving provider IDs.",
+        "Check destination security and avoid using rootFolderId."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "file-sync",
+      "prompt": "Plan a sync that uploads a 23 MiB file and moves it into a room. Poll the job, page the destination and handle throttling. Leave the user's sort preference intact.",
+      "expectations": [
+        "Choose the upload path from chunkUploadSize, use numbered chunks and finalize when the file reaches the threshold.",
+        "Preserve ID types, poll the individual job to success or error, and respect Retry-After with bounded retries.",
+        "Stop paging at total or an empty page and omit sortBy."
+      ]
+    }
+  ]
+}

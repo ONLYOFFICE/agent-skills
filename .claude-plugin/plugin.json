@@ -2,7 +2,7 @@
   "name": "onlyoffice-devtools",
   "displayName": "ONLYOFFICE Developer Tools",
   "version": "0.2.0",
-  "description": "Agent skills for building integrations with ONLYOFFICE developer SDKs and tools. The README lists the skills the plugin currently ships.",
+  "description": "Agent skills for ONLYOFFICE developer SDKs and tools, including DocSpace REST integrations and webhook receivers.",
   "author": {
     "name": "Ascensio System SIA",
     "email": "integration@onlyoffice.com",
@@ -25,6 +25,8 @@
     "plugins",
     "react",
     "document-management",
+    "rest-api",
+    "webhooks",
     "docs-api",
     "document-editor",
     "document-builder",

@@ -17,6 +17,9 @@ land in `evals/results/` (gitignored).
 
 | Tag | Cases | What they measure |
 |---|---|---|
+| `question` | `rest-large-upload` | Current folder session, portal chunk size, numbered retries and finalization |
+| `question`, `trigger` | `rest-403-string-id`, `no-trigger-plugin-rest` | Storage ID types and routing a React plugin request to its portal hook |
+| `build` | `rest-create-room-invite`, `webhook-verify-signature` | Paged room provisioning and durable handling of signed deliveries |
 | `question` | `embed-2fa-question`, `embed-csp-allowlist-verb`, `embed-theme-switch`, `embed-public-room-events`, `plugin-explain-filter`, `ui-kit-explain-aside-prop`, `docs-plugin-dead-click`, `docs-plugin-command-scope`, `docs-plugin-toolbar-tab` | Facts the skills carry and the docs do not: the CSP verb, `theme` read once, the public-room events, the `usersTypes` asymmetry, the two-factor flow — and, for the kit, that the answer is read from the component's page and names it; for editor plugins, the undeclared click event and the click router `attachEditorEvent` replaces, a command that is source text with one callback slot (`RunMacro` included), and `AddToolbarMenuItem` taking one object where a published example passes an array. Cheap: one short answer per run |
 | `trigger` | `no-trigger-editor-plugin` | No other skill of the plugin fires on a Document Server editor-plugin task (`min: 0, max: 0`, scored in both arms); `doceditor-plugins` does (`docs-skill-fired`, with-only) |
 | `build` | `embed-public-room-viewer`, `embed-select-then-upload` | Small integrations with fixed file names, graded by `regex` over those files, plus the validator run and a REPORT.md rubric |

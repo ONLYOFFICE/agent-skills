@@ -1,0 +1,9 @@
+# REST helpers
+
+Run with Node 18+. Set `SKILL` to the absolute skill directory (`<repo>/skills/apps-rest-api` or `${CLAUDE_PLUGIN_ROOT}/skills/apps-rest-api`). `node "$SKILL/scripts/find-operation.mjs" "create room"` reads the public REST index and matching Markdown pages on the documentation host. For method/path searches it also reads section tables if the index omits routes. It accepts both `usage-api/<tag>.md` (published site) and `usage-api/<tag>/<tag>.md` (spec checkout), including absolute operation links. It sends GET requests without credentials or redirects, and sends no search terms to a portal. `--spec-dir /path/to/docspace-api-spec` uses only that checkout's `static` directory.
+
+`node "$SKILL/scripts/probe-api.mjs" <portal-origin>` sends four anonymous GETs to that origin. It reports HTTP status, the exposed DocSpace build, available LDAP, OAuth and identity-server flags and presence of OAuth discovery. A protected endpoint, redirect or missing build is a diagnostic result. The API root itself may have no route.
+
+Run `node "$SKILL/scripts/test-validator.mjs"` from any directory. Its index, operation page and injected HTTP responses are fixtures and it opens no connections. When the docs generator changes, compare its output with the fixtures and re-run the finder against a real spec checkout.
+
+When a published page omits the language examples, the finder labels methods derived from `sdk-classes.json` as pinned SDK naming. Its keys are operation-page directories relative to `usage-api/`. A string applies to all three SDKs. Separate values record name collisions (for instance `people/profiles`). When updating the REST version, compare each page's operationId with the class declaring the method in the TypeScript `api`, Python `docspace_api_sdk/api` and C# `src/DocSpace.API.SDK/Api` trees. Check acronym conversion and those three owners before updating the table.
