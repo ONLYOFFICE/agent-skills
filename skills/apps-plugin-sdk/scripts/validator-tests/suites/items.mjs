@@ -624,6 +624,48 @@ export default ({ workspace, check }) => {
     profileFields.messageSummary,
   );
 
+  const themes = workspace.validateProject("theme", {
+    pkg: manifestFor("theme", "FixtureTheme", { scopes: ["Theme"] }),
+    bundle: mapScopePlugin({
+      field: "themes",
+      adder: "addThemeItem",
+      getter: "getThemeItems",
+      onLoadBody: `this.themes.set("paper", { key: "paper", label: "Paper", base: "light", palette: { background: "#f4ecd8", text: "#433422" } });
+    this.themes.set("no-base", { key: "no-base", label: "No base", base: "sepia", palette: { background: "#f4ecd8" } });
+    this.themes.set("no-palette", { key: "no-palette", label: "No palette", base: "dark" });
+    this.themes.set("odd-roles", { key: "odd-roles", label: "Odd roles", base: "dark", palette: { accent: "#ff0000", text: 12 } });
+    this.themes.set("filtered", { key: "filtered", label: "Filtered", base: "dark", palette: { text: "#eceff4" }, usersTypes: ["Owner"] });`,
+    }),
+    src: scopeSource({ adder: "addThemeItem", getter: "getThemeItems" }),
+  });
+
+  check(
+    "Theme is a known scope and a theme with a label, a base and a palette passes, its key unprefixed",
+    !themes.errorCodes.includes("pkg.scopes") && !themes.hasFindingMentioning('Theme item "paper"'),
+    themes.messageSummary,
+  );
+  check(
+    "a base that is not a ThemeBase value is an error",
+    themes.errorsMention('Theme item "no-base" base "sepia" is not a ThemeBase value'),
+    themes.messageSummary,
+  );
+  check(
+    "a theme without a palette is an error",
+    themes.errorsMention('Theme item "no-palette" has no palette'),
+    themes.messageSummary,
+  );
+  check(
+    "a palette field that is no role is a warning, a role that is not a string an error",
+    themes.warningsMention('Theme item "odd-roles" palette has "accent", which is not a role the portal repaints') &&
+      themes.errorsMention('Theme item "odd-roles" palette text is not a CSS color string'),
+    themes.messageSummary,
+  );
+  check(
+    "a filter on a theme is a warning, since the portal reads none",
+    themes.warningsMention('Theme item "filtered" sets usersTypes, which the portal does not read on Theme'),
+    themes.messageSummary,
+  );
+
   const roles = workspace.validateProject("user-role", {
     pkg: manifestFor("user-role", "FixtureUserRole"),
     bundle: contextMenuPlugin({ filters: `usersTypes: ["FullAdmin", "PortalUser"]` }),

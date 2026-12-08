@@ -58,8 +58,10 @@ const registrationTodos = (scopes) => {
 
     const lines = [
       `    // TODO: this.${contract.adder}({ ... }) - ${contract.item} requires ${fields.join(", ")}.`,
-      `    //   Restrict it to user types with ${contract.filter} if it should not be visible to everyone.`,
     ];
+
+    if (contract.filter)
+      lines.push(`    //   Restrict it to user types with ${contract.filter} if it should not be visible to everyone.`);
 
     if (spec.note) lines.push(`    //   ${name}: ${spec.note}.`);
 

@@ -204,6 +204,17 @@ export const SCOPE_CONTRACT = {
     required: ["key", "component"],
     filter: "usersTypes",
   },
+  Theme: {
+    iface: "IThemePlugin",
+    item: "IThemeItem",
+    field: "themeItems",
+    getter: "getThemeItems",
+    adder: "addThemeItem",
+    updater: null,
+    refresh: "updateStatus",
+    key: "key",
+    required: ["key", "label", "base", "palette"],
+  },
 };
 
 export const SCOPES = Object.keys(SCOPE_CONTRACT);
@@ -294,6 +305,23 @@ export const USERS_TYPES = ["Owner", "DocSpaceAdmin", "RoomAdmin", "Collaborator
 export const USER_ROLES = ["Owner", "FullAdmin", "RoomAdmin", "PortalUser", "Guest"];
 
 export const DEVICES = ["mobile", "tablet", "desktop"];
+
+/** ThemeBase values: the portal theme a plugin theme is drawn over. */
+export const THEME_BASES = ["light", "dark"];
+
+/** IThemePalette: the roles the portal repaints; any other field is ignored. */
+export const THEME_ROLES = [
+  "background",
+  "sidebar",
+  "hover",
+  "control",
+  "divider",
+  "border",
+  "text",
+  "textSecondary",
+  "icon",
+  "muted",
+];
 
 export const EVENT_TYPES = [
   "create",
@@ -386,6 +414,7 @@ export const checkSdkDrift = (sdk, installedVersion) => {
   compare("Devices values", DEVICES, values(sdk.Devices));
   compare("Events values", EVENT_TYPES, values(sdk.Events));
   compare("Section values", SECTIONS, values(sdk.Section));
+  compare("ThemeBase values", THEME_BASES, values(sdk.ThemeBase));
   compare(
     "actions",
     KNOWN_ACTIONS,
