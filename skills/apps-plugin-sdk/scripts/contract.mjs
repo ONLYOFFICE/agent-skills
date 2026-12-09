@@ -204,12 +204,27 @@ export const SCOPE_CONTRACT = {
     required: ["key", "component"],
     filter: "usersTypes",
   },
+  SettingsTab: {
+    iface: "ISettingsTabPlugin",
+    item: "ISettingsTabItem",
+    field: "settingsTabItems",
+    getter: "getSettingsTabItems",
+    adder: "addSettingsTabItem",
+    updater: "updateSettingsTabItem",
+    refresh: "updateSettingsTabItems",
+    key: "key",
+    required: ["key", "label", "section", "component"],
+    filter: "usersTypes",
+  },
 };
 
 export const SCOPES = Object.keys(SCOPE_CONTRACT);
 
 /** The sections an ArticleNavigation or ArticleWidget item may be pinned to with `appears`. */
 export const SECTIONS = ["Files", "Accounts", "Settings"];
+
+/** The settings sections a SettingsTab item may go to with `section`. */
+export const SETTINGS_SECTIONS = ["Customization", "Security", "Backup", "Integration", "AI"];
 
 /** The server's assetMaxCount. */
 const MAX_ASSETS = 10;
@@ -344,6 +359,7 @@ const PAYLOAD_FREE_ACTIONS = [
   "update-article-widget-item",
   "update-profile-tab-items",
   "update-profile-field-items",
+  "update-settings-tab-items",
 ];
 
 export const KNOWN_ACTIONS = [...Object.keys(ACTION_PAYLOAD), ...PAYLOAD_FREE_ACTIONS];
@@ -386,6 +402,7 @@ export const checkSdkDrift = (sdk, installedVersion) => {
   compare("Devices values", DEVICES, values(sdk.Devices));
   compare("Events values", EVENT_TYPES, values(sdk.Events));
   compare("Section values", SECTIONS, values(sdk.Section));
+  compare("SettingsSection values", SETTINGS_SECTIONS, values(sdk.SettingsSection));
   compare(
     "actions",
     KNOWN_ACTIONS,

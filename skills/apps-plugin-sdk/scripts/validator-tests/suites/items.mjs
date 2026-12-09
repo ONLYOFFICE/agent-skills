@@ -624,6 +624,41 @@ export default ({ workspace, check }) => {
     profileFields.messageSummary,
   );
 
+  const settingsTabs = workspace.validateProject("settings-tab", {
+    pkg: manifestFor("settings-tab", "FixtureSettingsTab", { scopes: ["SettingsTab"] }),
+    bundle: mapScopePlugin({
+      field: "tabs",
+      adder: "addSettingsTabItem",
+      getter: "getSettingsTabItems",
+      onLoadBody: `this.tabs.set("fixture-settings-tab-good", { key: "fixture-settings-tab-good", label: "Good", section: "Security", component: () => null });
+    this.tabs.set("fixture-settings-tab-nowhere", { key: "fixture-settings-tab-nowhere", label: "Nowhere", component: () => null });
+    this.tabs.set("fixture-settings-tab-billing", { key: "fixture-settings-tab-billing", label: "Billing", section: "Billing", component: () => null });
+    this.tabs.set("fixture-settings-tab/sync", { key: "fixture-settings-tab/sync", label: "Sync", section: "Integration", component: () => null });`,
+    }),
+    src: scopeSource({ adder: "addSettingsTabItem", getter: "getSettingsTabItems" }),
+  });
+
+  check(
+    "SettingsTab is a known scope and a tab with a label, a section and a component passes",
+    !settingsTabs.errorCodes.includes("pkg.scopes") && !settingsTabs.hasFindingMentioning('"fixture-settings-tab-good"'),
+    settingsTabs.messageSummary,
+  );
+  check(
+    "a settings tab without a section is an error",
+    settingsTabs.errorsMention('SettingsTab item "fixture-settings-tab-nowhere" has no section'),
+    settingsTabs.messageSummary,
+  );
+  check(
+    "a section that is not a SettingsSection value is an error",
+    settingsTabs.errorsMention('SettingsTab item "fixture-settings-tab-billing" section "Billing" is not a SettingsSection value'),
+    settingsTabs.messageSummary,
+  );
+  check(
+    "a settings tab key that is not letters, digits and hyphens is a warning",
+    settingsTabs.warningsMention('SettingsTab item "fixture-settings-tab/sync" key is not letters, digits and hyphens'),
+    settingsTabs.messageSummary,
+  );
+
   const roles = workspace.validateProject("user-role", {
     pkg: manifestFor("user-role", "FixtureUserRole"),
     bundle: contextMenuPlugin({ filters: `usersTypes: ["FullAdmin", "PortalUser"]` }),

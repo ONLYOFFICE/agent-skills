@@ -169,6 +169,10 @@ export const SCOPE_SPECS = {
     note: "each item is a row of the profile card after the portal's own rows: label in the label column (optional), component in the value column - about 350px wide, vertically centered; on a narrow profile the row becomes a card with the label above; useCurrentUser() is the profile owner; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
   },
 
+  SettingsTab: {
+    note: "section (a SettingsSection value: Customization, Security, Backup, Integration or AI) picks the one settings section the tab goes to, after the section's own tabs; key becomes the tab address (/portal-settings/<section>/p/<key>) and label the tab name; component fills the section under the tab bar with no current file and saves through a button of its own; the settings are open to the owner and full admins only, and usersTypes, devices, users and groups narrow it within them; a personal plugin adds no settings tabs; a portal before 4.1 skips the scope",
+  },
+
   ArticleWidget: {
     types: ["IArticleWidgetItem"],
 

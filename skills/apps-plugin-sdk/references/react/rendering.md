@@ -16,6 +16,7 @@ The portal wraps the component in the runtime provider and an error boundary and
 | `IDashboardWidgetItem.component` | a full-width block on the Home page, under its title | [dashboard-widget-item.md](../items/dashboard-widget-item.md#where-it-renders) |
 | `IProfileTabItem.component` | the profile page under its tab bar, the full width of the page | [profile-tab-item.md](../items/profile-tab-item.md#where-it-renders) |
 | `IProfileFieldItem.component` | the value column of a profile card row, about 350px | [profile-field-item.md](../items/profile-field-item.md#where-it-renders) |
+| `ISettingsTabItem.component` | a section of the portal settings under its tab bar, the full width of the section | [settings-tab-item.md](../items/settings-tab-item.md#where-it-renders) |
 | `IArticleWidgetItem.component` | the slot at the top of a section's sidebar, under the logo or the Back arrow, 211px wide; collapsed, a dropdown of the same width opened from its `icon` | [article-widget-item.md](../items/article-widget-item.md#where-it-renders) |
 | `IModalDialog.dialogBodyComponent` | body of a modal or aside | [modal-dialog.md](../components/modal-dialog.md) |
 | `IMediaViewer.component` | the whole viewport, behind the viewer's chrome | [media-viewer.md](../components/media-viewer.md) |

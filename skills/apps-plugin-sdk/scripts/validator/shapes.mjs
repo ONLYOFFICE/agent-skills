@@ -26,6 +26,7 @@ import {
   EVENT_TYPES,
   KNOWN_ACTIONS,
   SECTIONS,
+  SETTINGS_SECTIONS,
   USER_ROLES,
   USERS_TYPES,
 } from "../contract.mjs";
@@ -52,6 +53,7 @@ const carriesFill = (tag) => {
 const KEY_ADDRESS = {
   ArticleNavigation: "/p/<key>",
   ProfileTab: "/profile/p/<key>",
+  SettingsTab: "/portal-settings/<section>/p/<key>",
 };
 
 /** Actions whose setter belongs to a mounted element: from an item callback they do nothing. */
@@ -272,6 +274,16 @@ export class ShapeChecks extends Check {
   }
 
   #checkScopeSpecifics(where, scope, item) {
+    if (
+      scope === "SettingsTab" &&
+      item.section !== undefined &&
+      !SETTINGS_SECTIONS.includes(item.section)
+    )
+      this.error(
+        "item",
+        `${where} section "${item.section}" is not a SettingsSection value (${SETTINGS_SECTIONS.join(", ")}) - the tab shows in no section`,
+      );
+
     if (scope === "EventListener" && !EVENT_TYPES.includes(item.eventType))
       this.error(
         "item",

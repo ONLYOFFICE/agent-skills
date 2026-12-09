@@ -74,6 +74,7 @@ const INVOCATIONS = {
   DashboardWidget: () => [],
   ProfileTab: () => [],
   ProfileField: () => [],
+  SettingsTab: () => [],
 };
 
 const invocationsFor = (scope, item) => {
