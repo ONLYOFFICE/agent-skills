@@ -22,5 +22,5 @@ Use the installed webhook package for method signatures. For delivery semantics 
 
 - Handle the portal's HEAD setup check and its signed POST delivery separately. Check the subscription owner's access when an expected event is missing.
 - Verify `x-docspace-signature-256` over the exact request bytes with the subscription secret before dispatch. `event.id` inside the verified body is the authoritative deduplication key. The event-ID header is only a copy.
-- Persist an inbox record under a unique subscription-and-event key and acknowledge the durable write with 2xx. Process slow work outside the request. The default response timeout is 30 seconds. A retry or a simultaneous delivery must not duplicate the business effect.
+- Persist an inbox record under a unique subscription-and-event key and acknowledge the durable write with 2xx. Process slow work outside the request. The default response timeout is 30 seconds: bound the inbox write by a shorter deadline and answer 503 when it passes. A retry or a simultaneous delivery must not duplicate the business effect.
 - Replay a genuine signed fixture, a duplicate and an altered body locally. Record the observed status and effect count. Use a configured test portal only when the task includes a live delivery.

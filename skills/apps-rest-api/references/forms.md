@@ -10,7 +10,7 @@ Never write a filled PDF through `PUT /api/2.0/files/file/{fileId}/saveediting`.
 2. **Fill.** `POST /api/2.0/docs/fillForm` with `{ "fileId": 1234, "fields": { "<key>": "<value>" }, "submit": false }`. Only the keys in `fields` change. The answer is an operation record, not the form.
 3. **Wait for the result.** Poll `GET /api/2.0/files/fileops` with the returned `id` until `finished` is true. Then `files` holds the filled form, or `error` gives the reason. See [long-running operations](long-running.md).
 
-`submit: false` saves the values as a new version, and required fields may stay empty. `submit: true` submits the form as the editor's Submit button does, and the document service signs the completed PDF. Never repeat a submission that succeeded: it is not idempotent.
+`submit: false` saves the values as a new version, and required fields may stay empty. `submit: true` submits the form as the editor's Submit button does, and the document service signs the completed PDF. Never repeat a submission that succeeded: it is not idempotent, and a second call submits the form again. When the result is unknown (the poll timed out), check `GET /api/2.0/files/file/{fileId}/submissions` before you resend.
 
 ## Values
 
