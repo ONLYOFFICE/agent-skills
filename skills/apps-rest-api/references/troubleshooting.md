@@ -9,3 +9,4 @@
 | Upload fails at a size boundary, or the completed file contains a repeated part | Read `chunkUploadSize` on the target portal and check each part number | At or above that size use [numbered parts and finalize](files-and-folders.md#session-uploads). Retry a part with its original number. |
 | Signed download fails in a browser | CDN URL received portal credentials | Fetch `viewUrl` without cross-origin credentials. |
 | 429 or an apparent hang | `Retry-After`, parallelism and the particular policy | Delay the next eligible read, cap concurrency and reconcile an uncertain write before repeating it. |
+| A filled form is missing from "Done", or its drafts became obsolete | Whether the PDF was written through `saveediting` | Fill through `docs/formFields` and `docs/fillForm` and poll the operation. See [Forms](forms.md). |

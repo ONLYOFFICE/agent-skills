@@ -51,7 +51,7 @@ skills/apps-embed-sdk/   references: config-reference (fields by mode), one file
 skills/apps-plugin-sdk/  references: build and audit workflows, plugins/ items/ components/ react/ (a page per SDK type),
                          bundling, portal behaviour, styles, the UI kit in a plugin, REST API, SDK 2 plugins;
                          scripts: generate, validate, preview, contract.mjs; templates: Vite/TS config for generated projects
-skills/apps-rest-api/    references: HTTP conventions, authentication, operations, rooms, files, people and nine SDKs;
+skills/apps-rest-api/    references: HTTP conventions, authentication, operations, rooms, files, forms, people and nine SDKs;
                          scripts: probe-api and find-operation
 skills/apps-webhooks/    references: subscription setup, events, signature verification and receiver SDKs
 skills/apps-ui-kit/      references: setup, choosing, forms, overlays, lists, theming, i18n, testing, public API, troubleshooting;
