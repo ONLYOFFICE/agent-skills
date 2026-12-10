@@ -68,6 +68,13 @@ const COMPONENT_SCOPES = {
     hostPadding: { paddingBlock: "19px 16px", paddingInline: "20px 3px" },
   },
   EventListener: { width: 400, hasCurrentFile: false },
+  // A Home page widget spans the page's content column: the same area beside the sidebar as a
+  // section page, less the 20px the Home page pads it on each side.
+  DashboardWidget: { width: 990, hasCurrentFile: false },
+  // A profile tab spans the profile page under its tab bar; a profile card row is the value
+  // column of the 660px card, beside the avatar and the label column.
+  ProfileTab: { width: 988, hasCurrentFile: false },
+  ProfileField: { width: 350, hasCurrentFile: false },
 };
 
 /** Widths the portal actually gives each surface, in px. */
@@ -283,6 +290,8 @@ const boot = async () => {
 
   const settings = plugin.getAdminPluginSettings?.();
   add("Settings", settings?.component, false, 480);
+
+  add("ArticleWidget", plugin.getArticleWidgetItem?.()?.component, false, 211);
 
   const params = new URLSearchParams(location.search);
   const theme = params.get("theme") === "dark" ? Dark : Base;

@@ -439,6 +439,50 @@ export default ({ workspace, check }) => {
     navIcon.messageSummary,
   );
 
+  const outlinedIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="#657077" stroke-width="1.6"/>
+  <path d="M12.6 12.6L17 17" fill="none" stroke="#657077" stroke-width="1.8"/>
+</svg>`;
+  const unscaledIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M0 0h16v16H0z" fill="#657077"/></svg>`;
+  const groupFilledIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g fill="#657077"><path d="M0 0h16v16H0z"/></g></svg>`;
+
+  const navIconShapes = workspace.validateProject("nav-icon-shapes", {
+    pkg: manifestFor("nav-icon-shapes", "FixtureNavIconShapes", { scopes: ["ArticleNavigation"] }),
+    bundle: mapScopePlugin({
+      field: "pages",
+      adder: "addArticleNavigationItem",
+      getter: "getArticleNavigationItems",
+      onLoadBody: `this.pages.set("fixture-nav-icon-shapes-outlined", { key: "fixture-nav-icon-shapes-outlined", label: "Outlined", icon: "outlined.svg", component: () => null });
+    this.pages.set("fixture-nav-icon-shapes-unscaled", { key: "fixture-nav-icon-shapes-unscaled", label: "Unscaled", icon: "unscaled.svg", component: () => null });
+    this.pages.set("fixture-nav-icon-shapes-group", { key: "fixture-nav-icon-shapes-group", label: "Group", icon: "group.svg", component: () => null });
+    this.pages.set("fixture-nav-icon-shapes-filled", { key: "fixture-nav-icon-shapes-filled", label: "Filled", icon: "logo.svg", component: () => null });`,
+    }),
+    src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
+    assets: [
+      "logo.svg",
+      { name: "outlined.svg", contents: outlinedIcon },
+      { name: "unscaled.svg", contents: unscaledIcon },
+      { name: "group.svg", contents: groupFilledIcon },
+    ],
+  });
+
+  check(
+    "a sidebar icon drawn only with strokes is warned about, since the sidebar recolors the fill of its shapes",
+    navIconShapes.warningsMention('icon "outlined.svg" has no shape with a fill'),
+    navIconShapes.messageSummary,
+  );
+  check(
+    "a sidebar icon without a viewBox is warned about",
+    navIconShapes.warningsMention('icon "unscaled.svg" has no viewBox') &&
+      !navIconShapes.mentions('icon "unscaled.svg" has no shape with a fill'),
+    navIconShapes.messageSummary,
+  );
+  check(
+    "a fill on a group, or on each shape with a viewBox, draws no icon warning",
+    !navIconShapes.mentions('icon "group.svg"') && !navIconShapes.mentions('icon "logo.svg"'),
+    navIconShapes.messageSummary,
+  );
+
   const navNowhere = workspace.validateProject("nav-appears-empty", {
     pkg: manifestFor("nav-appears-empty", "FixtureNavNowhere", { scopes: ["ArticleNavigation"] }),
     bundle: mapScopePlugin({
@@ -454,6 +498,130 @@ export default ({ workspace, check }) => {
     "an empty appears is an error, since the entry is shown in no section",
     navNowhere.errorsMention("appears is an empty array"),
     navNowhere.messageSummary,
+  );
+
+  const navKey = workspace.validateProject("nav-key", {
+    pkg: manifestFor("nav-key", "FixtureNavKey", { scopes: ["ArticleNavigation"] }),
+    bundle: mapScopePlugin({
+      field: "pages",
+      adder: "addArticleNavigationItem",
+      getter: "getArticleNavigationItems",
+      onLoadBody: `this.pages.set("fixture-nav-key-good", { key: "fixture-nav-key-good", label: "Good", icon: "logo.svg", component: () => null });
+    this.pages.set("fixture-nav-key?tab", { key: "fixture-nav-key?tab", label: "Query", icon: "logo.svg", component: () => null });`,
+    }),
+    src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
+  });
+
+  check(
+    "an ArticleNavigation key that is not letters, digits and hyphens is a warning, and a plain one passes",
+    navKey.warningsMention('ArticleNavigation item "fixture-nav-key?tab" key is not letters, digits and hyphens') &&
+      !navKey.hasFindingMentioning('"fixture-nav-key-good"'),
+    navKey.messageSummary,
+  );
+
+  // --- the Home page: a card for a page, a widget of its own --------------------
+
+  const navCard = workspace.validateProject(
+    "nav-dashboard-card",
+    {
+      pkg: manifestFor("nav-dashboard-card", "FixtureNavCard", { scopes: ["ArticleNavigation"] }),
+      bundle: mapScopePlugin({
+        field: "pages",
+        adder: "addArticleNavigationItem",
+        getter: "getArticleNavigationItems",
+        onLoadBody: `this.pages.set("fixture-nav-dashboard-card-page", { key: "fixture-nav-dashboard-card-page", label: "Page", icon: "logo.svg", component: () => null,
+      dashboardCard: { async onClick() { return { actions: ["show-toast"] }; } } });`,
+      }),
+      src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
+    },
+    "--invoke",
+  );
+
+  check(
+    "a Home page card's onClick is invoked and its message checked like any click",
+    navCard.errorsMention('"fixture-nav-dashboard-card-page" dashboardCard.onClick returns action "show-toast" without toastProps'),
+    navCard.messageSummary,
+  );
+
+  const widgets = workspace.validateProject("dashboard-widget", {
+    pkg: manifestFor("dashboard-widget", "FixtureWidget", { scopes: ["DashboardWidget"] }),
+    bundle: mapScopePlugin({
+      field: "widgets",
+      adder: "addDashboardWidgetItem",
+      getter: "getDashboardWidgetItems",
+      onLoadBody: `this.widgets.set("fixture-dashboard-widget-good", { key: "fixture-dashboard-widget-good", title: "Good", component: () => null });
+    this.widgets.set("fixture-dashboard-widget-empty", { key: "fixture-dashboard-widget-empty", title: "Empty" });
+    this.widgets.set("fixture-dashboard-widget-singular", { key: "fixture-dashboard-widget-singular", component: () => null, usersType: ["Owner"] });`,
+    }),
+    src: scopeSource({ adder: "addDashboardWidgetItem", getter: "getDashboardWidgetItems" }),
+  });
+
+  check(
+    "DashboardWidget is a known scope and a widget with a component passes",
+    !widgets.errorCodes.includes("pkg.scopes") && !widgets.hasFindingMentioning('"fixture-dashboard-widget-good"'),
+    widgets.messageSummary,
+  );
+  check(
+    "a widget without a component is an error",
+    widgets.errorsMention('DashboardWidget item "fixture-dashboard-widget-empty" has no component'),
+    widgets.messageSummary,
+  );
+  check(
+    "usersType on a widget is an error, since the host reads usersTypes",
+    widgets.errorsMention('"fixture-dashboard-widget-singular" uses usersType but the host reads usersTypes'),
+    widgets.messageSummary,
+  );
+
+  const profileTabs = workspace.validateProject("profile-tab", {
+    pkg: manifestFor("profile-tab", "FixtureProfileTab", { scopes: ["ProfileTab"] }),
+    bundle: mapScopePlugin({
+      field: "tabs",
+      adder: "addProfileTabItem",
+      getter: "getProfileTabItems",
+      onLoadBody: `this.tabs.set("fixture-profile-tab-good", { key: "fixture-profile-tab-good", label: "Good", component: () => null });
+    this.tabs.set("fixture-profile-tab-nameless", { key: "fixture-profile-tab-nameless", component: () => null });
+    this.tabs.set("fixture-profile-tab/sync", { key: "fixture-profile-tab/sync", label: "Sync", component: () => null });`,
+    }),
+    src: scopeSource({ adder: "addProfileTabItem", getter: "getProfileTabItems" }),
+  });
+
+  check(
+    "ProfileTab is a known scope and a tab with a label and a component passes",
+    !profileTabs.errorCodes.includes("pkg.scopes") && !profileTabs.hasFindingMentioning('"fixture-profile-tab-good"'),
+    profileTabs.messageSummary,
+  );
+  check(
+    "a profile tab without a label is an error",
+    profileTabs.errorsMention('ProfileTab item "fixture-profile-tab-nameless" has no label'),
+    profileTabs.messageSummary,
+  );
+  check(
+    "a profile tab key that is not letters, digits and hyphens is a warning",
+    profileTabs.warningsMention('ProfileTab item "fixture-profile-tab/sync" key is not letters, digits and hyphens'),
+    profileTabs.messageSummary,
+  );
+
+  const profileFields = workspace.validateProject("profile-field", {
+    pkg: manifestFor("profile-field", "FixtureProfileField", { scopes: ["ProfileField"] }),
+    bundle: mapScopePlugin({
+      field: "fields",
+      adder: "addProfileFieldItem",
+      getter: "getProfileFieldItems",
+      onLoadBody: `this.fields.set("fixture-profile-field-unlabelled", { key: "fixture-profile-field-unlabelled", component: () => null });
+    this.fields.set("fixture-profile-field-empty", { key: "fixture-profile-field-empty", label: "Empty" });`,
+    }),
+    src: scopeSource({ adder: "addProfileFieldItem", getter: "getProfileFieldItems" }),
+  });
+
+  check(
+    "ProfileField is a known scope and a row without a label passes",
+    !profileFields.errorCodes.includes("pkg.scopes") && !profileFields.hasFindingMentioning('"fixture-profile-field-unlabelled"'),
+    profileFields.messageSummary,
+  );
+  check(
+    "a profile card row without a component is an error",
+    profileFields.errorsMention('ProfileField item "fixture-profile-field-empty" has no component'),
+    profileFields.messageSummary,
   );
 
   const roles = workspace.validateProject("user-role", {

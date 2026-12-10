@@ -6,7 +6,7 @@ A measuring instrument for the skill, not part of it: nothing in `SKILL.md` refe
 
 ## The scenarios
 
-[`evals.json`](evals.json) holds four: three `build` scenarios, each a multi-scope feature (a run costs ~150k tokens either way, and the interesting failures survive only in a real project), and one `explain` question that costs a few thousand and is graded on the transcript:
+[`evals.json`](evals.json) holds five: four `build` scenarios, each a multi-scope feature (a run costs ~150k tokens either way, and the interesting failures survive only in a real project), and one `explain` question that costs a few thousand and is graded on the transcript:
 
 | # | Name | Mode | Scopes | What it puts under strain |
 |---|---|---|---|---|
@@ -14,8 +14,9 @@ A measuring instrument for the skill, not part of it: nothing in `SKILL.md` refe
 | 1 | `file-format-and-actions` | build | File, MainButton, ContextMenu | the class-side half meeting React: owning an extension (the dot in the key), a viewer opened from a class-side click that gets **no current file**, writing bytes back through `/files/{id}/update` under `security`, the two context menu items a bulk action needs, the create dialog (which does not append the extension), a people `showSelector` that does not close itself, a modal form with the action row in the body, `cspDomains` |
 | 2 | `extend-room-notes` | build | InfoPanel + ProfileMenu or ArticleNavigation (on a live ContextMenu plugin) | a live contract — name, keys, version, the project's own conventions — plus the filter spelling of whichever scope carries the personal view (both spellings side by side when it is ProfileMenu), a tab following `useCurrentFile`, a searchable list that needs room — an aside or a page, never a modal — and no duplicate way in through the profile menu |
 | 3 | `explain-filter-and-current-file` | explain | ContextMenu (a question, no project) | the Explain job: the two things nothing but the portal's code can tell you — the per-scope filter spelling and `useCurrentFile()` being `null` in a click-opened modal — asked as a "bug or wrong hook?" question, where the baseline tends to invent a hook or blame the portal |
+| 4 | `personal-calendar` | build | ProfileField, ProfileTab, DashboardWidget, ArticleWidget, ArticleNavigation (Files and Developer Tools) | portal 4.1: a personal plugin, whose `cspDomains` must be a host and whose origin is allowed only from the page load after the upload; the profile surfaces reading `useCurrentUser()`; a Home block that is a `DashboardWidget`, not a `dashboardCard`; the sidebar slot's `icon` for a collapsed sidebar and its query at module scope; a `developerToolsCard` that needs `Section.DeveloperTools` in `appears`, on a page that pads its own top |
 
-Three separate build projects rather than one: a build failure darkens every check in a scenario at once, and three keep three independent signals. `API` and `PostMessage` are left out on purpose. The explain scenario is the cheap one to rerun after a change to `SKILL.md`'s Explain section, [portal.md](../references/portal.md) or the item pages in [references/items/](../references/items/common-fields.md); an `audit` scenario (a fixture with planted defects, graded on the findings) is still to be written.
+Four separate build projects rather than one: a build failure darkens every check in a scenario at once, and four keep four independent signals. Scenario 4 is the only one that needs SDK 3.1: while npm has only 3.0.0, the baseline cannot reach its scopes at all, so it measures access to the SDK as much as knowledge of it. `API` and `PostMessage` are left out on purpose. The explain scenario is the cheap one to rerun after a change to `SKILL.md`'s Explain section, [portal.md](../references/portal.md) or the item pages in [references/items/](../references/items/common-fields.md); an `audit` scenario (a fixture with planted defects, graded on the findings) is still to be written.
 
 Trigger accuracy of the `description` is a separate instrument: [trigger-tests.md](trigger-tests.md).
 
@@ -55,6 +56,8 @@ Assertions passed per scenario, in the order of the table above; one sample per 
 | 2026-09-24 | claude-sonnet-5 | 0–3 | 83/92 (25 · 27 · 25 · 6) | 47/92 (6 · 14 · 22 · 5) | iteration-0, `2eb74a8`; no docs hint, the baseline built on npm's SDK 2.1.1 |
 | 2026-10-05 | sonnet, graders sonnet | 0–3 | 87/92 (28 · 27 · 25 · 7) | 70/92 (19 · 21 · 24 · 6) | iteration-2, `82ff8c7`, docs on the stand; the baseline had its `llms.txt`, so scenarios 2 and 3 barely discriminate |
 | 2026-10-27 | sonnet, graders sonnet | 0–3 | 88/92 (28 · 26 · 26 · 8) | 66/92 (17 · 18 · 25 · 6) | iteration-5, `36fbfeb`, docs on production; both arms install SDK 3.0.0 and the kit from npm, and a missing `getServerSnapshot` is now a warning, which lets the baseline's scenario 2 pass the validator |
+| 2026-12-07 | sonnet, graders sonnet | 0–4 | 112/118 (25 · 28 · 25 · 8 · 26) | 79/118 (21 · 21 · 25 · 6 · 6) | iteration-6, `c2362f2` (`feature/apps-4.1` with Developer Tools), docs on production; the with-skill arm installs SDK 3.1.0 from `vendor/`, the baseline 3.0.0 from npm, which has none of scenario 4's scopes |
+| 2026-12-07 | sonnet, graders sonnet | 4 | 28/28 | 6/28 | iteration-7, `c2362f2` with the sidebar icon check and the personal-plugin line in the report step, which closed iteration-6's two misses; the baseline carried over from iteration-6 |
 
 ## Adding one
 

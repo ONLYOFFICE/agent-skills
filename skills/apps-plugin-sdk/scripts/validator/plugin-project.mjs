@@ -163,6 +163,12 @@ export class PluginProject {
     return this.assetEntries.filter((entry) => !entry.isDirectory).map((entry) => entry.name);
   }
 
+  /** An asset's text, or null when assets/ holds no file of that name. */
+  readAssetText(name) {
+    if (!this.assetNames.includes(name)) return null;
+    return fs.readFileSync(path.join(this.#assetsDir, name), "utf8");
+  }
+
   get hasSrcDir() {
     return fs.existsSync(this.#srcDir);
   }

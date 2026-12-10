@@ -68,7 +68,12 @@ const INVOCATIONS = {
   EventListener: (item) => (isFn(item.eventHandler) ? [["eventHandler", () => item.eventHandler()]] : []),
   InfoPanel: (item) => (isFn(item.subMenu?.onClick) ? [["subMenu.onClick", () => item.subMenu.onClick(1)]] : []),
   ArticleButton: () => [],
-  ArticleNavigation: () => [],
+  // The Home page card's button; without an onClick the card only navigates to the page.
+  ArticleNavigation: (item) =>
+    isFn(item.dashboardCard?.onClick) ? [["dashboardCard.onClick", () => item.dashboardCard.onClick()]] : [],
+  DashboardWidget: () => [],
+  ProfileTab: () => [],
+  ProfileField: () => [],
 };
 
 const invocationsFor = (scope, item) => {
@@ -242,6 +247,7 @@ export class RuntimeChecks extends Check {
           this.error("runtime", `scope "${scope}" requires ${member}() on the plugin instance`);
 
       if (scope === "Settings") this.#checkSettings(plugin);
+      if (scope === "ArticleWidget") this.#checkArticleWidget(plugin);
       return;
     }
 
@@ -284,6 +290,29 @@ export class RuntimeChecks extends Check {
 
     this.shapes.settings(settings);
     this.#collectSurface("the settings component", settings.component, false);
+  }
+
+  #checkArticleWidget(plugin) {
+    let widget;
+
+    try {
+      widget = plugin.getArticleWidgetItem();
+    } catch (e) {
+      this.error("runtime", `getArticleWidgetItem() threw: ${e.message}`);
+      return;
+    }
+
+    if (!widget) {
+      this.warn(
+        "runtime",
+        'scope "ArticleWidget" is declared but getArticleWidgetItem() returns nothing after onLoadCallback - the sidebar shows no widget until setArticleWidgetItem({ component }) is called and followed by Actions.updateArticleWidgetItem. Intentional only if the plugin sets it later, after its settings arrive',
+      );
+      return;
+    }
+
+    this.shapes.item("ArticleWidget", SCOPE_CONTRACT.ArticleWidget, "widget", widget);
+
+    if (widget.component) this.#collectSurface("the article widget component", widget.component, false);
   }
 
   /** @returns the map, or null when the getter is unusable (already reported). */

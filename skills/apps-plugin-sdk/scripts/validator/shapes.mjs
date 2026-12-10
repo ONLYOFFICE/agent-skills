@@ -36,6 +36,23 @@ const ROLE_VALUES = [...new Set([...USERS_TYPES, ...USER_ROLES])];
 
 /** The scopes whose items carry a submenu of the same interface in `items`. */
 const SUBMENU_SCOPES = ["ContextMenu", "MainButton"];
+const SIDEBAR_SCOPES = ["ArticleNavigation", "ArticleWidget"];
+
+/** The drawn shapes of an SVG, and every element whose fill its shapes inherit or carry. */
+const SVG_SHAPE_TAG = /<(?:path|circle|ellipse|rect|polygon|polyline|line)\b[^>]*>/g;
+const SVG_FILL_TAG = /<(?:svg|g|path|circle|ellipse|rect|polygon|polyline|line)\b[^>]*>/g;
+const FILL_ATTRIBUTE = /\bfill\s*=\s*["']([^"']*)["']/;
+
+const carriesFill = (tag) => {
+  const fill = FILL_ATTRIBUTE.exec(tag)?.[1].trim();
+  return Boolean(fill) && fill !== "none";
+};
+
+/** The scopes whose key is the last segment of a page address. */
+const KEY_ADDRESS = {
+  ArticleNavigation: "/p/<key>",
+  ProfileTab: "/profile/p/<key>",
+};
 
 /** Actions whose setter belongs to a mounted element: from an item callback they do nothing. */
 const ITEM_IGNORED_ACTIONS = ["update-props", "update-context", "update-create-dialog-modal"];
@@ -75,6 +92,7 @@ export class ShapeChecks extends Check {
     this.#checkFilters(where, scope, contract, item);
     this.#checkIcon(where, item);
     this.#checkScopeSpecifics(where, scope, item);
+    this.#checkKeyIsUrlSegment(where, scope, key);
 
     if (SUBMENU_SCOPES.includes(scope)) this.#checkMenuEntry(where, scope, contract, item);
 
@@ -100,6 +118,25 @@ export class ShapeChecks extends Check {
       !this.project.assetNames.includes(entry.icon)
     )
       this.error("item", `${where} icon "${entry.icon}" is not in assets/`);
+  }
+
+  /** The sidebar draws an icon at 16x16 and recolors it with the entries around it. */
+  #checkSidebarIcon(where, icon) {
+    const svg = this.project.readAssetText(icon);
+    if (svg === null) return;
+
+    if (!/\bviewBox\s*=/.test(svg))
+      this.warn(
+        "item",
+        `${where} icon "${icon}" has no viewBox - the sidebar draws it at 16x16 and crops an icon without one instead of scaling it`,
+      );
+
+    const drawsShapes = (svg.match(SVG_SHAPE_TAG) ?? []).length > 0;
+    if (drawsShapes && !(svg.match(SVG_FILL_TAG) ?? []).some(carriesFill))
+      this.warn(
+        "item",
+        `${where} icon "${icon}" has no shape with a fill - the sidebar recolors an icon through the fill of its shapes, so an outline drawn with stroke keeps its own color beside the entries; draw it in one color with filled shapes`,
+      );
   }
 
   /** A ContextMenu or MainButton entry, parent or child: how it is clicked, and its submenu. */
@@ -252,7 +289,7 @@ export class ShapeChecks extends Check {
       );
 
     if (
-      scope === "ArticleNavigation" &&
+      SIDEBAR_SCOPES.includes(scope) &&
       typeof item.icon === "string" &&
       !item.icon.toLowerCase().endsWith(".svg")
     )
@@ -260,8 +297,10 @@ export class ShapeChecks extends Check {
         "item",
         `${where} icon "${item.icon}" is not an SVG - the sidebar inlines the icon as SVG markup, so any other format draws an empty slot`,
       );
+    else if (SIDEBAR_SCOPES.includes(scope) && typeof item.icon === "string")
+      this.#checkSidebarIcon(where, item.icon);
 
-    if (scope === "ArticleNavigation" && item.appears !== undefined) {
+    if (SIDEBAR_SCOPES.includes(scope) && item.appears !== undefined) {
       if (!Array.isArray(item.appears))
         this.error(
           "item",
@@ -280,6 +319,21 @@ export class ShapeChecks extends Check {
               `${where} appears contains "${section}", which is not a Section value (${SECTIONS.join(", ")}) - it matches no section, so the entry is missing from the one it was meant for`,
             );
     }
+  }
+
+  /** A key that is also a page address should read as one URL segment. */
+  #checkKeyIsUrlSegment(where, scope, key) {
+    const address = KEY_ADDRESS[scope];
+
+    if (!address || typeof key !== "string" || /^[A-Za-z0-9-]+$/.test(key))
+      return;
+
+    this.warn(
+      "item",
+      scope === "ArticleNavigation"
+        ? `${where} key is not letters, digits and hyphens - the key is the page address ${address}: a portal before 4.1 puts it there as is, so a "/", "?" or "#" in it breaks the link, and a navigate("${address}") of the plugin's own has to encodeURIComponent it; use letters, digits and hyphens only`
+        : `${where} key is not letters, digits and hyphens - the key is the tab address ${address}: the portal encodes it there, but a navigate("${address}") of the plugin's own has to encodeURIComponent it, or it opens another address; use letters, digits and hyphens only`,
+    );
   }
 
   /** Item keys share one host-wide map per scope, across every installed plugin. */

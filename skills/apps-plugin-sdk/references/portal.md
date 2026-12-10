@@ -7,7 +7,9 @@ Contents: [The switches](#before-anything-loads-the-switches) · [The loading se
 ## Before anything loads: the switches
 
 - **`plugins.enabled`** (server setting; the shipped configuration turns it on, a deployment can turn it off). When false the portal never initialises plugins: no bundle fetched, no items, no routes, nothing in the console. Every surface re-checks it. Ask about this before auditing code. Where the switches and the upload control are in the UI: [Adding plugin](https://api.onlyoffice.com/docspace/plugins-sdk/usage-sdk/adding-plugin.md).
-- **`pluginOptions.upload` / `pluginOptions.delete`** — a second, narrower switch *behind* the first, not beside it: the Integration → Plugins tab exists only when `plugins.enabled`, and these are read only on that tab. With `upload` off it offers no upload control, however correct the archive.
+- **`pluginOptions.upload` / `pluginOptions.delete`** — a second, narrower switch *behind* the first, not beside it: the page with the plugin list (Developer Tools → Plugin SDK on portal 4.1, Settings → Integration → Plugins before it) exists only when `plugins.enabled`, and these are read only on that page. With `upload` off it offers no upload control, however correct the archive.
+- **`pluginOptions.personal`** (portal 4.1) — personal plugins. A member who is not a guest installs a plugin for themselves alone on the Plugin SDK page of Developer Tools: the upload dialog asks an administrator whether the plugin is for the workspace or personal, and gives any other member a personal one (the zip goes to `POST api/2.0/settings/webplugins?personal=true`). The installation decides whether they exist — `false` when its configuration switches them off or keeps no storage for them; a portal has no switch of its own. Uploading still needs `upload`. A personal plugin loads for its owner alone, with its own state and settings; administrators see the members' plugins in the same list, without their settings, and can switch them off or delete them. A portal or installation-wide plugin holding the same `name` or `pluginName` comes first: a personal upload under it is refused, and a personal copy installed before it stays in the owner's list, marked *Not in use*, but is not loaded ([silent failures](#silent-failures)).
+- **The Developer Tools limit** (`limitedAccessDevToolsForUsers`, set by an administrator) hides the whole Developer Tools section, the Plugin SDK page included, from Room admins and Users. On portal 4.1 their personal plugins installed before keep running, and with the page gone they can only switch one off or delete it through the API: `PUT api/2.0/settings/webplugins/{name}?personal=true` with `{"enabled": false, "settings": ...}`, where `settings` is required and must be the plugin's stored settings (`null` for none), or `DELETE` on the same path. An upload, a switch back on or a settings change is refused with 403. In the interface an administrator does it, from the members' rows of the Plugin SDK list.
 - The plugin system is skipped when the portal's **paid period has expired**, and plugin surfaces are suppressed inside the **AI-agent/chat views**.
 
 ## The loading sequence
@@ -38,10 +40,10 @@ Consequences:
 
 ### A language change reloads every plugin
 
-Switching the interface language does not notify the plugin — it **drops and reinstates** it: the plugin list is emptied, every bundle re-fetched and `import()`ed as a *new* module, and the sequence above runs again from step 1, on a new instance. Opening Settings → Integration does the same thing. Two consequences worth designing around:
+Switching the interface language does not notify the plugin — it **drops and reinstates** it: the plugin list is emptied, every bundle re-fetched and `import()`ed as a *new* module, and the sequence above runs again from step 1, on a new instance. Before portal 4.1, opening Settings → Integration does the same thing. Two consequences worth designing around:
 
 - **Nothing needs re-translating.** Labels are rebuilt because the factories run again, so `setLanguage` has no rebuilding to do ([plugin.md → Localisation](plugins/plugin.md#localisation)).
-- **Module-scope side effects double.** The old instance is discarded without a teardown — the SDK has no `onUnload` and the portal calls none — so a `setInterval` or a `window` listener started at module scope or in `onLoadCallback` keeps running, and the new copy starts another beside it. Every language switch and every visit to the Integration tab adds one more. Module-scope *state* meanwhile resets, and a still-mounted surface may be closing over the previous module's copy of it.
+- **Module-scope side effects double.** The old instance is discarded without a teardown — the SDK has no `onUnload` and the portal calls none — so a `setInterval` or a `window` listener started at module scope or in `onLoadCallback` keeps running, and the new copy starts another beside it. Every language switch adds one more, and before portal 4.1 so does every visit to the Integration tab. Module-scope *state* meanwhile resets, and a still-mounted surface may be closing over the previous module's copy of it.
 
 ### Manifest fields the portal reads for itself
 
@@ -54,7 +56,7 @@ The packed `config.json` and how `package.json` maps onto it are in [Config](htt
 
 ## When loading fails
 
-A plugin that never becomes a plugin is reported — to the administrator. The upload ends with a toast, **Failed to load** or **Failed to initialize**, carrying the reason; after that, on every page load, the plugin's card in Settings → Integration → Plugins shows an icon — red for a load failure, in the warning colour for an initialization failure — whose tooltip is that reason, and the plugin's settings aside shows the same failure as its status. Users see nothing: for them the plugin is simply not there.
+A plugin that never becomes a plugin is reported — to whoever installed it: the administrator, or for a personal plugin its owner. The upload ends with a toast, **Failed to load** or **Failed to initialize**, carrying the reason; after that, on every page load, the plugin's row in the plugin list (Developer Tools → Plugin SDK on portal 4.1, Settings → Integration → Plugins before it) shows an icon — red for a load failure, in the warning colour for an initialization failure — whose tooltip is that reason, and the plugin's settings aside shows the same failure as its status. Users see nothing: for them the plugin is simply not there.
 
 | The card says | The reason reads | Cause |
 |---|---|---|
@@ -87,7 +89,7 @@ The plugin loaded, so the portal reports nothing: none of these produce an error
 | Filter by user role ignored | wrong field name — see [the filter field trap](items/common-fields.md#the-filter-field-trap) |
 | Item renders, click does nothing | the returned action has no matching payload field ([actions.md](react/actions.md)) |
 | Items added later — from a timer or an un-awaited promise — never appear, not even after a reload; switching the plugin off and on brings them | the getters are read once, when `onLoadCallback` resolves ([step 9](#the-loading-sequence)), and a reload runs the same race again — send the matching `update*Items` action after adding them |
-| Re-upload changes nothing | `version` not bumped — the portal serves the cached bundle, icons are cached as `?hash=<version>`. Uploading a name+version that matches an installed plugin raises a cache-warning dialog |
+| Re-upload changes nothing (before portal 4.1) | `version` not bumped — the portal serves the cached bundle, icons are cached as `?hash=<version>`. Uploading a name+version that matches an installed plugin raises a cache-warning dialog. From 4.1 the address carries the upload time too (`?hash=<ticks>-<version>`), so every re-upload is fetched afresh and the dialog is gone |
 | An item vanishes when an unrelated plugin is disabled | two plugins used the same item `key` ([item keys are portal-wide](items/common-fields.md#item-keys-are-portal-wide)) |
 | A sidebar page redirects to the root | the item's `appears` excludes the section the URL is under, or the key is unknown |
 | A whole scope never appears | it exists in the installed SDK but not in this portal ([scopes.md](plugins/scopes.md)) |
@@ -98,6 +100,7 @@ The plugin loaded, so the portal reports nothing: none of these produce an error
 | `showCreateDialog`, `showMediaViewer` or the progress button does nothing from a settings page or the settings aside — and the viewer or the progress button may turn up later, the next time the Files section is shown | portal settings has no create dialog, media viewer or progress button; a viewer request and a progress entry are kept until the Files section (Accounts included) is shown, and the button's `onLoad` fires only then; the create dialog is simply lost ([media-viewer.md](components/media-viewer.md)) |
 | A class field holds the wrong value after load | it shares a name with a field of the plugin's server record (`settings`, `name`, `version`, `url`, `enabled`, `image`, `description`, `author`, `license`, `homePage`, `pluginName`, `scopes`, `system`, `runtime`) or one the portal adds (`iconUrl`, `compatible`, `nameLocaleMap`, `descriptionLocaleMap`) — overwritten in step 3 |
 | Works everywhere except chat / AI-agent views | suppressed there by design |
+| A personal plugin is installed and on, and nothing of it appears; its row on the Plugin SDK page reads *Not in use* | a portal or installation-wide plugin holds its `name` or `pluginName` and runs instead — or is switched off by the administrator, which keeps the personal copy off as well. Rename the personal plugin (`name` and `pluginName`) to run both |
 
 ### Silent failures in the UI layer
 
@@ -131,11 +134,11 @@ The plugin loaded and rendered, and what the user sees is still wrong. They read
 A module plugin runs in the portal's own window — its DOM, cookies and `localStorage` in reach. The only guard is the error boundary around each plugin component; everything outside a component is unguarded.
 
 - **Throwing in a class-side callback.** Nothing wraps them — the create dialog's `onSave` is caught, and the failure dropped when there is no `onError` — so a rejection is a dead click that tells the user nothing: catch and return a toast ([plugin.md](plugins/plugin.md#two-kinds-of-callback)).
-- **Throwing in `onLoadCallback` or at module scope** aborts the plugin: no items, no CSS, and for users no sign of it — only the administrator's plugin card says *Failed to initialize* or *Failed to load* ([When loading fails](#when-loading-fails)). Fetching in `onLoadCallback` delays installation and, on a throw, aborts it — data belongs in component effects.
+- **Throwing in `onLoadCallback` or at module scope** aborts the plugin: no items, no CSS, and for users no sign of it — only the plugin's card, the administrator's or for a personal plugin its owner's, says *Failed to initialize* or *Failed to load* ([When loading fails](#when-loading-fails)). Fetching in `onLoadCallback` delays installation and, on a throw, aborts it — data belongs in component effects.
 - **Throwing during render of an SDK 2 declarative tree** — no boundary, the whole portal shows an error screen.
 - **Blocking the event loop.** No worker, no timeout around `onLoadCallback`; a synchronous loop freezes the UI.
 - **Unscoped CSS.** `plugin.css` is appended to the portal's head *after* the portal's own stylesheets, so at equal specificity your rule wins and an unprefixed `pre {}` or `.card {}` restyles the product itself — in every section, for every user, until the plugin is disabled. Only the browser pass reads the rules, and only against portal-shaped markup ([build.md → 7. See it](build.md#7-see-it--the-step-that-catches-what-looks-broken)), so the fix is a form that cannot go wrong: [styles.md → Scoped CSS](styles.md#scoped-css). The reverse direction — portal rules reaching into your markup — is [what beats your rules](styles.md#what-beats-your-rules).
-- **`cspDomains`** origins are added to the **portal's** CSP, not just yours. List only what you call. (`scpDomains` is a real typo in shipped plugins — it silently does nothing.)
+- **`cspDomains`** origins of a workspace plugin are added to the **portal's** CSP, not just yours. List only what you call. A personal plugin's origins are allowed on its owner's pages alone, from the page load after the upload or the switch — the page that uploaded it still blocks them. Only a personal plugin's entries are checked at upload: each has to be a host (`https://api.example.com`, `*.example.com`), and a bare scheme, `*` or a wildcard over a top-level domain is refused. (`scpDomains` is a real typo in shipped plugins — it silently does nothing.)
 - **Timers and listeners at module scope or in `onLoadCallback`** keep running after the plugin is disabled. A page reload stops the ones `onLoadCallback` started, but module-scope code runs again on every load, the plugin switched off or not ([above](#the-loading-sequence)). Inside a component's effect they clean up with it.
 
 ## Limits
@@ -149,7 +152,7 @@ Enforced server-side; exceeding one rejects the upload. The archive and asset li
 | Assets | `.svg` `.png` `.jpg` `.jpeg` only — compared case-sensitively, so `icon.PNG` is dropped without a word — and no subdirectories |
 | Plugins per portal | 100 |
 | Upload format | `.zip` containing `plugin.js` and `config.json` |
-| Stored settings (`save()` / `saveSettings`) | one string of 255 characters; longer is refused with a 400, not truncated |
+| Stored settings (`save()` / `saveSettings`) | one string of 4096 characters (255 before 4.1); longer is refused with a 400, not truncated |
 
 Limits of one scope — context menu nesting, the five sidebar buttons — are with that scope: on its page here or on the docs page it links ([scopes.md](plugins/scopes.md)).
 

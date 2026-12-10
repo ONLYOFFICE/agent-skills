@@ -161,11 +161,54 @@ export const SCOPE_CONTRACT = {
     required: ["key", "label", "icon", "component"],
     filter: "usersTypes",
   },
+  DashboardWidget: {
+    iface: "IDashboardWidgetPlugin",
+    item: "IDashboardWidgetItem",
+    field: "dashboardWidgetItems",
+    getter: "getDashboardWidgetItems",
+    adder: "addDashboardWidgetItem",
+    updater: "updateDashboardWidgetItem",
+    refresh: "updateDashboardWidgetItems",
+    key: "key",
+    required: ["key", "component"],
+    filter: "usersTypes",
+  },
+  ArticleWidget: {
+    iface: "IArticleWidgetPlugin",
+    members: ["getArticleWidgetItem"],
+    item: "IArticleWidgetItem",
+    required: ["component"],
+    filter: "usersTypes",
+  },
+  ProfileTab: {
+    iface: "IProfileTabPlugin",
+    item: "IProfileTabItem",
+    field: "profileTabItems",
+    getter: "getProfileTabItems",
+    adder: "addProfileTabItem",
+    updater: "updateProfileTabItem",
+    refresh: "updateProfileTabItems",
+    key: "key",
+    required: ["key", "label", "component"],
+    filter: "usersTypes",
+  },
+  ProfileField: {
+    iface: "IProfileFieldPlugin",
+    item: "IProfileFieldItem",
+    field: "profileFieldItems",
+    getter: "getProfileFieldItems",
+    adder: "addProfileFieldItem",
+    updater: "updateProfileFieldItem",
+    refresh: "updateProfileFieldItems",
+    key: "key",
+    required: ["key", "component"],
+    filter: "usersTypes",
+  },
 };
 
 export const SCOPES = Object.keys(SCOPE_CONTRACT);
 
-/** The sections an ArticleNavigation item may be pinned to with `appears`. */
+/** The sections an ArticleNavigation or ArticleWidget item may be pinned to with `appears`. */
 export const SECTIONS = ["Files", "Accounts", "Settings"];
 
 /** The server's assetMaxCount. */
@@ -278,6 +321,7 @@ export const ACTION_PAYLOAD = {
   "update-floating-operations-button": "floatingOperationsButtonProps",
   "remove-floating-operations-button": "floatingOperationsButtonPropsId",
   "send-post-message": "postMessage",
+  "show-html-in-frame": "htmlFrameProps",
   "save-settings": "settings",
   navigate: "navigatePath",
 };
@@ -296,6 +340,10 @@ const PAYLOAD_FREE_ACTIONS = [
   "update-event-listener-items",
   "update-article-button-items",
   "update-article-navigation-items",
+  "update-dashboard-widget-items",
+  "update-article-widget-item",
+  "update-profile-tab-items",
+  "update-profile-field-items",
 ];
 
 export const KNOWN_ACTIONS = [...Object.keys(ACTION_PAYLOAD), ...PAYLOAD_FREE_ACTIONS];
