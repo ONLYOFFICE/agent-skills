@@ -75,6 +75,7 @@ const COMPONENT_SCOPES = {
   // column of the 660px card, beside the avatar and the label column.
   ProfileTab: { width: 988, hasCurrentFile: false },
   ProfileField: { width: 350, hasCurrentFile: false },
+  InfoPanelWidget: { width: 360, hasCurrentFile: true },
 };
 
 /** Widths the portal actually gives each surface, in px. */

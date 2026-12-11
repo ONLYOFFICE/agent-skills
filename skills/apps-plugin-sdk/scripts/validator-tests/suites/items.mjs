@@ -624,6 +624,30 @@ export default ({ workspace, check }) => {
     profileFields.messageSummary,
   );
 
+  const infoPanelWidgets = workspace.validateProject("info-panel-widget", {
+    pkg: manifestFor("info-panel-widget", "FixtureInfoPanelWidget", { scopes: ["InfoPanelWidget"] }),
+    bundle: mapScopePlugin({
+      field: "widgets",
+      adder: "addInfoPanelWidgetItem",
+      getter: "getInfoPanelWidgetItems",
+      onLoadBody: `this.widgets.set("fixture-info-panel-widget-good", { key: "fixture-info-panel-widget-good", component: () => null });
+    this.widgets.set("fixture-info-panel-widget-empty", { key: "fixture-info-panel-widget-empty", filesType: ["room"] });`,
+    }),
+    src: scopeSource({ adder: "addInfoPanelWidgetItem", getter: "getInfoPanelWidgetItems" }),
+  });
+
+  check(
+    "InfoPanelWidget is a known scope and a widget with a component passes",
+    !infoPanelWidgets.errorCodes.includes("pkg.scopes") &&
+      !infoPanelWidgets.hasFindingMentioning('"fixture-info-panel-widget-good"'),
+    infoPanelWidgets.messageSummary,
+  );
+  check(
+    "an info panel widget without a component is an error",
+    infoPanelWidgets.errorsMention('InfoPanelWidget item "fixture-info-panel-widget-empty" has no component'),
+    infoPanelWidgets.messageSummary,
+  );
+
   const roles = workspace.validateProject("user-role", {
     pkg: manifestFor("user-role", "FixtureUserRole"),
     bundle: contextMenuPlugin({ filters: `usersTypes: ["FullAdmin", "PortalUser"]` }),

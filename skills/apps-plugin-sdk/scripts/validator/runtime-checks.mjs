@@ -74,6 +74,7 @@ const INVOCATIONS = {
   DashboardWidget: () => [],
   ProfileTab: () => [],
   ProfileField: () => [],
+  InfoPanelWidget: () => [],
 };
 
 const invocationsFor = (scope, item) => {
@@ -263,8 +264,12 @@ export class RuntimeChecks extends Check {
     for (const [key, item] of entries) {
       this.shapes.item(scope, contract, key, item);
 
-      // An info panel tab is the one item surface the portal renders over a selection.
-      this.#collectSurface(`${scope} item "${key}" component`, item.component, scope === "InfoPanel");
+      // The info panel's tabs and widgets are the item surfaces the portal renders over a selection.
+      this.#collectSurface(
+        `${scope} item "${key}" component`,
+        item.component,
+        scope === "InfoPanel" || scope === "InfoPanelWidget",
+      );
 
       if (this.options.invoke) await this.#invokeItemCallbacks(scope, key, item);
     }
