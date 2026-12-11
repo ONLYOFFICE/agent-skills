@@ -24,7 +24,7 @@ The installed SDK's `IInfoPanelWidgetItem` gives each field with its type and a 
 
   Without `filesType`, the widget shows for every selection.
 - `tabs` names the tabs the widget shows on, the way [`openInfoPanel`](../react/actions.md) takes them: `"info_members"`, `"info_history"`, `"info_details"`, `"info_share"`, `"info_metadata"`, or the bare `key` of an InfoPanel tab, yours or another plugin's. Without `tabs`, the widget is on every tab; an empty list shows it nowhere. A tab the selection does not have simply never matches, so `["info_members"]` on a file shows nothing.
-- The filters are applied once, when the widget is registered. A changed list takes effect only after `updateInfoPanelWidgetItems`, or after a settings save, which registers the plugin again.
+- `usersTypes`, `devices`, `users` and `groups` are checked once, when the widget is registered; the selection filters and `tabs` on every selection and every tab switch, against the item as it was registered. A changed item takes effect only after `updateInfoPanelWidgetItems`, or after a settings save, which registers the plugin again.
 - Anything the filters cannot express, for example "only while a meeting is on", is decided in the component: it returns `null`. A slot where every widget returns `null` takes no space.
 
 A portal before 4.1 has no plugin widgets. It skips the scope silently, and the plugin's other scopes keep working.
@@ -35,7 +35,7 @@ The widget goes under the title of the selected item and above the tab's content
 
 - **Scrolling.** It is not sticky: only the title stays at the top, and the widget scrolls away with the tab's content.
 - **Order.** Widgets of several plugins stack in plugin-name order, 8px apart, with 16px below the last one.
-- **Width.** The block is as wide as the panel's content column: 360px in the default 400px panel. On a desktop the person can drag the panel out to 800px, which gives the block about 760px, and the portal remembers that width. Lay the widget out fluidly.
+- **Width.** The block is as wide as the panel's content column: 360px in the default 400px panel. On a desktop the person can drag the panel out to 800px, which gives the block 760px, and the portal remembers that width. Lay the widget out fluidly.
 - **Where it is not shown.** There are no widgets for a multi-selection, in Trash, in the root folder, on a room template, on an AI agent, or on a private item or in a private room. A plugin tab is not shown in those places either.
 
 The component stays mounted while the person moves from one selection to the next, so `useCurrentFile()` changes under it. Fetch in an effect keyed on `file?.id`, as a tab does.
