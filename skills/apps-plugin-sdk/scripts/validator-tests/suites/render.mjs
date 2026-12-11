@@ -28,10 +28,12 @@ import {
   FETCH_THEN_MODAL_CLICK,
   FETCH_THEN_TOAST_CLICK,
   manifestFor,
+  mapScopePlugin,
   modalSurfacePlugin,
   opensModalSource,
   renderSurfacesPlugin,
   renderSurfacesSource,
+  scopeSource,
 } from "../fixtures.mjs";
 
 export const title = "render";
@@ -150,6 +152,31 @@ export default ({ workspace, check }) => {
     "a dialog opened from a class-side click is rendered with no current file",
     modal.hasFindingMentioning("dialogBodyComponent", "useCurrentFile() null"),
     modal.messageSummary,
+  );
+
+  const widgetDir = workspace.write("render-widget", {
+    pkg: manifestFor("render-widget", "FixtureRenderWidget", { scopes: ["InfoPanelWidget"] }),
+    bundle: mapScopePlugin({
+      field: "widgets",
+      adder: "addInfoPanelWidgetItem",
+      getter: "getInfoPanelWidgetItems",
+      imports: `import { jsx } from "react/jsx-runtime";
+import { useCurrentFile } from "@onlyoffice/docspace-plugin-sdk/react";
+`,
+      prelude: `const Widget = () => { ${READS_FILE} };
+`,
+      onLoadBody: `this.widgets.set("fixture-render-widget-status", { key: "fixture-render-widget-status", component: Widget });`,
+    }),
+    src: scopeSource({ adder: "addInfoPanelWidgetItem", getter: "getInfoPanelWidgetItems" }),
+  });
+
+  workspace.installRenderer(widgetDir);
+  const widget = workspace.validate(widgetDir);
+
+  check(
+    "an info panel widget is rendered over a selection, as a tab is - an unguarded useCurrentFile() is not reported",
+    !widget.errorCodes.includes("render") && widget.runtime.render?.rendered === 1,
+    widget.messageSummary,
   );
 
   const noRenderer = workspace.validateProject(
