@@ -43,7 +43,7 @@ import { SCOPE_CONTRACT } from "../contract.mjs";
 /** The scopes whose items carry a component the portal renders, with the surface each gets. */
 const COMPONENT_SCOPES = {
   ContextMenu: { width: 400, hasCurrentFile: false },
-  InfoPanel: { width: 337, hasCurrentFile: true },
+  InfoPanel: { width: 360, hasCurrentFile: true },
   MainButton: { width: 400, hasCurrentFile: false },
   ProfileMenu: { width: 400, hasCurrentFile: false },
   File: { width: 400, hasCurrentFile: false },

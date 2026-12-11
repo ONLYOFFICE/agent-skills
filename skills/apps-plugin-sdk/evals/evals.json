@@ -103,7 +103,7 @@
         "the room's members are loaded with usePluginAPI() from /files/rooms/{id}/share in an effect with an AbortController, with a skeleton or loader while they load",
         "the members request is abandoned when the selection changes - the effect aborts its controller in the cleanup, so a slow answer for the previous room cannot land in the current one",
         "a room with no note yet renders as an empty note rather than as an error or a spinner that never resolves, since having nothing written is the normal case for this plugin",
-        "the tab lays out for the ~337px info panel and adds no scroll container of its own, since the panel already scrolls",
+        "the tab lays out for the ~360px info panel and adds no scroll container of its own, since the panel already scrolls",
         "the entry to the personal view registers in the bundle and, if it filters by role at all, uses its own scope's spelling - usersType (singular) on a ProfileMenu item, usersTypes (plural) on an ArticleNavigation item - never the other one; a ProfileMenu item's onClick takes no arguments",
         "the personal view has room for a list - an aside (showModal with displayType aside and dialogBodyComponent) opened from a ProfileMenu item, or an ArticleNavigation page of its own - and never a plain modal, which is 400x280; a ProfileMenu item whose click only navigates to that page fails this, since the page is already reachable from the left navigation and the menu entry is a duplicate way in, not a surface",
         "the personal view identifies the current user with useCurrentUser() rather than a hand-made request",
