@@ -170,7 +170,7 @@ export const SCOPE_SPECS = {
   },
 
   InfoPanelWidget: {
-    note: "component is a block under the item's title in the info panel, on every tab or only on the tabs listed in tabs (info_members, info_history, info_details, info_share, info_metadata or an InfoPanel item's key), scrolling with the tab's content - 360px wide, up to 760px when the person widens the panel, so lay it out fluidly; useCurrentFile() is the selection, live, and the component returns null when it has nothing to show for it; filesType, filesExsts, roomType, itemSecurity and itemId pick the selections as on an InfoPanel tab; widgets of several plugins stack by plugin name; none for several items, in Trash, in the root folder, on a room template, an agent or a private item; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
+    note: "component is a block under the item's title in the info panel, on every tab or only on the tabs listed in tabs (info_members, info_history, info_details, info_share, info_metadata or an InfoPanel item's key), scrolling with the tab's content - 360px wide, up to 760px when the person widens the panel, so lay it out fluidly; useCurrentFile() is the selection, live, and the component returns null when it has nothing to show for it; filesType, filesExsts, roomType, itemSecurity and itemId pick the selections as on an InfoPanel tab; widgets of several plugins stack by plugin name; none for several items, in Trash, in the root folder, on a room template, an agent, a private item or in a private room; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
   },
 
   ArticleWidget: {
