@@ -6,7 +6,7 @@ A block of the plugin's own under the item's title in the info panel: a status, 
 |---|---|
 | Types | `IInfoPanelWidgetItem`, `IInfoPanelWidgetPlugin`. They are in the installed SDK (`dist/interfaces/items/IInfoPanelWidgetItem.d.ts`, `dist/interfaces/plugins/IInfoPanelWidgetPlugin.d.ts`); the docs have no page for them yet |
 | The loader reads | `getInfoPanelWidgetItems()`, keyed by `key` |
-| Role filter | `usersTypes`; see [the filter field trap](common-fields.md#the-filter-field-trap) |
+| Role filter | `usersTypes` — [the filter field trap](common-fields.md#the-filter-field-trap) |
 | Device filter | `devices` |
 | People and groups filter | `users`, `groups`, the same as on [ArticleNavigation](article-navigation-item.md#showing-the-entry-to-some-people-only) |
 | Surface | a block under the title, `component` |
@@ -36,7 +36,7 @@ The widget goes under the title of the selected item and above the tab's content
 - **Scrolling.** It is not sticky: only the title stays at the top, and the widget scrolls away with the tab's content.
 - **Order.** Widgets of several plugins stack in plugin-name order, 8px apart, with 16px below the last one.
 - **Width.** The block is as wide as the panel's content column: 360px in the default 400px panel. On a desktop the person can drag the panel out to 800px, which gives the block 760px, and the portal remembers that width. Lay the widget out fluidly.
-- **Where it is not shown.** There are no widgets for a multi-selection, in Trash, in the root folder, on a room template, on an AI agent, or on a private item or in a private room. A plugin tab is not shown in those places either.
+- **Where it is not shown.** There are no widgets for a multi-selection, in Trash, on the root folder, on a room template, on an AI agent or an agent template, or on a private item or in a private room, nor where the panel draws a placeholder in place of the item: an item opened through an expired external link, or a room whose external link still asks for its password. A plugin tab is not shown in those places either.
 
 The component stays mounted while the person moves from one selection to the next, so `useCurrentFile()` changes under it. Fetch in an effect keyed on `file?.id`, as a tab does.
 
