@@ -1,6 +1,6 @@
 # InfoPanelWidget
 
-A block of the plugin's own under the item's title in the info panel: a status, a short summary, a button such as "Join the meeting". The plugin shows it whichever tab is open, or only on the tabs it names.
+A block of the plugin's own under the item's title in the info panel: a status, a short summary, a button such as "Join the meeting". The plugin shows it on whichever tab of the portal is open, or only on the portal tabs it names; plugin tabs show no widgets.
 
 | | |
 |---|---|
@@ -23,7 +23,7 @@ The installed SDK's `IInfoPanelWidgetItem` gives each field with its type and a 
   - `roomType` is checked only on a room, so a widget meant for some rooms also lists `filesType: [FilesType.room]`.
 
   Without `filesType`, the widget shows for every selection.
-- `tabs` names the tabs the widget shows on, the way [`openInfoPanel`](../react/actions.md) takes them: `"info_members"`, `"info_history"`, `"info_details"`, `"info_share"`, `"info_metadata"`, or the bare `key` of an InfoPanel tab, yours or another plugin's. Without `tabs`, the widget is on every tab; an empty list shows it nowhere. A tab the selection does not have simply never matches, so `["info_members"]` on a file shows nothing.
+- `tabs` names the portal tabs the widget shows on, the way [`openInfoPanel`](../react/actions.md) takes them: `"info_members"`, `"info_history"`, `"info_details"`, `"info_share"`, `"info_metadata"`. Without `tabs`, the widget is on every portal tab; an empty list shows it nowhere. The key of an InfoPanel tab never matches, your own included: a plugin tab shows no widgets, so a block meant for your own tab goes into that tab's component. A tab the selection does not have simply never matches, so `["info_members"]` on a file shows nothing.
 - `usersTypes`, `devices`, `users` and `groups` are checked once, when the widget is registered; the selection filters and `tabs` on every selection and every tab switch, against the item as it was registered. A changed item takes effect only after `updateInfoPanelWidgetItems`, or after a settings save, which registers the plugin again.
 - Anything the filters cannot express, for example "only while a meeting is on", is decided in the component: it returns `null`. A slot where every widget returns `null` takes no space.
 
@@ -31,7 +31,7 @@ A portal before 4.1 has no plugin widgets. It skips the scope silently, and the 
 
 ## Where it renders
 
-The widget goes under the title of the selected item and above the tab's content, on every tab its `tabs` allow, including a plugin tab with `isHeaderVisible: false`. Switching to a tab it does not list unmounts it, and switching back mounts it again, so its effects run again.
+The widget goes under the title of the selected item and above the tab's content, on every portal tab its `tabs` allow. Switching to a tab it does not list, or to a plugin tab, unmounts it, and switching back mounts it again, so its effects run again.
 
 - **Scrolling.** It is not sticky: only the title stays at the top, and the widget scrolls away with the tab's content.
 - **Order.** Widgets of several plugins stack in plugin-name order, 8px apart, with 16px below the last one.
@@ -42,7 +42,7 @@ The component stays mounted while the person moves from one selection to the nex
 
 The component is wrapped like any other ([rendering.md](../react/rendering.md#where-components-render)). If it throws, this widget is blank until the selection changes.
 
-Keep it to a few lines: a status, one action. It pushes every tab's content down, so anything longer belongs on an [InfoPanel](info-panel-item.md) tab.
+Keep it to a few lines: a status, one action. It pushes the content of every portal tab down, so anything longer belongs on an [InfoPanel](info-panel-item.md) tab.
 
 ## Example
 

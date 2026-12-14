@@ -648,6 +648,42 @@ export default ({ workspace, check }) => {
     infoPanelWidgets.messageSummary,
   );
 
+  const widgetTabs = workspace.validateProject("info-panel-widget-tabs", {
+    pkg: manifestFor("info-panel-widget-tabs", "FixtureWidgetTabs", { scopes: ["InfoPanelWidget"] }),
+    bundle: mapScopePlugin({
+      field: "widgets",
+      adder: "addInfoPanelWidgetItem",
+      getter: "getInfoPanelWidgetItems",
+      onLoadBody: `this.widgets.set("fixture-info-panel-widget-tabs-good", { key: "fixture-info-panel-widget-tabs-good", component: () => null, tabs: ["info_members", "info_history", "info_details", "info_share", "info_metadata"] });
+    this.widgets.set("fixture-info-panel-widget-tabs-string", { key: "fixture-info-panel-widget-tabs-string", component: () => null, tabs: "info_members" });
+    this.widgets.set("fixture-info-panel-widget-tabs-empty", { key: "fixture-info-panel-widget-tabs-empty", component: () => null, tabs: [] });
+    this.widgets.set("fixture-info-panel-widget-tabs-keyed", { key: "fixture-info-panel-widget-tabs-keyed", component: () => null, tabs: ["info_details", "fixture-info-panel-widget-tabs-tab"] });`,
+    }),
+    src: scopeSource({ adder: "addInfoPanelWidgetItem", getter: "getInfoPanelWidgetItems" }),
+  });
+
+  check(
+    "widget tabs naming the five portal tabs pass",
+    !widgetTabs.hasFindingMentioning('"fixture-info-panel-widget-tabs-good"'),
+    widgetTabs.messageSummary,
+  );
+  check(
+    "widget tabs that are not an array are an error, since the portal ignores them",
+    widgetTabs.errorsMention('"fixture-info-panel-widget-tabs-string" tabs is not an array'),
+    widgetTabs.messageSummary,
+  );
+  check(
+    "empty widget tabs are an error, since the widget is shown on no tab",
+    widgetTabs.errorsMention('"fixture-info-panel-widget-tabs-empty" tabs is an empty array'),
+    widgetTabs.messageSummary,
+  );
+  check(
+    "a widget tab naming a plugin tab is an error, since plugin tabs show no widgets",
+    widgetTabs.errorsMention('"fixture-info-panel-widget-tabs-keyed" tabs contains "fixture-info-panel-widget-tabs-tab", which is not a portal tab') &&
+      !widgetTabs.mentions('tabs contains "info_details"'),
+    widgetTabs.messageSummary,
+  );
+
   const roles = workspace.validateProject("user-role", {
     pkg: manifestFor("user-role", "FixtureUserRole"),
     bundle: contextMenuPlugin({ filters: `usersTypes: ["FullAdmin", "PortalUser"]` }),

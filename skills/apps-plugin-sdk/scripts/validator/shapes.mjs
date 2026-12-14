@@ -37,6 +37,7 @@ const ROLE_VALUES = [...new Set([...USERS_TYPES, ...USER_ROLES])];
 /** The scopes whose items carry a submenu of the same interface in `items`. */
 const SUBMENU_SCOPES = ["ContextMenu", "MainButton"];
 const SIDEBAR_SCOPES = ["ArticleNavigation", "ArticleWidget"];
+const WIDGET_TABS = ["info_members", "info_history", "info_details", "info_share", "info_metadata"];
 
 /** The drawn shapes of an SVG, and every element whose fill its shapes inherit or carry. */
 const SVG_SHAPE_TAG = /<(?:path|circle|ellipse|rect|polygon|polyline|line)\b[^>]*>/g;
@@ -319,6 +320,32 @@ export class ShapeChecks extends Check {
               `${where} appears contains "${section}", which is not a Section value (${SECTIONS.join(", ")}) - it matches no section, so the entry is missing from the one it was meant for`,
             );
     }
+
+    if (scope === "InfoPanelWidget" && item.tabs !== undefined)
+      this.#checkWidgetTabs(where, item.tabs);
+  }
+
+  #checkWidgetTabs(where, tabs) {
+    if (!Array.isArray(tabs)) {
+      this.error(
+        "item",
+        `${where} tabs is not an array - the portal ignores it and shows the widget on every portal tab; list the tabs in an array`,
+      );
+      return;
+    }
+
+    if (tabs.length === 0)
+      this.error(
+        "item",
+        `${where} tabs is an empty array - the widget is shown on no tab at all; leave tabs out to show it on every portal tab`,
+      );
+
+    for (const tab of tabs)
+      if (!WIDGET_TABS.includes(tab))
+        this.error(
+          "item",
+          `${where} tabs contains "${tab}", which is not a portal tab (${WIDGET_TABS.join(", ")}) - it never matches; plugin tabs show no widgets either, so a block meant for a plugin's own tab goes into that tab's component`,
+        );
   }
 
   /** A key that is also a page address should read as one URL segment. */
