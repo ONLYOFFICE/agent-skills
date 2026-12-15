@@ -338,12 +338,21 @@ export class ProjectChecks extends Check {
 
   #checkIconReferences(sourceText) {
     const references = sourceText.matchAll(
-      /(?:icon|fileRowIcon|fileTileIcon)\s*:\s*["']([^"']+)["']/g,
+      /\b(icon|fileRowIcon|fileTileIcon)\s*:\s*["']([^"']+)["']/g,
     );
 
-    for (const [, icon] of references)
+    for (const [, field, icon] of references) {
+      // IThemePalette also has a color role named `icon` (e.g. "#9da5b4", "rgb(...)").
+      if (
+        field === "icon" &&
+        this.project.scopes.includes("Theme") &&
+        /^(?:#|[a-z-]+\()/i.test(icon)
+      )
+        continue;
+
       if (!this.project.assetNames.includes(icon))
         this.error("icon", `icon "${icon}" referenced in src/ is not in assets/`);
+    }
   }
 
   /** Only unmistakable names are matched - a bare `body:` is too common a word. */
