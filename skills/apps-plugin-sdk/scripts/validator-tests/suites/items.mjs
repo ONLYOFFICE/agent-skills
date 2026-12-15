@@ -659,6 +659,66 @@ export default ({ workspace, check }) => {
     profileFields.messageSummary,
   );
 
+  const infoPanelWidgets = workspace.validateProject("info-panel-widget", {
+    pkg: manifestFor("info-panel-widget", "FixtureInfoPanelWidget", { scopes: ["InfoPanelWidget"] }),
+    bundle: mapScopePlugin({
+      field: "widgets",
+      adder: "addInfoPanelWidgetItem",
+      getter: "getInfoPanelWidgetItems",
+      onLoadBody: `this.widgets.set("fixture-info-panel-widget-good", { key: "fixture-info-panel-widget-good", component: () => null });
+    this.widgets.set("fixture-info-panel-widget-empty", { key: "fixture-info-panel-widget-empty", filesType: ["room"] });`,
+    }),
+    src: scopeSource({ adder: "addInfoPanelWidgetItem", getter: "getInfoPanelWidgetItems" }),
+  });
+
+  check(
+    "InfoPanelWidget is a known scope and a widget with a component passes",
+    !infoPanelWidgets.errorCodes.includes("pkg.scopes") &&
+      !infoPanelWidgets.hasFindingMentioning('"fixture-info-panel-widget-good"'),
+    infoPanelWidgets.messageSummary,
+  );
+  check(
+    "an info panel widget without a component is an error",
+    infoPanelWidgets.errorsMention('InfoPanelWidget item "fixture-info-panel-widget-empty" has no component'),
+    infoPanelWidgets.messageSummary,
+  );
+
+  const widgetTabs = workspace.validateProject("info-panel-widget-tabs", {
+    pkg: manifestFor("info-panel-widget-tabs", "FixtureWidgetTabs", { scopes: ["InfoPanelWidget"] }),
+    bundle: mapScopePlugin({
+      field: "widgets",
+      adder: "addInfoPanelWidgetItem",
+      getter: "getInfoPanelWidgetItems",
+      onLoadBody: `this.widgets.set("fixture-info-panel-widget-tabs-good", { key: "fixture-info-panel-widget-tabs-good", component: () => null, tabs: ["info_members", "info_history", "info_details", "info_share", "info_metadata"] });
+    this.widgets.set("fixture-info-panel-widget-tabs-string", { key: "fixture-info-panel-widget-tabs-string", component: () => null, tabs: "info_members" });
+    this.widgets.set("fixture-info-panel-widget-tabs-empty", { key: "fixture-info-panel-widget-tabs-empty", component: () => null, tabs: [] });
+    this.widgets.set("fixture-info-panel-widget-tabs-keyed", { key: "fixture-info-panel-widget-tabs-keyed", component: () => null, tabs: ["info_details", "fixture-info-panel-widget-tabs-tab"] });`,
+    }),
+    src: scopeSource({ adder: "addInfoPanelWidgetItem", getter: "getInfoPanelWidgetItems" }),
+  });
+
+  check(
+    "widget tabs naming the five portal tabs pass",
+    !widgetTabs.hasFindingMentioning('"fixture-info-panel-widget-tabs-good"'),
+    widgetTabs.messageSummary,
+  );
+  check(
+    "widget tabs that are not an array are an error, since the portal ignores them",
+    widgetTabs.errorsMention('"fixture-info-panel-widget-tabs-string" tabs is not an array'),
+    widgetTabs.messageSummary,
+  );
+  check(
+    "empty widget tabs are an error, since the widget is shown on no tab",
+    widgetTabs.errorsMention('"fixture-info-panel-widget-tabs-empty" tabs is an empty array'),
+    widgetTabs.messageSummary,
+  );
+  check(
+    "a widget tab naming a plugin tab is an error, since plugin tabs show no widgets",
+    widgetTabs.errorsMention('"fixture-info-panel-widget-tabs-keyed" tabs contains "fixture-info-panel-widget-tabs-tab", which is not a portal tab') &&
+      !widgetTabs.mentions('tabs contains "info_details"'),
+    widgetTabs.messageSummary,
+  );
+
   const themes = workspace.validateProject("theme", {
     pkg: manifestFor("theme", "FixtureTheme", { scopes: ["Theme"] }),
     bundle: mapScopePlugin({

@@ -204,6 +204,18 @@ export const SCOPE_CONTRACT = {
     required: ["key", "component"],
     filter: "usersTypes",
   },
+  InfoPanelWidget: {
+    iface: "IInfoPanelWidgetPlugin",
+    item: "IInfoPanelWidgetItem",
+    field: "infoPanelWidgetItems",
+    getter: "getInfoPanelWidgetItems",
+    adder: "addInfoPanelWidgetItem",
+    updater: "updateInfoPanelWidgetItem",
+    refresh: "updateInfoPanelWidgetItems",
+    key: "key",
+    required: ["key", "component"],
+    filter: "usersTypes",
+  },
   Theme: {
     iface: "IThemePlugin",
     item: "IThemeItem",
@@ -390,6 +402,7 @@ const PAYLOAD_FREE_ACTIONS = [
   "update-article-widget-item",
   "update-profile-tab-items",
   "update-profile-field-items",
+  "update-info-panel-widget-items",
   "update-settings-tab-items",
 ];
 

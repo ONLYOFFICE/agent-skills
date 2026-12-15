@@ -169,6 +169,10 @@ export const SCOPE_SPECS = {
     note: "each item is a row of the profile card after the portal's own rows: label in the label column (optional), component in the value column - about 350px wide, vertically centered; on a narrow profile the row becomes a card with the label above; useCurrentUser() is the profile owner; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
   },
 
+  InfoPanelWidget: {
+    note: "component is a block under the item's title in the info panel, on every portal tab or only on those listed in tabs (info_members, info_history, info_details, info_share, info_metadata), never on a plugin tab, its own included, scrolling with the tab's content - 360px wide, up to 760px when the person widens the panel, so lay it out fluidly; useCurrentFile() is the selection, live, and the component returns null when it has nothing to show for it; filesType, filesExsts, roomType, itemSecurity and itemId pick the selections as on an InfoPanel tab; widgets of several plugins stack by plugin name; none for several items, in Trash, on the root folder, on a room template, an agent or an agent template, a private item or in a private room, for an item opened through an expired external link or a room whose external link still asks for its password; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
+  },
+
   Theme: {
     note: "key, with the plugin name before it, is what the account keeps once the user picks the theme, so renaming it drops that choice; base (ThemeBase.light or ThemeBase.dark) is the portal theme drawn under it, and every role the palette leaves out, images and logos included, comes from base; a palette value is a CSS color, anything else is skipped; the theme is a card on the Interface theme tab of the profile for everyone the plugin is offered to, no usersTypes or devices; the portal reads the map again on Actions.updateStatus, so a palette built from settings returns updateStatus after it changes; a portal before 4.1 skips the scope",
   },
