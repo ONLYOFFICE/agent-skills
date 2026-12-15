@@ -111,7 +111,8 @@ words; putting the class name in the query narrows results a lot.
 - **Defaults do exactly what was asked.** If a broader version seems useful (more columns,
   every sheet, any letter case), make it a constant that is off by default and mention it,
   rather than quietly widening the request: a user who asked about column B expects only
-  column B to change.
+  column B to change. Do not narrow it either: a cautious exception (keep highlights that
+  have comments, skip rows with formulas) is also a constant that is off by default.
 - **Work on what the document actually contains:** the used range, the selection or all
   paragraphs/slides rather than hard-coded ranges like `A1:S200`; handle the empty case
   (no selection, no matches) without throwing.
