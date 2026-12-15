@@ -27,6 +27,8 @@ import {
   KNOWN_ACTIONS,
   SECTIONS,
   SETTINGS_SECTIONS,
+  THEME_BASES,
+  THEME_ROLES,
   USER_ROLES,
   USERS_TYPES,
 } from "../contract.mjs";
@@ -93,14 +95,15 @@ export class ShapeChecks extends Check {
 
     this.#checkFilters(where, scope, contract, item);
     this.#checkIcon(where, item);
-    this.#checkScopeSpecifics(where, scope, item);
+    this.#checkScopeSpecifics(where, scope, item, key);
     this.#checkKeyIsUrlSegment(where, scope, key);
 
     if (SUBMENU_SCOPES.includes(scope)) this.#checkMenuEntry(where, scope, contract, item);
 
     // A scope keyed by extension has no room for a prefix.
-    if (contract.key === "key") this.#checkKeyIsNamespaced(where, key);
-    else if (typeof item.extension === "string" && key !== item.extension)
+    if (contract.key === "key") {
+      if (scope !== "Theme") this.#checkKeyIsNamespaced(where, key);
+    } else if (typeof item.extension === "string" && key !== item.extension)
       this.error(
         "item",
         `${where} is stored under a key other than its extension "${item.extension}" - the portal draws the icon from extension but finds the click by key, so the file shows the plugin's icon and opens as if no plugin owned it; key the map by the extension`,
@@ -108,6 +111,16 @@ export class ShapeChecks extends Check {
   }
 
   #checkFilters(where, scope, contract, entry) {
+    if (!contract.filter) {
+      for (const field of ["usersType", "usersTypes", "devices", "users", "groups"])
+        if (entry[field] !== undefined)
+          this.warn(
+            "item",
+            `${where} sets ${field}, which the portal does not read on ${scope} - the item goes to everyone the plugin is offered to`,
+          );
+      return;
+    }
+
     this.#checkFilterFieldName(where, scope, contract, entry);
 
     this.#filterValues(where, contract.filter, entry[contract.filter]);
@@ -273,7 +286,9 @@ export class ShapeChecks extends Check {
       );
   }
 
-  #checkScopeSpecifics(where, scope, item) {
+  #checkScopeSpecifics(where, scope, item, key) {
+    if (scope === "Theme") this.#checkTheme(where, key, item);
+
     if (
       scope === "SettingsTab" &&
       item.section !== undefined &&
@@ -321,7 +336,7 @@ export class ShapeChecks extends Check {
       else if (item.appears.length === 0)
         this.error(
           "item",
-          `${where} appears is an empty array - the entry is shown in no section at all; leave appears out to show it in every section`,
+          `${where} appears is an empty array - the entry is shown in no section at all; leave appears out to show it in Files, Accounts and Settings`,
         );
       else
         for (const section of item.appears)
@@ -331,6 +346,16 @@ export class ShapeChecks extends Check {
               `${where} appears contains "${section}", which is not a Section value (${SECTIONS.join(", ")}) - it matches no section, so the entry is missing from the one it was meant for`,
             );
     }
+
+    if (
+      scope === "ArticleNavigation" &&
+      item.developerToolsCard !== undefined &&
+      !(Array.isArray(item.appears) && item.appears.includes("DeveloperTools"))
+    )
+      this.error(
+        "item",
+        `${where} has a developerToolsCard but appears does not list DeveloperTools - the portal draws no card for an item that Developer Tools does not show`,
+      );
   }
 
   /** A key that is also a page address should read as one URL segment. */
@@ -346,6 +371,76 @@ export class ShapeChecks extends Check {
         ? `${where} key is not letters, digits and hyphens - the key is the page address ${address}: a portal before 4.1 puts it there as is, so a "/", "?" or "#" in it breaks the link, and a navigate("${address}") of the plugin's own has to encodeURIComponent it; use letters, digits and hyphens only`
         : `${where} key is not letters, digits and hyphens - the key is the tab address ${address}: the portal encodes it there, but a navigate("${address}") of the plugin's own has to encodeURIComponent it, or it opens another address; use letters, digits and hyphens only`,
     );
+  }
+
+  #checkTheme(where, key, item) {
+    if (item.key !== undefined) {
+      if (typeof item.key !== "string" || item.key.trim() === "") {
+        this.error(
+          "item",
+          `${where} key is empty or not a string - the portal shows no card for a theme without a key`,
+        );
+      } else {
+        if (key !== item.key)
+          this.error(
+            "item",
+            `${where} is stored under a key other than its key "${item.key}" - key the map by the theme's key`,
+          );
+
+        const pluginSlug = this.project.manifest.name;
+        if (pluginSlug && `${pluginSlug}:${item.key}`.length > 255)
+          this.error(
+            "item",
+            `${where} variant "${pluginSlug}:${item.key}" exceeds 255 characters - the server rejects pluginTheme values longer than 255 characters`,
+          );
+      }
+    }
+
+    if (item.label !== undefined && (typeof item.label !== "string" || item.label.trim() === ""))
+      this.error(
+        "item",
+        `${where} label is empty or not a string - the portal shows no card for a theme without a label`,
+      );
+
+    if (item.base !== undefined && !THEME_BASES.includes(item.base))
+      this.error(
+        "item",
+        `${where} base "${item.base}" is not a ThemeBase value (${THEME_BASES.join(", ")}) - the portal shows no card for it`,
+      );
+
+    const { palette } = item;
+    if (palette === undefined) return;
+
+    if (palette === null || typeof palette !== "object" || Array.isArray(palette)) {
+      this.error(
+        "item",
+        `${where} palette is not an object - the theme repaints nothing and looks exactly like its base`,
+      );
+      return;
+    }
+
+    const definedRoles = Object.keys(palette).filter(
+      (role) => palette[role] !== undefined,
+    );
+
+    for (const role of definedRoles) {
+      if (!THEME_ROLES.includes(role))
+        this.warn(
+          "item",
+          `${where} palette has "${role}", which is not a role the portal repaints (${THEME_ROLES.join(", ")}) - it is ignored`,
+        );
+      else if (typeof palette[role] !== "string" || palette[role].trim() === "")
+        this.error(
+          "item",
+          `${where} palette ${role} is not a CSS color string - the portal skips it and keeps the base's color for that role`,
+        );
+    }
+
+    if (!definedRoles.some((role) => THEME_ROLES.includes(role)))
+      this.warn(
+        "item",
+        `${where} palette sets no role the portal repaints - the theme looks exactly like its base`,
+      );
   }
 
   /** Item keys share one host-wide map per scope, across every installed plugin. */
