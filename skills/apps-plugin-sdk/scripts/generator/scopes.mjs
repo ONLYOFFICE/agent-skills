@@ -173,6 +173,10 @@ export const SCOPE_SPECS = {
     note: "key, with the plugin name before it, is what the account keeps once the user picks the theme, so renaming it drops that choice; base (ThemeBase.light or ThemeBase.dark) is the portal theme drawn under it, and every role the palette leaves out, images and logos included, comes from base; a palette value is a CSS color, anything else is skipped; the theme is a card on the Interface theme tab of the profile for everyone the plugin is offered to, no usersTypes or devices; the portal reads the map again on Actions.updateStatus, so a palette built from settings returns updateStatus after it changes; a portal before 4.1 skips the scope",
   },
 
+  SettingsTab: {
+    note: "section (a SettingsSection value: Customization, Security, Backup, Integration or AI) picks the one settings section the tab goes to, after the section's own tabs; key becomes the tab address (/portal-settings/<section>/p/<key>) and label the tab name; component fills the section under the tab bar with no current file and saves through a button of its own; the settings are open to the owner and full admins only, and usersTypes, devices, users and groups narrow it within them; a personal plugin adds no settings tabs; a portal before 4.1 skips the scope",
+  },
+
   ArticleWidget: {
     types: ["IArticleWidgetItem"],
 

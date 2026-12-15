@@ -215,6 +215,18 @@ export const SCOPE_CONTRACT = {
     key: "key",
     required: ["key", "label", "base", "palette"],
   },
+  SettingsTab: {
+    iface: "ISettingsTabPlugin",
+    item: "ISettingsTabItem",
+    field: "settingsTabItems",
+    getter: "getSettingsTabItems",
+    adder: "addSettingsTabItem",
+    updater: "updateSettingsTabItem",
+    refresh: "updateSettingsTabItems",
+    key: "key",
+    required: ["key", "label", "section", "component"],
+    filter: "usersTypes",
+  },
 };
 
 export const SCOPES = Object.keys(SCOPE_CONTRACT);
@@ -224,6 +236,9 @@ export const SCOPES = Object.keys(SCOPE_CONTRACT);
  * Developer Tools is opt-in: an item without `appears` stays in the other three.
  */
 export const SECTIONS = ["Files", "Accounts", "Settings", "DeveloperTools"];
+
+/** The settings sections a SettingsTab item may go to with `section`. */
+export const SETTINGS_SECTIONS = ["Customization", "Security", "Backup", "Integration", "AI"];
 
 /** The server's assetMaxCount. */
 const MAX_ASSETS = 10;
@@ -375,6 +390,7 @@ const PAYLOAD_FREE_ACTIONS = [
   "update-article-widget-item",
   "update-profile-tab-items",
   "update-profile-field-items",
+  "update-settings-tab-items",
 ];
 
 export const KNOWN_ACTIONS = [...Object.keys(ACTION_PAYLOAD), ...PAYLOAD_FREE_ACTIONS];
@@ -418,6 +434,7 @@ export const checkSdkDrift = (sdk, installedVersion) => {
   compare("Events values", EVENT_TYPES, values(sdk.Events));
   compare("Section values", SECTIONS, values(sdk.Section));
   compare("ThemeBase values", THEME_BASES, values(sdk.ThemeBase));
+  compare("SettingsSection values", SETTINGS_SECTIONS, values(sdk.SettingsSection));
   compare(
     "actions",
     KNOWN_ACTIONS,

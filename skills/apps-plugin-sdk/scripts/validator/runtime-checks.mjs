@@ -77,6 +77,7 @@ const INVOCATIONS = {
   ProfileTab: () => [],
   ProfileField: () => [],
   Theme: () => [],
+  SettingsTab: () => [],
 };
 
 const invocationsFor = (scope, item) => {
