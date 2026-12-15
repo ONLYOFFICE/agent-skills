@@ -80,7 +80,11 @@ lists the cases and how each is graded. What to know before running it:
   (npm install, Vite build) need the network and up to an hour.
 - **The judge.** `llm` graders use a small model; when a rubric fails on an answer that looks
   right, re-run with `--judge-model sonnet` before changing the skill, and tighten the rubric so
-  formatting does not decide it.
+  formatting does not decide it. For suites whose rubrics judge code against an API, pass
+  `--judge-model sonnet` from the start: in the `doceditor-macros` runs the default Haiku judge
+  failed correct macros it could not run. A judge answers from memory, Sonnet included — it took
+  the current `SetColor(Api.RGB(…))` for the old `SetColor(r, g, b)` — so a rubric that depends on
+  an API fact states it ("Fact for judging: …").
 - **Other models.** `--model haiku` / `--model opus` run the same suite against another agent
   model; record each in the Results table with the model named.
 - **Noise you can ignore.** `not granted: WebFetch` on a question case: the answer comes from the
