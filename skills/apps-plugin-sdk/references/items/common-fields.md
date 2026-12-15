@@ -19,7 +19,7 @@ The host reads a **different field name per scope**; the wrong one is silently s
 
 ## Item keys are portal-wide
 
-The maps are flat and shared across every installed plugin: two plugins using key `settings` evict one another. Prefix keys with the manifest's `name` **verbatim, hyphens included** (`room-activity-…`, not `roomactivity-…`; `pluginName` is the wrong field). For `File` the key is the `extension`, so two plugins claiming `.md` collide — the last loaded wins. For `ArticleNavigation` and `ProfileTab` the key is also a URL segment. A `Theme` key is the exception: the portal pairs it with the plugin name, so it needs no prefix.
+The maps are flat and shared across every installed plugin: two plugins using key `settings` evict one another. Prefix keys with the manifest's `name` **verbatim, hyphens included** (`room-activity-…`, not `roomactivity-…`; `pluginName` is the wrong field). For `File` the key is the `extension`, so two plugins claiming `.md` collide — the last loaded wins. For `ArticleNavigation`, `ProfileTab` and `SettingsTab` the key is also a URL segment. A `Theme` key is the exception: the portal pairs it with the plugin name, so it needs no prefix.
 
 ## Enums
 
