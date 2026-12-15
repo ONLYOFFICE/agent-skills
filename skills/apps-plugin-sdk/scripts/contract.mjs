@@ -216,12 +216,41 @@ export const SCOPE_CONTRACT = {
     required: ["key", "component"],
     filter: "usersTypes",
   },
+  Theme: {
+    iface: "IThemePlugin",
+    item: "IThemeItem",
+    field: "themeItems",
+    getter: "getThemeItems",
+    adder: "addThemeItem",
+    updater: null,
+    refresh: "updateStatus",
+    key: "key",
+    required: ["key", "label", "base", "palette"],
+  },
+  SettingsTab: {
+    iface: "ISettingsTabPlugin",
+    item: "ISettingsTabItem",
+    field: "settingsTabItems",
+    getter: "getSettingsTabItems",
+    adder: "addSettingsTabItem",
+    updater: "updateSettingsTabItem",
+    refresh: "updateSettingsTabItems",
+    key: "key",
+    required: ["key", "label", "section", "component"],
+    filter: "usersTypes",
+  },
 };
 
 export const SCOPES = Object.keys(SCOPE_CONTRACT);
 
-/** The sections an ArticleNavigation or ArticleWidget item may be pinned to with `appears`. */
-export const SECTIONS = ["Files", "Accounts", "Settings"];
+/**
+ * The sections an ArticleNavigation or ArticleWidget item may be pinned to with `appears`.
+ * Developer Tools is opt-in: an item without `appears` stays in the other three.
+ */
+export const SECTIONS = ["Files", "Accounts", "Settings", "DeveloperTools"];
+
+/** The settings sections a SettingsTab item may go to with `section`. */
+export const SETTINGS_SECTIONS = ["Customization", "Security", "Backup", "Integration", "AI"];
 
 /** The server's assetMaxCount. */
 const MAX_ASSETS = 10;
@@ -307,6 +336,23 @@ export const USER_ROLES = ["Owner", "FullAdmin", "RoomAdmin", "PortalUser", "Gue
 
 export const DEVICES = ["mobile", "tablet", "desktop"];
 
+/** ThemeBase values: the portal theme a plugin theme is drawn over. */
+export const THEME_BASES = ["light", "dark"];
+
+/** IThemePalette: the roles the portal repaints; any other field is ignored. */
+export const THEME_ROLES = [
+  "background",
+  "sidebar",
+  "hover",
+  "control",
+  "divider",
+  "border",
+  "text",
+  "textSecondary",
+  "icon",
+  "muted",
+];
+
 export const EVENT_TYPES = [
   "create",
   "rename",
@@ -357,6 +403,7 @@ const PAYLOAD_FREE_ACTIONS = [
   "update-profile-tab-items",
   "update-profile-field-items",
   "update-info-panel-widget-items",
+  "update-settings-tab-items",
 ];
 
 export const KNOWN_ACTIONS = [...Object.keys(ACTION_PAYLOAD), ...PAYLOAD_FREE_ACTIONS];
@@ -399,6 +446,8 @@ export const checkSdkDrift = (sdk, installedVersion) => {
   compare("Devices values", DEVICES, values(sdk.Devices));
   compare("Events values", EVENT_TYPES, values(sdk.Events));
   compare("Section values", SECTIONS, values(sdk.Section));
+  compare("ThemeBase values", THEME_BASES, values(sdk.ThemeBase));
+  compare("SettingsSection values", SETTINGS_SECTIONS, values(sdk.SettingsSection));
   compare(
     "actions",
     KNOWN_ACTIONS,

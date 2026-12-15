@@ -76,6 +76,7 @@ const COMPONENT_SCOPES = {
   ProfileTab: { width: 988, hasCurrentFile: false },
   ProfileField: { width: 350, hasCurrentFile: false },
   InfoPanelWidget: { width: 360, hasCurrentFile: true },
+  SettingsTab: { width: 984, hasCurrentFile: false },
 };
 
 /** Widths the portal actually gives each surface, in px. */

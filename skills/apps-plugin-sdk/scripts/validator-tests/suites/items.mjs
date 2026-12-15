@@ -543,6 +543,41 @@ export default ({ workspace, check }) => {
     navCard.messageSummary,
   );
 
+  // --- Developer Tools: an opt-in section, and a card on its overview -----------
+
+  const devToolsCard = workspace.validateProject(
+    "nav-devtools-card",
+    {
+      pkg: manifestFor("nav-devtools-card", "FixtureNavDevToolsCard", { scopes: ["ArticleNavigation"] }),
+      bundle: mapScopePlugin({
+        field: "pages",
+        adder: "addArticleNavigationItem",
+        getter: "getArticleNavigationItems",
+        onLoadBody: `this.pages.set("fixture-nav-devtools-card-page", { key: "fixture-nav-devtools-card-page", label: "Page", icon: "logo.svg", component: () => null, appears: ["DeveloperTools"],
+      developerToolsCard: { async onClick() { return { actions: ["show-toast"] }; } } });
+    this.pages.set("fixture-nav-devtools-card-files", { key: "fixture-nav-devtools-card-files", label: "Files", icon: "logo.svg", component: () => null, appears: ["Files"], developerToolsCard: {} });
+    this.pages.set("fixture-nav-devtools-card-default", { key: "fixture-nav-devtools-card-default", label: "Default", icon: "logo.svg", component: () => null, developerToolsCard: {} });`,
+      }),
+      src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
+    },
+    "--invoke",
+  );
+
+  check(
+    "DeveloperTools is a Section value, and a Developer Tools card's onClick is invoked and checked like any click",
+    !devToolsCard.errorsMention('appears contains "DeveloperTools"') &&
+      devToolsCard.errorsMention('"fixture-nav-devtools-card-page" developerToolsCard.onClick returns action "show-toast" without toastProps'),
+    devToolsCard.messageSummary,
+  );
+
+  check(
+    "a developerToolsCard on an item whose appears leaves out DeveloperTools, or is left out, is an error, since the portal draws no card",
+    devToolsCard.errorsMention('"fixture-nav-devtools-card-files" has a developerToolsCard but appears does not list DeveloperTools') &&
+      devToolsCard.errorsMention('"fixture-nav-devtools-card-default" has a developerToolsCard but appears does not list DeveloperTools') &&
+      !devToolsCard.hasFindingMentioning('"fixture-nav-devtools-card-page" has a developerToolsCard'),
+    devToolsCard.messageSummary,
+  );
+
   const widgets = workspace.validateProject("dashboard-widget", {
     pkg: manifestFor("dashboard-widget", "FixtureWidget", { scopes: ["DashboardWidget"] }),
     bundle: mapScopePlugin({
@@ -682,6 +717,104 @@ export default ({ workspace, check }) => {
     widgetTabs.errorsMention('"fixture-info-panel-widget-tabs-keyed" tabs contains "fixture-info-panel-widget-tabs-tab", which is not a portal tab') &&
       !widgetTabs.mentions('tabs contains "info_details"'),
     widgetTabs.messageSummary,
+  );
+
+  const themes = workspace.validateProject("theme", {
+    pkg: manifestFor("theme", "FixtureTheme", { scopes: ["Theme"] }),
+    bundle: mapScopePlugin({
+      field: "themes",
+      adder: "addThemeItem",
+      getter: "getThemeItems",
+      onLoadBody: `this.themes.set("paper", { key: "paper", label: "Paper", base: "light", palette: { background: "#f4ecd8", text: "#433422" } });
+    this.themes.set("optional-role", { key: "optional-role", label: "Optional", base: "dark", palette: { background: undefined, text: "#eceff4" } });
+    this.themes.set("all-undefined", { key: "all-undefined", label: "All undefined", base: "dark", palette: { background: undefined } });
+    this.themes.set("no-base", { key: "no-base", label: "No base", base: "sepia", palette: { background: "#f4ecd8" } });
+    this.themes.set("no-palette", { key: "no-palette", label: "No palette", base: "dark" });
+    this.themes.set("odd-roles", { key: "odd-roles", label: "Odd roles", base: "dark", palette: { accent: "#ff0000", text: 12 } });
+    this.themes.set("filtered", { key: "filtered", label: "Filtered", base: "dark", palette: { text: "#eceff4" }, usersTypes: ["Owner"] });
+    this.themes.set("blank-label", { key: "blank-label", label: "   ", base: "light", palette: { text: "#433422" } });
+    this.themes.set("empty-key", { key: "", label: "Empty key", base: "light", palette: { text: "#433422" } });
+    this.themes.set("mismatch", { key: "other", label: "Mismatch", base: "light", palette: { text: "#433422" } });
+    const longKey = "a".repeat(250);
+    this.themes.set(longKey, { key: longKey, label: "Too long", base: "light", palette: { text: "#433422" } });`,
+    }),
+    src: scopeSource({ adder: "addThemeItem", getter: "getThemeItems" }),
+  });
+
+  check(
+    "Theme is a known scope and a theme with a label, a base and a palette passes, its key unprefixed",
+    !themes.errorCodes.includes("pkg.scopes") && !themes.hasFindingMentioning('Theme item "paper"'),
+    themes.messageSummary,
+  );
+  check(
+    "an undefined optional palette role is ignored rather than flagged as an error",
+    !themes.hasFindingMentioning('Theme item "optional-role"') &&
+      themes.warningsMention('Theme item "all-undefined" palette sets no role the portal repaints'),
+    themes.messageSummary,
+  );
+  check(
+    "a base that is not a ThemeBase value is an error",
+    themes.errorsMention('Theme item "no-base" base "sepia" is not a ThemeBase value'),
+    themes.messageSummary,
+  );
+  check(
+    "a theme without a palette is an error",
+    themes.errorsMention('Theme item "no-palette" has no palette'),
+    themes.messageSummary,
+  );
+  check(
+    "a palette field that is no role is a warning, a role that is not a string an error",
+    themes.warningsMention('Theme item "odd-roles" palette has "accent", which is not a role the portal repaints') &&
+      themes.errorsMention('Theme item "odd-roles" palette text is not a CSS color string'),
+    themes.messageSummary,
+  );
+  check(
+    "a filter on a theme is a warning, since the portal reads none",
+    themes.warningsMention('Theme item "filtered" sets usersTypes, which the portal does not read on Theme'),
+    themes.messageSummary,
+  );
+  check(
+    "a blank label, empty key, mismatched map key, or variant over 255 chars is an error",
+    themes.errorsMention('Theme item "blank-label" label is empty or not a string') &&
+      themes.errorsMention('Theme item "empty-key" key is empty or not a string') &&
+      themes.errorsMention('Theme item "mismatch" is stored under a key other than its key "other"') &&
+      themes.errorsMention("exceeds 255 characters"),
+    themes.messageSummary,
+  );
+
+  const settingsTabs = workspace.validateProject("settings-tab", {
+    pkg: manifestFor("settings-tab", "FixtureSettingsTab", { scopes: ["SettingsTab"] }),
+    bundle: mapScopePlugin({
+      field: "tabs",
+      adder: "addSettingsTabItem",
+      getter: "getSettingsTabItems",
+      onLoadBody: `this.tabs.set("fixture-settings-tab-good", { key: "fixture-settings-tab-good", label: "Good", section: "Security", component: () => null });
+    this.tabs.set("fixture-settings-tab-nowhere", { key: "fixture-settings-tab-nowhere", label: "Nowhere", component: () => null });
+    this.tabs.set("fixture-settings-tab-billing", { key: "fixture-settings-tab-billing", label: "Billing", section: "Billing", component: () => null });
+    this.tabs.set("fixture-settings-tab/sync", { key: "fixture-settings-tab/sync", label: "Sync", section: "Integration", component: () => null });`,
+    }),
+    src: scopeSource({ adder: "addSettingsTabItem", getter: "getSettingsTabItems" }),
+  });
+
+  check(
+    "SettingsTab is a known scope and a tab with a label, a section and a component passes",
+    !settingsTabs.errorCodes.includes("pkg.scopes") && !settingsTabs.hasFindingMentioning('"fixture-settings-tab-good"'),
+    settingsTabs.messageSummary,
+  );
+  check(
+    "a settings tab without a section is an error",
+    settingsTabs.errorsMention('SettingsTab item "fixture-settings-tab-nowhere" has no section'),
+    settingsTabs.messageSummary,
+  );
+  check(
+    "a section that is not a SettingsSection value is an error",
+    settingsTabs.errorsMention('SettingsTab item "fixture-settings-tab-billing" section "Billing" is not a SettingsSection value'),
+    settingsTabs.messageSummary,
+  );
+  check(
+    "a settings tab key that is not letters, digits and hyphens is a warning",
+    settingsTabs.warningsMention('SettingsTab item "fixture-settings-tab/sync" key is not letters, digits and hyphens'),
+    settingsTabs.messageSummary,
   );
 
   const roles = workspace.validateProject("user-role", {

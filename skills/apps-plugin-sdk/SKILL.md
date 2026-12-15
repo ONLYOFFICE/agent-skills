@@ -68,7 +68,7 @@ A question that turns out to need a whole feature is better answered by building
 
 | They want | Scope | Visible surface |
 |---|---|---|
-| A whole screen of their own — a dashboard, a list, a workspace | [`ArticleNavigation`](references/items/article-navigation-item.md) | a full page, `component` |
+| A whole screen of their own — a dashboard, a list, a workspace; a tool for developers goes in Developer Tools, which takes only an item whose `appears` lists `Section.DeveloperTools` | [`ArticleNavigation`](references/items/article-navigation-item.md) | a full page, `component`; a card for it on Home (`dashboardCard`) or the Developer Tools overview (`developerToolsCard`) (portal 4.1) |
 | An action on a selected file, folder or room | [`ContextMenu`](references/items/context-menu-item.md) | none, or a modal it opens |
 | A "create new…" entry | [`MainButton`](references/items/main-button-item.md) | none, or a dialog it opens |
 | An entry point in the user's own profile menu | [`ProfileMenu`](references/items/profile-menu-item.md) | none — one item; what its click opens is up to you |
@@ -80,6 +80,8 @@ A question that turns out to need a whole feature is better answered by building
 | Something always in reach at the top of the sidebar — a search box, a quick filter; one slot per section | [`ArticleWidget`](references/items/article-widget-item.md) | the slot under the logo, 211px wide, `component`; collapsed, its `icon` opens it in a dropdown (portal 4.1) |
 | A block of their own on the Home page — a summary, a short list; a card there for an existing page is `dashboardCard` on its `ArticleNavigation` item instead | [`DashboardWidget`](references/items/dashboard-widget-item.md) | a full-width block on Home, `component` (portal 4.1) |
 | Something in the user's own profile — a field or a button in the profile card, a personal settings tab | [`ProfileField`](references/items/profile-field-item.md), [`ProfileTab`](references/items/profile-tab-item.md) | a card row, a tab, `component` (portal 4.1) |
+| The look of the whole portal — their own colors, a brand or high-contrast theme | [`Theme`](references/items/theme-item.md) | a card on the profile's Interface theme tab; a palette drawn over the light or dark theme, no `component` (portal 4.1) |
+| A tab of their own in the portal settings, beside a section's own tabs — a security rule, a backup target, an integration | [`SettingsTab`](references/items/settings-tab-item.md) | a tab in the Customization, Security, Backup, Integration or AI settings, `component` (portal 4.1) |
 | Admin-configurable options | [`Settings`](references/plugins/settings-plugin.md) | the settings aside, `component` |
 | Class-side code that calls the REST API | [`API`](references/plugins/api-plugin.md) | — (a component needs no scope for this) |
 | To embed a third-party page and talk to it | [`PostMessage`](references/plugins/post-message-plugin.md) | — |
@@ -112,7 +114,7 @@ They apply whether writing or judging, and **no tool catches most of them**. The
 - **Files selector: gate Select on `selectedItemId` (the folder), check `selectedFileInfo` in `onSubmit`** ([selector.md](references/components/selector.md#the-files-selector-folder-vs-file)).
 - **Every enum-valued string comes from the enum** — `PluginLocale.JA_JP`, not `"ja"`; a near-miss compiles and is never matched ([plugin.md](references/plugins/plugin.md#localisation)).
 - **The role filter is `usersTypes` for ContextMenu, InfoPanel, EventListener, ArticleButton, ArticleNavigation and `usersType` for MainButton, ProfileMenu, File** — the wrong one is skipped in silence ([common-fields.md](references/items/common-fields.md#the-filter-field-trap)). Its values come from `UserRole`, which names the portal's roles; the deprecated `UsersType` does not — its `user` is Guest, where `UserRole.user` is a portal user — and no member implies another, so `[UserRole.roomAdmin]` alone hides the item from the owner and full admins ([common-fields.md](references/items/common-fields.md#roles-userrole-and-the-userstype-it-replaces)).
-- **Item keys are prefixed with the manifest `name`, verbatim** — the maps are portal-wide. A `File` item is the exception: its key is its extension, dot included, or its click falls through to the portal's own ([common-fields.md](references/items/common-fields.md#item-keys-are-portal-wide)).
+- **Item keys are prefixed with the manifest `name`, verbatim** — the maps are portal-wide. `File` and `Theme` are the exceptions: a `File` key is its extension, dot included, or its click falls through to the portal's own, and a `Theme` key is scoped under the plugin's own name ([common-fields.md](references/items/common-fields.md#item-keys-are-portal-wide)).
 - **A stylesheet is a `.module.css`** — `plugin.css` lands in the portal's own head ([styles.md](references/styles.md#scoped-css)).
 - **Colors come from the theme variables**, and a kit `color` prop takes a CSS value — `var(--accent-main)`, not `"accent"` ([styles.md](references/styles.md#colors)).
 - **Every re-upload needs a new `version`** — before portal 4.1 the portal caches the bundle and the icons by it, and from 4.1 it is still what tells the builds apart; bump the moment you start editing an installed plugin ([portal.md](references/portal.md#silent-failures)).
