@@ -15,12 +15,13 @@ and checks its work with the scripts the skill carries.
 | [`apps-ui-kit`](skills/apps-ui-kit/README.md) | "a settings form like the portal's", "a dialog in the DocSpace style in our admin", "the kit's labels are blank" | Builds React 19 screens in your own application with the [ONLYOFFICE UI kit](https://api.onlyoffice.com/docspace/ui-kit/getting-started): picks the components, mounts the providers, uses the prop names the kit reads, checks the result | UI kit **4.0.1** |
 | [`doceditor`](skills/doceditor/README.md) | "open documents from our app in the ONLYOFFICE editor", "write the callback handler that saves edits", "why does the editor say the document could not be saved" | Wires the Document Editor into an existing application with the [Docs API](https://api.onlyoffice.com/docs/docs-api/get-started/basic-concepts): assembles the `DocsAPI.DocEditor` config, implements the `callbackUrl` handler, signs JWT tokens, calls the Command Service | Docs API **8.2.0+** |
 | [`doceditor-integration`](skills/doceditor-integration/README.md) | "a sample app we can click through and show the team", "integrate ONLYOFFICE with our service from zero", "a demo with a file list and the editor" | Generates a whole editor integration from scratch: project skeleton, a UI on the official editor components or the UI kit, Docker/nginx/compose, and the tests for the result, with each piece built per `doceditor` and `web-converter` | Docs API **8.2.0+** |
+| [`doceditor-macros`](skills/doceditor-macros/README.md) | "color every empty cell in my table yellow with one click", "make this Excel VBA macro work in ONLYOFFICE", "my macro says SetBackgroundColor is not a function" | Writes macros for the document, spreadsheet, presentation, form and PDF editors with the [Office JavaScript API](https://api.onlyoffice.com/docs/office-api/get-started/overview.md), custom spreadsheet functions and VBA ports: checks every method against the live documentation, then gives one complete macro and the steps to run it to a user who is not a programmer | Docs editors **7.1.0+** |
 | [`doceditor-plugins`](skills/doceditor-plugins/README.md) | "a button in the editor that inserts our signature block", "a right-click action on the selected text", "my context menu item shows up but clicking does nothing" | Builds, fixes and reviews plugins that run inside the editors with the [plugin API](https://api.onlyoffice.com/docs/plugins/get-started/overview.md): the `config.json` kind for the editor versions in use, commands and their data, events the editor actually delivers, context-menu and toolbar items; sets up type checking and validates the folder offline | Docs plugin API **10.0.0** |
 | [`web-builder`](skills/web-builder/README.md) | "generate an invoice from this order row", "fill the contract template from the database", "compare two documents into a tracked-changes result" | Generates documents, spreadsheets, presentations and PDFs server side with the [Document Builder API](https://api.onlyoffice.com/docs/docs-api/additional-api/document-builder-api): writes the builder script, passes data in through `argument`, signs the request, polls by the server-issued key | Docs API **8.2.0+** |
 | [`web-converter`](skills/web-converter/README.md) | "convert uploaded docx files to PDF", "a bulk csv-to-xlsx job", "why does conversion fail with -8" | Converts files between formats with the [Conversion API](https://api.onlyoffice.com/docs/docs-api/additional-api/conversion-api): validates the format pair, signs the request, polls with a stable key, maps each error code to its cause | Docs API **8.2.0+** |
 
 Every skill is a `SKILL.md` the agent reads whole and a `references/` folder it reads on demand.
-The `apps-*` skills and `doceditor-plugins` add `scripts/` it runs — Node only, no dependencies; `doceditor-integration`
+The `apps-*` skills, `doceditor-macros` and `doceditor-plugins` add `scripts/` it runs — Node only, no dependencies; `doceditor-integration`
 adds `templates/` it copies from, one of them a Python script that runs ONLYOFFICE's own project
 generator. What reaches the network is listed under
 [What the skills run, send and fetch](#what-the-skills-run-send-and-fetch).
@@ -34,7 +35,7 @@ Install the `onlyoffice-devtools` plugin from the ONLYOFFICE marketplace,
 `/plugin`, and the skills appear as `onlyoffice-devtools:apps-embed-sdk`,
 `onlyoffice-devtools:apps-plugin-sdk`, `onlyoffice-devtools:apps-ui-kit`,
 `onlyoffice-devtools:doceditor`, `onlyoffice-devtools:doceditor-integration`,
-`onlyoffice-devtools:doceditor-plugins`, `onlyoffice-devtools:web-builder` and
+`onlyoffice-devtools:doceditor-macros`, `onlyoffice-devtools:doceditor-plugins`, `onlyoffice-devtools:web-builder` and
 `onlyoffice-devtools:web-converter`:
 
 ```
@@ -96,6 +97,10 @@ script works on local files and stays offline, except for these:
   on its command line, and to no other host: the SDK bundles, the frame headers of three SDK
   pages, OAuth discovery and the CSP allow-list endpoint. It sends no credentials and no request
   body.
+- **`doceditor-macros/scripts/api-lookup.mjs`** sends `GET` requests to `api.onlyoffice.com` over
+  HTTPS, and to no other host: the documentation's `llms.txt` indexes, which it caches in the
+  system temp folder for three days, and the Markdown page of a method it is asked about. It sends
+  no credentials and no request body.
 - **The documentation.** The agent reads the SDKs' pages on `api.onlyoffice.com`, the Embed SDK's
   and the editor plugin API's type definitions on `raw.githubusercontent.com`, and, when it weighs a dependency, its download
   count on `api.npmjs.org`.
@@ -126,7 +131,9 @@ script works on local files and stays offline, except for these:
 - [Docs API](https://api.onlyoffice.com/docs/docs-api/get-started/basic-concepts) ·
   [Document Builder API](https://api.onlyoffice.com/docs/docs-api/additional-api/document-builder-api) ·
   [Conversion API](https://api.onlyoffice.com/docs/docs-api/additional-api/conversion-api) ·
-  [Plugins](https://api.onlyoffice.com/docs/plugins/get-started/overview)
+  [Plugins](https://api.onlyoffice.com/docs/plugins/get-started/overview) ·
+  [Office API](https://api.onlyoffice.com/docs/office-api/get-started/overview) ·
+  [Macros](https://api.onlyoffice.com/docs/macros/get-started/overview)
 - Changing or adding a skill: [CONTRIBUTING.md](CONTRIBUTING.md); checking one:
   [TESTING.md](TESTING.md); releasing: [RELEASING.md](RELEASING.md).
 
