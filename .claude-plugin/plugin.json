@@ -28,7 +28,10 @@
     "docs-api",
     "document-editor",
     "document-builder",
-    "conversion"
+    "conversion",
+    "macros",
+    "office-api",
+    "vba"
   ],
   "skills": "./skills"
 }
