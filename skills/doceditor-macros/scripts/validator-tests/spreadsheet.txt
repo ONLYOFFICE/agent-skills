@@ -1,0 +1,33 @@
+# ONLYOFFICE Docs: Office API — Spreadsheet API
+
+> A spreadsheet document has a more simple structure than that of a document, most of the spreadsheet elements are nested within the worksheet element with all the other elements placed on it.
+
+Links below point to the Markdown version of each page. This file covers one part of the [section index](https://api.onlyoffice.com/docs/office-api/llms.txt); for the other sections of this documentation, see the [index](https://api.onlyoffice.com/llms.txt).
+
+## Overview
+
+- [Spreadsheet API](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api.md): A spreadsheet document has a more simple structure than that of a document, most of the spreadsheet elements are nested within the worksheet element with all the other elements placed on it.
+
+## Api
+
+- [Api](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api.md): The main class of the Spreadsheet API. Use it to get the active workbook, worksheets, ranges, and the current selection, and to add worksheets, defined names, and custom functions.
+- [Api.CreateColorFromRGB](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/CreateColorFromRGB.md): Creates an RGB color setting the appropriate values for the red, green and blue color components.
+- [Api.GetActiveSheet](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/GetActiveSheet.md): Returns an object that represents the active sheet.
+- [Api.GetRange](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/GetRange.md): Returns the ApiRange object by the range reference.
+
+## ApiRange
+
+- [ApiRange](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange.md): Class representing a range.
+- [ApiRange.ForEach](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/ForEach.md): Executes a provided function once for each cell.
+- [ApiRange.GetCells](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/GetCells.md): Returns a Range object that represents all the cells in the specified range or a specified cell.
+- [ApiRange.GetValue](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/GetValue.md): Returns a value of the specified range.
+- [ApiRange.SetFillColor](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/SetFillColor.md): Sets the background color to the current cell range with the previously created color object.
+- [ApiRange.SetFontColor](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/SetFontColor.md): Sets the text color to the current cell range with the previously created color object.
+- [ApiRange.SetValue](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/SetValue.md): Sets a value to the current cell or cell range.
+
+## ApiWorksheet
+
+- [ApiWorksheet](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet.md): Class representing a sheet.
+- [ApiWorksheet.GetName](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetName.md): Returns a sheet name.
+- [ApiWorksheet.GetRange](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetRange.md): Returns an object that represents the selected range of the current sheet.
+- [ApiWorksheet.GetUsedRange](https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetUsedRange.md): Returns the ApiRange object that represents the used range on the specified worksheet.

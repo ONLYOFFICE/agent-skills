@@ -1,0 +1,23 @@
+# ONLYOFFICE Docs: Office API — Form API
+
+> A form document has exactly the same structure as a document. The only difference is a new forms entity placed with other paragraph elements – text runs, inline text content controls and hyperlinks. There are seven form types: text field, combo box, dropdown list, checkbox, radio button, picture form, and complex field.
+
+Links below point to the Markdown version of each page. This file covers one part of the [section index](https://api.onlyoffice.com/docs/office-api/llms.txt); for the other sections of this documentation, see the [index](https://api.onlyoffice.com/llms.txt).
+
+## Overview
+
+- [Form API](https://api.onlyoffice.com/docs/office-api/usage-api/form-api.md): A form document has exactly the same structure as a document. The only difference is a new forms entity placed with other paragraph elements – text runs, inline text content controls and hyperlinks. There are seven form types: text field, combo box, dropdown list, checkbox, radio button, picture form, and complex field.
+
+## Api
+
+- [Api.CreateTextForm](https://api.onlyoffice.com/docs/office-api/usage-api/form-api/Api/Methods/CreateTextForm.md): Creates a text field with the specified text field properties.
+
+## ApiDocument
+
+- [ApiDocument.GetAllForms](https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiDocument/Methods/GetAllForms.md): Returns all existing forms in the document.
+
+## ApiTextForm
+
+- [ApiTextForm](https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiTextForm.md): Class representing a document text field.
+- [ApiTextForm.GetText](https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiTextForm/Methods/GetText.md): Returns the text from the current form.
+- [ApiTextForm.SetText](https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiTextForm/Methods/SetText.md): Sets the text to the current text field.

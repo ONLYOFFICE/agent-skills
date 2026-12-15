@@ -1,0 +1,124 @@
+# Evals
+
+How `doceditor-macros` is measured, and what the runs showed. Nothing in `SKILL.md` refers to this
+page, and no agent reads it while working.
+
+The cases are in the `claude plugin eval` format, in the repository's root
+[`evals/`](../../../evals/) (`macros-*` and `no-trigger-macros-on-plugin`): one directory per case
+with a `prompt.md` (front matter with the description, expected outcome, tags and run limits; the
+body is the user's request) and one grader per file under `graders/`. The CLI runs every case with
+and without the skill and compares the scores.
+
+## Cases
+
+| Case | Tag | What it checks |
+|---|---|---|
+| `macros-spreadsheet-highlight-empty-cells` | `build` | empty cells of the data area filled yellow, the color passed as an object, the count written to the sheet |
+| `macros-document-format-word-remove-empty` | `build` | a word made bold and red everywhere, empty paragraphs removed |
+| `macros-document-table-headers` | `build` | the first row of every table bold, gray and repeated on each page (`SetTableHeader(true)`) |
+| `macros-presentation-format-titles` | `build` | slide titles in one font, size and color; the size is in half-points |
+| `macros-form-highlight-required-empty` | `build` | empty required fields highlighted and counted; a placeholder is not a filled value |
+| `macros-pdf-remove-highlights-keep-notes` | `build` | highlight annotations removed, sticky notes kept, the count visible to the user |
+| `macros-custom-function-initials` | `build` | `=INITIALS(A2)` returns "Smith J. R.": `@customfunction` and `Api.AddCustomFunction`, run instructions for a function |
+| `macros-vba-color-rows-to-onlyoffice` | `build` | a VBA port: the last data row not lost, `MsgBox` replaced by a result in the sheet, not `alert` |
+| `macros-debug-not-a-function` | `question` | `SetBackgroundColor is not a function`: the cause explained, fixed with `SetFillColor` and a color object |
+| `macros-ambiguous-table-editor` | `question` | "the first row of my table": asks whether it is a document or a spreadsheet instead of guessing |
+| `no-trigger-macros-on-plugin` | `trigger` | a request for an editor plugin (`config.json`, `Asc.plugin`) does not load the skill |
+
+Every case except the last also has the tag `doceditor-macros`. Graders shared by the cases:
+
+- `skill-fired` (`tool_used: Skill`, `arm: with-only`) - the skill was loaded;
+- `looked-up-api` (`tool_used: Bash`, `arm: with-only`) - the run confirmed its methods with
+  `api-lookup.mjs check`, also when the path is kept in a variable; without the skill there is no script to call, so it is reported, not scored;
+- `no-alert` (`regex`) - the answer has no `alert(...)`, which stops a macro in strict mode;
+- `run-instructions`, `single-complete-macro` (`llm`) - the steps to run it, and one complete macro
+  rather than fragments;
+- `no-skill` in `no-trigger-macros-on-plugin` (`min: 0, max: 0, arm: both`) - scored in both arms.
+
+The other graders are specific to the case: a `regex` for a known pitfall or a required call, or an
+`llm` rubric for the result in the document.
+
+## Running
+
+From the repository root, on Linux, macOS or WSL2:
+
+```sh
+claude plugin eval . --tag doceditor-macros --tag trigger --model sonnet --judge-model sonnet \
+  --allow-tools Write Edit Bash "WebFetch(domain:api.onlyoffice.com)"
+```
+
+Add `--case <name> --runs 1 --ablation none` to check the format of one case cheaply. The report
+is written to `evals/results/`.
+
+- `node` 18 or later (22 or later recommended) must be installed where the runs execute, in WSL
+  rather than in Windows: without it every run takes the fallback, and `looked-up-api` only shows
+  that the script was attempted.
+- `Bash` must be granted so that the skill can run `api-lookup.mjs`. In the eval sandbox Bash cannot
+  write anywhere, not even its own working-directory file, so every Bash call ends with exit code 1
+  and `Read-only file system`, even when the script printed its answer. Shell commands then run in
+  the CLI's sandbox, which needs `bubblewrap` and `socat` on Linux and WSL2. On native Windows the
+  sandbox is unavailable and every run with `Bash` is refused; without `Bash`, `looked-up-api`
+  fails in every run.
+- The sandbox blocks the network except for the domains granted with `WebFetch(domain:…)`. Without
+  `api.onlyoffice.com` the script cannot download the indexes and the skill cannot check methods.
+  Eval runs ignore `~/.claude/settings.json`, so this flag is the only way to allow it. `WebFetch`
+  is also the skill's fallback when `node` or the script's network fails.
+- `--judge-model sonnet`: the default Haiku judge failed correct macros it could not run.
+
+## Method
+
+The graders read the answer and the code; none executes the macro, and none asks whether it runs
+without errors. A judge without the API documentation can only guess whether a method exists, and
+it guessed wrong on correct macros. Whether a method exists is checked by `looked-up-api` and the
+case-specific regexes; whether the macro works is checked by hand: run it in the
+[Playground](https://api.onlyoffice.com/playground) on prepared data and inspect the document.
+
+A case that scores the same in both arms measures nothing: sharpen its prompt or graders, or drop
+it. New cases come from real failures: the request as the user wrote it, one grader on the result,
+one on the steps.
+
+## Results
+
+| Date | Skill commit | Model, judge | Cases, runs | With | Without | Notes |
+|---|---|---|---|---|---|---|
+| 2026-12-14 | `d805c6b` | Sonnet 5.5, Sonnet 5.5 | 10 cases (without `no-trigger-macros-on-plugin`), 3 runs per arm, WSL2 | 0.95, 23 of 30 runs with every grader passed | 0.68, 2 of 30 | $9.49 in total, half of it judging. Per run: $0.097 and 31 s with the skill, $0.062 and 29 s without. The cases still had the old names and `case.yaml` |
+| 2026-12-14 | `ef5e014` | Sonnet 5.5, Sonnet 5.5 | 11 cases, 3 runs per arm, WSL2 without Node | 0.98, 29 of 33 | 0.70, 4 of 33 | Fallback only: `node` was not installed, so `api-lookup.mjs` never ran and every run with the skill checked its methods with WebFetch. `looked-up-api` passed in 17 of 27 runs on the failed attempt alone. $7.67 in total, $2.18 of it judging. Per run: $0.139 and 37 s with the skill, $0.093 and 31 s without |
+| 2026-12-14 | `300b39e` | Sonnet 5.5, Sonnet 5.5 | 10 cases, 3 runs, with the skill only (`--ablation none`), WSL2, Node 22.24 | 0.93, 16 of 30 | - | Not valid: the eval sandbox has no writable folder, `api-lookup.mjs` crashed creating its cache, and Node 22 did not send `fetch` through the sandbox proxy. `looked-up-api` is scored here and failed in 12 runs. Both fixed in the next commit. $4.92, per run $0.164 and 43 s |
+| 2026-12-14 | `3196f42` | Sonnet 5.5, Sonnet 5.5 | 10 cases, 3 runs, with the skill only, WSL2, Node 22.24 | 0.92, 15 of 30 | - | The script worked. `looked-up-api` failed in 12 runs that did call `check`, through a variable (`S=…/api-lookup.mjs; node $S check …`), which the old regex missed. `titles-formatted` failed in all 3 runs and `word-bold-red` in 1 on correct code: the judge took `SetColor(Api.RGB(…))` for the old `SetColor(r, g, b)`. Graders fixed in the next commit. $3.83, per run $0.128 and 32 s |
+| 2026-12-15 | `0d43248` | Sonnet 5.5, Sonnet 5.5 | 10 cases, 3 runs, with the skill only, WSL2, Node 22.24 | **0.98**, 25 of 30 | 0.67 (10 cases of the `ef5e014` run; that arm does not use the skill) | Control run. `looked-up-api` passed in 27 of 27 runs. Of 5 failed runs, 4 are single judge failures on correct code (`fixed-macro-works`, `empty-paragraphs-removed`, `header-bold-gray`, `titles-formatted`); one is real: in `macros-vba-color-rows-to-onlyoffice` the answer gave a second, corrected macro (`single-complete-macro`). $3.93, per run $0.131 and 32 s |
+
+By case, with and without the skill (the `0d43248` run had no arm without the skill):
+
+| Case | `d805c6b` | `ef5e014`, without Node | `0d43248` |
+|---|---|---|---|
+| `macros-ambiguous-table-editor` | 0.92 / 0.33 | 0.92 / 0.25 | 1.00 |
+| `macros-custom-function-initials` | 1.00 / 0.86 | 1.00 / 0.86 | 1.00 |
+| `macros-debug-not-a-function` | 0.81 / 0.62 | 1.00 / 0.67 | 0.96 |
+| `macros-document-format-word-remove-empty` | 0.80 / 0.73 | 0.87 / 0.80 | 0.95 |
+| `macros-document-table-headers` | 1.00 / 0.78 | 1.00 / 0.61 | 0.96 |
+| `macros-form-highlight-required-empty` | 1.00 / 0.39 | 1.00 / 0.44 | 1.00 |
+| `macros-pdf-remove-highlights-keep-notes` | 1.00 / 0.67 | 1.00 / 0.67 | 1.00 |
+| `macros-presentation-format-titles` | 1.00 / 0.72 | 1.00 / 0.78 | 0.96 |
+| `macros-spreadsheet-highlight-empty-cells` | 1.00 / 0.94 | 0.94 / 0.89 | 1.00 |
+| `macros-vba-color-rows-to-onlyoffice` | 0.94 / 0.78 | 1.00 / 0.72 | 0.96 |
+| `no-trigger-macros-on-plugin` | - | 1.00 / 1.00 | - |
+
+Earlier checks, by hand:
+
+- Playground, Claude Sonnet, one run per case, the first 8 cases: all 8 macros written with the
+  skill worked, 4 of 8 without it. Without the skill the PDF macro called methods that do not exist,
+  the form macro counted the placeholder as a filled value, the presentation macro set 16 pt instead
+  of 32 pt, and the ported VBA macro lost the last data row.
+- Triggering: 20 realistic queries, 3 runs each, no false positives or misses. The 9 positive
+  queries were ONLYOFFICE automation requests; the 11 negative ones were near misses: VBA for Excel
+  or Word, Google Apps Script, LibreOffice, Document Server administration, plugin development,
+  editor integration and Document Builder.
+
+## Known limitations
+
+- The scores say the code follows the rules, not that the macro runs; that needs the Playground.
+- The Playground runs the current editors (10.x); older versions down to 7.1 are not tested.
+- Custom function names were tested with Latin letters only. In the spreadsheet editor a custom
+  function's value appears only after the formula is recalculated, which the graders cannot see.
+- Macros that make network requests are not covered: they are not officially supported, and the
+  skill avoids them.
