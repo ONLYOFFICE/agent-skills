@@ -14,7 +14,7 @@ the README table, nothing else.
 
 | Path | Required | What it is |
 |---|---|---|
-| `SKILL.md` | yes | The skill. Frontmatter: `name`, `description`, `license`, `metadata.author`, `metadata.sdk-version`. The body is a **router**: pinned facts, a discovery step, a routing table into `references/`, and the critical rules — the things an agent gets wrong without being told. It is loaded whole on every trigger, so it stays short; detail goes in a reference. |
+| `SKILL.md` | yes | The skill. Frontmatter: `name`, `description`, `license`, `metadata.author`, `metadata.sdk-version`, and `compatibility` (a field of the Agent Skills specification) when the skill needs something a client may lack — a runtime, network access to a host. The body is a **router**: pinned facts, a discovery step, a routing table into `references/`, and the critical rules — the things an agent gets wrong without being told. It is loaded whole on every trigger, so it stays short; detail goes in a reference. |
 | `README.md` | yes | For a person deciding whether to use the skill: what it does, what to ask for, the scripts it carries, what it targets — one screen. How the skill is maintained goes in `scripts/README.md` and `evals/README.md`, not here. Nothing in `SKILL.md` links to it. |
 | `references/` | yes | The knowledge base, one topic per file, loaded on demand. The place for "what the portal/SDK actually does" — tables, payload shapes, recipes, pitfalls. |
 | `evals/` | yes | The measuring instrument — see below. Not read by agents. |
