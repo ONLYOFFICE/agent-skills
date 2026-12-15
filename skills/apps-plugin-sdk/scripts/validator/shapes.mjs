@@ -93,7 +93,7 @@ export class ShapeChecks extends Check {
 
     this.#checkFilters(where, scope, contract, item);
     this.#checkIcon(where, item);
-    this.#checkScopeSpecifics(where, scope, item);
+    this.#checkScopeSpecifics(where, scope, item, key);
     this.#checkKeyIsUrlSegment(where, scope, key);
 
     if (SUBMENU_SCOPES.includes(scope)) this.#checkMenuEntry(where, scope, contract, item);
@@ -284,8 +284,8 @@ export class ShapeChecks extends Check {
       );
   }
 
-  #checkScopeSpecifics(where, scope, item) {
-    if (scope === "Theme") this.#checkTheme(where, item);
+  #checkScopeSpecifics(where, scope, item, key) {
+    if (scope === "Theme") this.#checkTheme(where, key, item);
 
     if (scope === "EventListener" && !EVENT_TYPES.includes(item.eventType))
       this.error(
@@ -361,9 +361,30 @@ export class ShapeChecks extends Check {
     );
   }
 
-  /** Item keys share one host-wide map per scope, across every installed plugin. */
-  #checkTheme(where, item) {
-    if (item.label !== undefined && (typeof item.label !== "string" || item.label === ""))
+  #checkTheme(where, key, item) {
+    if (item.key !== undefined) {
+      if (typeof item.key !== "string" || item.key.trim() === "") {
+        this.error(
+          "item",
+          `${where} key is empty or not a string - the portal shows no card for a theme without a key`,
+        );
+      } else {
+        if (key !== item.key)
+          this.error(
+            "item",
+            `${where} is stored under a key other than its key "${item.key}" - key the map by the theme's key`,
+          );
+
+        const pluginSlug = this.project.manifest.name;
+        if (pluginSlug && `${pluginSlug}:${item.key}`.length > 255)
+          this.error(
+            "item",
+            `${where} variant "${pluginSlug}:${item.key}" exceeds 255 characters - the server rejects pluginTheme values longer than 255 characters`,
+          );
+      }
+    }
+
+    if (item.label !== undefined && (typeof item.label !== "string" || item.label.trim() === ""))
       this.error(
         "item",
         `${where} label is empty or not a string - the portal shows no card for a theme without a label`,
@@ -386,9 +407,11 @@ export class ShapeChecks extends Check {
       return;
     }
 
-    const roles = Object.keys(palette);
+    const definedRoles = Object.keys(palette).filter(
+      (role) => palette[role] !== undefined,
+    );
 
-    for (const role of roles) {
+    for (const role of definedRoles) {
       if (!THEME_ROLES.includes(role))
         this.warn(
           "item",
@@ -401,13 +424,14 @@ export class ShapeChecks extends Check {
         );
     }
 
-    if (!roles.some((role) => THEME_ROLES.includes(role)))
+    if (!definedRoles.some((role) => THEME_ROLES.includes(role)))
       this.warn(
         "item",
         `${where} palette sets no role the portal repaints - the theme looks exactly like its base`,
       );
   }
 
+  /** Item keys share one host-wide map per scope, across every installed plugin. */
   #checkKeyIsNamespaced(where, key) {
     const pluginSlug = this.project.manifest.name;
 

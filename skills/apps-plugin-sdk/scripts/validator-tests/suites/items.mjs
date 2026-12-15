@@ -666,10 +666,17 @@ export default ({ workspace, check }) => {
       adder: "addThemeItem",
       getter: "getThemeItems",
       onLoadBody: `this.themes.set("paper", { key: "paper", label: "Paper", base: "light", palette: { background: "#f4ecd8", text: "#433422" } });
+    this.themes.set("optional-role", { key: "optional-role", label: "Optional", base: "dark", palette: { background: undefined, text: "#eceff4" } });
+    this.themes.set("all-undefined", { key: "all-undefined", label: "All undefined", base: "dark", palette: { background: undefined } });
     this.themes.set("no-base", { key: "no-base", label: "No base", base: "sepia", palette: { background: "#f4ecd8" } });
     this.themes.set("no-palette", { key: "no-palette", label: "No palette", base: "dark" });
     this.themes.set("odd-roles", { key: "odd-roles", label: "Odd roles", base: "dark", palette: { accent: "#ff0000", text: 12 } });
-    this.themes.set("filtered", { key: "filtered", label: "Filtered", base: "dark", palette: { text: "#eceff4" }, usersTypes: ["Owner"] });`,
+    this.themes.set("filtered", { key: "filtered", label: "Filtered", base: "dark", palette: { text: "#eceff4" }, usersTypes: ["Owner"] });
+    this.themes.set("blank-label", { key: "blank-label", label: "   ", base: "light", palette: { text: "#433422" } });
+    this.themes.set("empty-key", { key: "", label: "Empty key", base: "light", palette: { text: "#433422" } });
+    this.themes.set("mismatch", { key: "other", label: "Mismatch", base: "light", palette: { text: "#433422" } });
+    const longKey = "a".repeat(250);
+    this.themes.set(longKey, { key: longKey, label: "Too long", base: "light", palette: { text: "#433422" } });`,
     }),
     src: scopeSource({ adder: "addThemeItem", getter: "getThemeItems" }),
   });
@@ -677,6 +684,12 @@ export default ({ workspace, check }) => {
   check(
     "Theme is a known scope and a theme with a label, a base and a palette passes, its key unprefixed",
     !themes.errorCodes.includes("pkg.scopes") && !themes.hasFindingMentioning('Theme item "paper"'),
+    themes.messageSummary,
+  );
+  check(
+    "an undefined optional palette role is ignored rather than flagged as an error",
+    !themes.hasFindingMentioning('Theme item "optional-role"') &&
+      themes.warningsMention('Theme item "all-undefined" palette sets no role the portal repaints'),
     themes.messageSummary,
   );
   check(
@@ -698,6 +711,14 @@ export default ({ workspace, check }) => {
   check(
     "a filter on a theme is a warning, since the portal reads none",
     themes.warningsMention('Theme item "filtered" sets usersTypes, which the portal does not read on Theme'),
+    themes.messageSummary,
+  );
+  check(
+    "a blank label, empty key, mismatched map key, or variant over 255 chars is an error",
+    themes.errorsMention('Theme item "blank-label" label is empty or not a string') &&
+      themes.errorsMention('Theme item "empty-key" key is empty or not a string') &&
+      themes.errorsMention('Theme item "mismatch" is stored under a key other than its key "other"') &&
+      themes.errorsMention("exceeds 255 characters"),
     themes.messageSummary,
   );
 
