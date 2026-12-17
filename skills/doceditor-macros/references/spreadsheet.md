@@ -29,9 +29,15 @@ Many getters/setters also exist as properties (`range.Value`, `range.Address`,
   is column A (0-based), but `GetCells(1, 1)` is **A1** (1-based) and
   `range.GetRow()`/`GetCol()` return 1-based numbers. When in doubt, use A1 strings:
   `sheet.GetRange("B" + row)`.
-- **Values are typed.** `GetValue()` returns a number for numeric cells, a string for text,
-  and a 2-D array `[[...],[...]]` for a multi-cell range. `GetText()` returns what is
-  displayed (formatted). Empty cells give `""`.
+- **Value types depend on the version.** Since 10.0 `GetValue()` returns a number for a numeric
+  cell and `true`/`false` for a logical one; up to 9.3 both come as strings (`"-5"`, `"TRUE"`).
+  Text is a string and an empty cell is `""` in every version. So do not test
+  `typeof value === "number"`: on older editors it silently matches nothing. Use
+  `value !== "" && Number(value) < 0`, which works everywhere (text gives `NaN`, which fails any
+  comparison; without the `""` check an empty cell counts as 0). In 10.x `Number(true)` is 1: if
+  the data has logical values, also skip `typeof value === "boolean"`.
+- A multi-cell range gives a 2-D array `[[...],[...]]` of such values. `GetText()` returns what
+  is displayed (formatted).
 - **Colors are objects.** `SetFillColor(Api.RGB(255, 0, 0))`, not `"red"` or `"#FF0000"`.
   `Api.CreateColorFromRGB(r,g,b)` is the older equivalent (useful for old versions).
   `SetFillColor(null)` / `"No Fill"` clears the fill.
