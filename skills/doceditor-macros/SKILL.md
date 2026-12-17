@@ -72,8 +72,10 @@ words; putting the class name in the query narrows results a lot.
   `ApiWorksheet.GetUsedRange`, `ApiRange.SetFillColor`). It prints only the names that do
   not exist (`✗`) or are deprecated (`!`); replace both and check again. A method can be real in another editor or
   class and still fail in this one.
-- Run `doc` for every method whose exact name, parameter order, units or return type you
-  are not certain of. Parameters often use special units (see the editor reference) or
+- Run `doc` for every method whose parameters the reference file does not show, and whenever you
+  are not certain of the order, number or units of the parameters or of the return type. `check`
+  confirms names only, and extra arguments are ignored without an error. Telling the user that you
+  did not look a signature up does not replace looking it up. Parameters often use special units (see the editor reference) or
   objects rather than plain values (e.g. a color object, not `"#FF0000"`). Skip methods
   the documentation marks as deprecated.
 - If an official sample covers the task (`samples`), read it with `doc <editor> <URL>`
@@ -129,7 +131,8 @@ words; putting the class name in the query narrows results a lot.
 
 ### 4. Answer the user
 
-Answer in the user's language. Structure:
+Answer in the user's language. Start with what the macro does: the output of `check` and errors of
+your own shell mean nothing to the user. Structure:
 
 1. **What the macro does** — 1–3 sentences, plain words, including any limits
    ("works on the active sheet only"). If it deletes something, say so and suggest trying

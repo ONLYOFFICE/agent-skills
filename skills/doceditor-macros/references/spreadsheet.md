@@ -29,6 +29,9 @@ Many getters/setters also exist as properties (`range.Value`, `range.Address`,
   is column A (0-based), but `GetCells(1, 1)` is **A1** (1-based) and
   `range.GetRow()`/`GetCol()` return 1-based numbers. When in doubt, use A1 strings:
   `sheet.GetRange("B" + row)`.
+- **`GetRangeByNumber(row, col)` is always one cell.** It takes exactly two arguments and silently
+  ignores the rest, so `GetRangeByNumber(r, 0, r, 6)` colors only column A. For a block use an
+  A1 string: `sheet.GetRange("A" + row + ":G" + row)` (1-based row).
 - **Value types depend on the version.** Since 10.0 `GetValue()` returns a number for a numeric
   cell and `true`/`false` for a logical one; up to 9.3 both come as strings (`"-5"`, `"TRUE"`).
   Text is a string and an empty cell is `""` in every version. So do not test
