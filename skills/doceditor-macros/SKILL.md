@@ -56,7 +56,7 @@ node "$SKILL/scripts/api-lookup.mjs" search spreadsheet ApiRange fill        # w
 node "$SKILL/scripts/api-lookup.mjs" class  spreadsheet ApiWorksheet         # every method of one class, one line each
 node "$SKILL/scripts/api-lookup.mjs" doc    spreadsheet ApiRange.SetFillColor # full page: syntax, parameters, return type, example
 node "$SKILL/scripts/api-lookup.mjs" samples --editor spreadsheet duplicate   # official ready-made macros on the same theme
-node "$SKILL/scripts/api-lookup.mjs" check  spreadsheet Api.GetActiveSheet ApiRange.SetFillColor  # do these methods exist?
+node "$SKILL/scripts/api-lookup.mjs" check  spreadsheet Api.GetActiveSheet ApiRange.SetFillColor  # do these methods exist, are any deprecated?
 ```
 
 The reference files write the script as just `api-lookup.mjs`; run it by the full path above.
@@ -70,7 +70,7 @@ words; putting the class name in the query narrows results a lot.
   methods seem to come from the reference file. List each method the code calls as
   `Class.Method`, with the class of the object it is called on (`Api.RGB`,
   `ApiWorksheet.GetUsedRange`, `ApiRange.SetFillColor`). It prints only the names that do
-  not exist; replace those and check again. A method can be real in another editor or
+  not exist (`✗`) or are deprecated (`!`); replace both and check again. A method can be real in another editor or
   class and still fail in this one.
 - Run `doc` for every method whose exact name, parameter order, units or return type you
   are not certain of. Parameters often use special units (see the editor reference) or

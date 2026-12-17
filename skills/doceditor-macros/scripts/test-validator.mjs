@@ -121,6 +121,10 @@ const CASES = [
     has: [/^3 of 3 found\.$/m] },
   { name: "document does not accept the Form API", args: ["check", "document", "ApiTextForm.SetText"],
     has: [/^✗ ApiTextForm\.SetText — no class ApiTextForm/m] },
+  { name: "check marks a deprecated method but counts it as found", args: ["check", "presentation", "ApiShape.GetDocContent", "ApiShape.GetContent"],
+    has: [/^! ApiShape\.GetDocContent — Deprecated in 6\.2\./m, /^2 of 2 found; replace the 1 deprecated marked ! above\.$/m], lacks: [/GetContent —/] },
+  { name: "check reports missing and deprecated methods together", args: ["check", "presentation", "ApiShape.GetDocContent", "ApiSlide.GetShapes"],
+    has: [/^✗ ApiSlide\.GetShapes — /m, /^1 of 2 found; fix the 1 marked ✗\/\? above; replace the 1 deprecated marked ! above\.$/m] },
 
   // editor names
   ...[["docx", "document"], ["word", "document"], ["text", "document"], ["doc", "document"]]

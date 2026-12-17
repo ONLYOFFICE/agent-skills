@@ -16,7 +16,7 @@ matching lines.
   node api-lookup.mjs search  <editor> <words...> [--limit N]  find classes/methods by name or description
   node api-lookup.mjs class   <editor> <ClassName>             list all methods of one class
   node api-lookup.mjs doc     <editor> <Class.Method | Class | URL>  print one documentation page
-  node api-lookup.mjs check   <editor> <Class.Method...>       confirm that every method a macro calls exists
+  node api-lookup.mjs check   <editor> <Class.Method...>       confirm that every method a macro calls exists and is not deprecated
   node api-lookup.mjs samples [--editor E] <words...> [--limit N]  find official macro samples
 
 editor: document | spreadsheet | presentation | form | pdf
@@ -55,6 +55,7 @@ const SAMPLE_FOLDERS = {
 const CACHE_DIR = join(tmpdir(), "onlyoffice-api-cache");
 const CACHE_TTL_MS = 3 * 24 * 3600 * 1000;
 const ENTRY = /^- \[([^\]]+)\]\((\S+?)\)(?::\s*(.*))?$/;
+const DEPRECATED = /^deprecated\b/i;
 const LINE_BREAK = /\r\n|\r|\n/;
 const MAX_REDIRECTS = 10;
 
@@ -297,8 +298,14 @@ async function cmdCheck({ editor: editorArg, methods: targets }) {
   if (editor === "form") entries = entries.concat(await loadIndex("document"));
   const names = new Set(entries.map((e) => e.name));
   const classes = new Set([...names].map(className));
+  const deprecated = new Map(entries.filter((e) => DEPRECATED.test(e.desc)).map((e) => [e.name, e.desc]));
   let missing = 0;
+  let outdated = 0;
   for (const target of targets) {
+    if (deprecated.has(target)) {
+      outdated++;
+      console.log(`! ${target} — ${shorten(deprecated.get(target))}`);
+    }
     if (names.has(target)) continue;
     missing++;
     const dot = target.indexOf(".");
@@ -324,7 +331,8 @@ async function cmdCheck({ editor: editorArg, methods: targets }) {
     console.log(`✗ ${target} — not in the ${editor} API.` + (hint.length ? ` ${hint.join("; ")}` : ""));
   }
   const checked = targets.length;
-  console.log(`${checked - missing} of ${checked} found` + (missing ? `; fix the ${missing} marked ✗/? above.` : "."));
+  console.log(`${checked - missing} of ${checked} found` + (missing ? `; fix the ${missing} marked ✗/? above` : "") +
+    (outdated ? `; replace the ${outdated} deprecated marked ! above` : "") + ".");
 }
 
 async function cmdSamples({ editor, words, limit }) {

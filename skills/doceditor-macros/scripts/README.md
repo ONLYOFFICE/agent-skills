@@ -9,7 +9,8 @@ lines:
 
 - `search`, `class`, `check` read the per-editor index (`document`, `spreadsheet`, `presentation`,
   `form`, `pdf`); `check` for `form` also reads the `document` index, since a form macro calls the
-  Document API too. `samples` reads the Macros index and keeps the entries under `/samples/`.
+  Document API too. It marks a method `!` when its index description starts with "Deprecated"; a
+  deprecation stated elsewhere, such as one form of a method's parameters, is not seen. `samples` reads the Macros index and keeps the entries under `/samples/`.
 - `doc` fetches one page (`<Class>.md` or `<Class>/Methods/<Method>.md`) and prints it without the
   front matter.
 - Editor aliases (`xlsx`, `word`, `pptx`, ...) live in `ALIASES`. `table` and `cell` are refused
@@ -29,8 +30,8 @@ The index is replaced atomically (temporary file and rename), so parallel runs n
 file. `doc` pages are not cached. If the cache folder cannot be created (a sandbox with no
 writable folder), the index is downloaded on every run and kept only in memory.
 
-Exit codes: 0 - done, including a `check` that found missing methods (the `✗` lines are the
-answer); 1 - the lookup failed (unknown editor or class, no network, a refused URL); 2 - wrong
+Exit codes: 0 - done, including a `check` that found missing or deprecated methods (the `✗` and `!`
+lines are the answer); 1 - the lookup failed (unknown editor or class, no network, a refused URL); 2 - wrong
 arguments.
 
 **`test-validator.mjs`** writes the index fragments from `validator-tests/` (cut from the real

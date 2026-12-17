@@ -28,6 +28,7 @@ ApiParagraph / ApiRun ── GetText(), AddText(), SetBold, SetFontSize(halfPoin
 - **Text never lives on the slide directly** — it is inside shapes (text boxes, placeholders)
   and tables. Path: `slide.GetAllShapes()` → `shape.GetContent()` → paragraphs → runs.
   `GetContent()` can return `null` (e.g. a line or picture): check before using.
+  Not `GetDocContent()`: it is deprecated since 6.2.
 - **Line breaks inside a paragraph** come back as `"\r"` in `GetText()` (the title
   "How They\rThrow Out\ra Challenge" is one paragraph).
 - **Sizes and positions are EMU**: 914 400 per inch, 36 000 per mm, 12 700 per point.

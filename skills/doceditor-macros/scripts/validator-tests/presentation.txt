@@ -17,6 +17,11 @@ Links below point to the Markdown version of each page. This file covers one par
 - [ApiPresentation](https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation.md): Class representing a presentation.
 - [ApiPresentation.GetSlideByIndex](https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation/Methods/GetSlideByIndex.md): Returns a slide by its position in the presentation.
 
+## ApiShape
+
+- [ApiShape.GetContent](https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiShape/Methods/GetContent.md): Returns the shape inner contents where a paragraph or text runs can be inserted.
+- [ApiShape.GetDocContent](https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiShape/Methods/GetDocContent.md): Deprecated in 6.2. Returns the shape inner contents where a paragraph or text runs can be inserted.
+
 ## ApiSlide
 
 - [ApiSlide.GetAllShapes](https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiSlide/Methods/GetAllShapes.md): Returns an array with all the shape objects from the slide.
