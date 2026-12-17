@@ -45,7 +45,8 @@ Many getters/setters also exist as properties (`range.Value`, `range.Address`,
   Results are recalculated after the macro finishes; to read a fresh result in the same
   macro call `Api.Calculate()` first.
 - **Used range** (`GetUsedRange()`) includes cells that only have formatting and the area
-  under images, so it may be bigger than the data; check for empty values when looping.
+  under images, so it may be bigger than the data. A report the macro wrote earlier widens it too. When empty
+  cells matter, cut it to the first and last non-empty row and column, as in the pattern below.
   Its address: `used.Address` (e.g. `$A$1:$T$35`), size: `GetRowsCount()`,
   `GetColumnsCount()`.
 - **Selection:** `Api.GetSelection()` always returns a range (the active cell if nothing
@@ -63,25 +64,49 @@ Many getters/setters also exist as properties (`range.Value`, `range.Address`,
 
 ## Typical patterns
 
-Loop over the data rows of the used range:
+Loop over the table inside the used range, and write a report that a second run replaces:
 
 ```javascript
 (function () {
   const HIGHLIGHT = Api.RGB(255, 235, 156);
+  const REPORT_LABEL = "Empty cells: ";
 
   const sheet = Api.GetActiveSheet();
   const used = sheet.GetUsedRange();
   const data = used.GetValue();              // 2-D array (or a single value for 1 cell)
   const rows = Array.isArray(data) ? data : [[data]];
-  const firstRow = used.GetRow();            // 1-based row number of the first used row
-  const firstCol = used.GetCol();            // 1-based column number
+  const firstRow = used.GetRow() - 1;        // 0-based, for GetRangeByNumber
+  const firstCol = used.GetCol() - 1;
+
+  // Real edges of the table; the report of an earlier run is removed, not counted as data
+  let top = -1, bottom = -1, left = Infinity, right = -1;
   for (let r = 0; r < rows.length; r++) {
     for (let c = 0; c < rows[r].length; c++) {
+      if (typeof rows[r][c] === "string" && rows[r][c].indexOf(REPORT_LABEL) === 0) {
+        sheet.GetRangeByNumber(firstRow + r, firstCol + c).SetValue("");
+        rows[r][c] = "";
+      }
+      if (rows[r][c] === "") continue;
+      if (top < 0) top = r;
+      bottom = r;
+      left = Math.min(left, c);
+      right = Math.max(right, c);
+    }
+  }
+  if (top < 0) return;                       // no data on the sheet
+
+  let count = 0;
+  for (let r = top; r <= bottom; r++) {
+    for (let c = left; c <= right; c++) {
       if (rows[r][c] === "") {
-        sheet.GetRangeByNumber(firstRow - 1 + r, firstCol - 1 + c).SetFillColor(HIGHLIGHT);
+        sheet.GetRangeByNumber(firstRow + r, firstCol + c).SetFillColor(HIGHLIGHT);
+        count++;
       }
     }
   }
+
+  // One empty column after the last filled one, so the cell is always free
+  sheet.GetRangeByNumber(firstRow + top, firstCol + right + 2).SetValue(REPORT_LABEL + count);
 })();
 ```
 

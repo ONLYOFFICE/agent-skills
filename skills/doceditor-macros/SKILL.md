@@ -106,6 +106,9 @@ words; putting the class name in the query narrows results a lot.
   cell next to the data (spreadsheet), a marked paragraph at the end (document, form), a
   sticky note on the first page (PDF), the first slide's speaker notes (presentation).
   The editor references show how. In the answer, say where the report is.
+- **A second run must be safe.** In a spreadsheet, start the report with a fixed label, find the
+  earlier report by it and replace it, and never treat it as data. Place the report past the last
+  filled column instead of a fixed cell such as `I1`, which may hold the user's data.
 - **No user input at run time.** Put anything the user might change (keyword, color,
   column letter, sheet name) as named constants at the top.
 - **Defaults do exactly what was asked.** If a broader version seems useful (more columns,
