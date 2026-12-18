@@ -117,7 +117,8 @@ words; putting the class name in the query narrows results a lot.
   every sheet, any letter case), make it a constant that is off by default and mention it,
   rather than quietly widening the request: a user who asked about column B expects only
   column B to change. Do not narrow it either: a cautious exception (keep highlights that
-  have comments, skip rows with formulas) is also a constant that is off by default.
+  have comments, skip rows with formulas, skip tables of one row) is also a constant that is
+  off by default. "Every table" includes a table with a single row.
 - **Work on what the document actually contains:** the used range, the selection or all
   paragraphs/slides rather than hard-coded ranges like `A1:S200` that you picked yourself;
   handle the empty case (no selection, no matches) without throwing. A range the user named,
