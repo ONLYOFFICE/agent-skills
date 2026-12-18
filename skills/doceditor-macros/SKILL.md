@@ -133,8 +133,9 @@ words; putting the class name in the query narrows results a lot.
 
 ### 4. Answer the user
 
-Answer in the user's language. Start with what the macro does: the output of `check` and errors of
-your own shell mean nothing to the user. Structure:
+Answer in the language the user wrote the request in, whatever language the references, the
+tool output or your own settings use. Start with what the macro does: the output of `check` and
+errors of your own shell mean nothing to the user. Structure:
 
 1. **What the macro does** — 1–3 sentences, plain words, including any limits
    ("works on the active sheet only"). If it deletes something, say so and suggest trying
