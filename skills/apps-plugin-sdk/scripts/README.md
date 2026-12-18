@@ -62,7 +62,7 @@ invokes npm, so it is blind to the toolchain — see below.
 `npx create-docspace-plugin` is built on an interactive prompt (`inquirer`), so it blocks a tool
 call; it emits an empty `onLoadCallback`; it derives `pluginName` itself (`my-plugin` →
 `Myplugin`); and it knows nothing of the UI kit. Packaging, by contrast, comes from the SDK
-untouched: generated projects run `vite build && npx build-docspace-plugin`, and the build
+untouched: generated projects run `vite build && build-docspace-plugin`, and the build
 configs mirror the SDK's `template/`.
 
 ## Where the SDK and the UI kit come from

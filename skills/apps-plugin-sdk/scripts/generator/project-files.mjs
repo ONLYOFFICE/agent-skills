@@ -29,10 +29,10 @@ const UI_KIT_RANGE = "^4.0.0";
 
 const BUILD_SCRIPTS = {
   // Vite writes dist/plugin.js; the SDK's own packer assembles config.json and zips.
-  build: "vite build && npx build-docspace-plugin",
+  build: "vite build && build-docspace-plugin",
   // Vite strips types without checking them, so a build alone proves nothing about them.
   typecheck: "tsc --noEmit",
-  format: "npx prettier --write .",
+  format: "prettier --write .",
 };
 
 // The toolchain the SDK's own template ships. react and react-dom are dependencies so the

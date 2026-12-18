@@ -67,7 +67,7 @@ export class ProjectChecks extends Check {
     if (!buildScript.includes("build-docspace-plugin"))
       this.error(
         "pkg.scripts",
-        `build script "${buildScript}" must end with "npx build-docspace-plugin" (SDK 1.1.1 createZip scripts are dead)`,
+        `build script "${buildScript}" must end with "build-docspace-plugin" (SDK 1.1.1 createZip scripts are dead)`,
       );
   }
 

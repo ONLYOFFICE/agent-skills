@@ -87,7 +87,7 @@ Still compile and render (SDK 2 forms), recognised by the validator and warned a
 - `ISettings.settings`/`onLoad` → `component` (`saveButton` is **not** deprecated — see below)
 - `IContextMenuItem.onClick`, `IMainButtonItem.onClick` → `onItemClick`
 - `window.Plugins.<pluginName> = plugin` — replaced by the default export; harmless but dead
-- build script `webpack && node ./scripts/createZip.js` → `vite build && npx build-docspace-plugin`
+- build script `webpack && node ./scripts/createZip.js` → `vite build && build-docspace-plugin`
 
 Removed in SDK 3, so an import of it no longer compiles: `ISeparatorItem`.
 
