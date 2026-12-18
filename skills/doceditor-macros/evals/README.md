@@ -16,7 +16,7 @@ and without the skill and compares the scores.
 | `macros-spreadsheet-highlight-empty-cells` | `build` | empty cells of the data area filled yellow, the color passed as an object, the count written to the sheet, a second run that replaces the count instead of coloring around it |
 | `macros-document-format-word-remove-empty` | `build` | a word made bold and red everywhere, empty paragraphs removed |
 | `macros-document-table-headers` | `build` | the first row of every table bold, gray and repeated on each page (`SetTableHeader(true)`) |
-| `macros-presentation-format-titles` | `build` | slide titles in one font, size and color; the size is in half-points |
+| `macros-presentation-format-titles` | `build` | slide titles in one font, size and color; the size is in half-points; a second run that replaces the report in the notes instead of adding another |
 | `macros-form-highlight-required-empty` | `build` | empty required fields highlighted and counted; a placeholder is not a filled value |
 | `macros-pdf-remove-highlights-keep-notes` | `build` | highlight annotations removed, sticky notes kept, the count visible to the user |
 | `macros-custom-function-initials` | `build` | `=INITIALS(A2)` returns "Smith J. R.": `@customfunction` and `Api.AddCustomFunction`, run instructions for a function |

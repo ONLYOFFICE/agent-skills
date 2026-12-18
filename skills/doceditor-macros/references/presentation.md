@@ -47,6 +47,8 @@ ApiParagraph / ApiRun ── GetText(), AddText(), SetBold, SetFontSize(halfPoin
 
 ```javascript
 (function () {
+  const REPORT_LABEL = "Macro report: paragraphs updated: ";
+
   const presentation = Api.GetPresentation();
   const slides = presentation.GetAllSlides();
   let count = 0;
@@ -60,12 +62,25 @@ ApiParagraph / ApiRun ── GetText(), AddText(), SetBold, SetFontSize(halfPoin
       });
     });
   });
-  if (slides.length > 0) {
-    slides[0].AddNotesText("Macro report: paragraphs updated: " + count);
+
+  // The report goes to slide 1's speaker notes; a second run replaces it instead of adding another
+  const notesPage = slides.length > 0 ? slides[0].GetNotesPage() : null;
+  const notesShape = notesPage ? notesPage.GetBodyShape() : null;
+  const notes = notesShape ? notesShape.GetContent() : null;
+  if (notes) {
+    notes.GetAllParagraphs().forEach(function (p) {
+      if (p.GetText().indexOf(REPORT_LABEL) === 0) p.Delete();
+    });
+    const report = Api.CreateParagraph();
+    report.AddText(REPORT_LABEL + count);
+    notes.Push(report);
   }
   console.log("Paragraphs updated: " + count);
 })();
 ```
+
+`slide.AddNotesText(text)` is shorter, but it cannot find the report of an earlier run, so every
+run adds one more.
 
 ## Related official samples
 
