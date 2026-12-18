@@ -119,8 +119,9 @@ words; putting the class name in the query narrows results a lot.
   column B to change. Do not narrow it either: a cautious exception (keep highlights that
   have comments, skip rows with formulas) is also a constant that is off by default.
 - **Work on what the document actually contains:** the used range, the selection or all
-  paragraphs/slides rather than hard-coded ranges like `A1:S200`; handle the empty case
-  (no selection, no matches) without throwing.
+  paragraphs/slides rather than hard-coded ranges like `A1:S200` that you picked yourself;
+  handle the empty case (no selection, no matches) without throwing. A range the user named,
+  or the one in the macro you are fixing, is part of the request: keep it.
 - **Synchronous only:** no `await`/promises around API calls (async is allowed only in
   custom functions). Network requests are unsupported in macros; avoid them unless asked.
 - **One failing call can undo the whole run.** When a call throws mid-macro, the editor
@@ -168,5 +169,5 @@ older versions and other symptoms: `references/debugging.md`.
 
 When you fix someone else's macro, keep what it was meant to do: even a call that does not
 exist shows the intent (a macro that tried to delete rows should still delete them, not just
-mark them). Fix the mistakes and keep the behaviour; offer variations as an option, never
-as the new default.
+mark them), and it keeps its range (`A1:A20` stays `A1:A20`, not the whole column). Fix the
+mistakes and keep the behaviour; offer variations as an option, never as the new default.
