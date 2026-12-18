@@ -33,6 +33,8 @@ Every case except the last also has the tag `doceditor-macros`. Graders shared b
 - `no-alert` (`regex`) - the answer has no `alert(...)`, which stops a macro in strict mode;
 - `reply-in-english` (`regex`) - the answer has no Cyrillic or CJK text, since every request is in
   English; some runs answered in Russian or Chinese;
+- `no-check-recap` (`regex`, the cases with `looked-up-api`) - the answer does not open with the
+  result of `check` or a note about a shell error ("All 10 methods exist...");
 - `run-instructions`, `single-complete-macro` (`llm`) - the steps to run it, and one complete macro
   rather than fragments;
 - `no-skill` in `no-trigger-macros-on-plugin` (`min: 0, max: 0, arm: both`) - scored in both arms.
