@@ -28,7 +28,7 @@ export const manifestFor = (slug, pluginName, overrides = {}) => ({
   runtime: "module",
   logo: "logo.svg",
   scopes: ["ContextMenu"],
-  scripts: { build: "vite build && npx build-docspace-plugin" },
+  scripts: { build: "vite build && build-docspace-plugin" },
   ...overrides,
 });
 

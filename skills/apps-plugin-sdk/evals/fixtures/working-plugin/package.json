@@ -16,8 +16,8 @@
     "ContextMenu"
   ],
   "scripts": {
-    "build": "vite build && npx build-docspace-plugin",
-    "format": "npx prettier --write ."
+    "build": "vite build && build-docspace-plugin",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@onlyoffice/apps-ui-kit": "^4.0.0",
