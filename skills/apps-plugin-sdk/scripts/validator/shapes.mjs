@@ -144,15 +144,21 @@ export class ShapeChecks extends Check {
     if (!Array.isArray(item.items)) {
       this.error(
         "item",
-        `${where} items is not an array - the portal walks it as the list of sub-items, so none of them is drawn, and a value it cannot walk (an object) stops it reading any of the plugin's navigation items`,
+        `${where} items is not an array - the portal reads sub-items only from an array, so none of them is drawn`,
       );
       return;
     }
 
     const parentSections = item.appears ?? SECTIONS.filter((section) => section !== "DeveloperTools");
 
-    for (const child of item.items) {
-      if (!child || typeof child !== "object") continue;
+    for (const [index, child] of item.items.entries()) {
+      if (!child || typeof child !== "object") {
+        this.warn(
+          "item",
+          `${where} items[${index}] is ${child === null ? "null" : JSON.stringify(child) ?? typeof child}, not a sub-item - the portal skips it, and the SDK type takes sub-items only; build a conditional list with .filter(Boolean) instead of leaving \`isAdmin && item\` in it`,
+        );
+        continue;
+      }
 
       const at = `${where} > "${child.key ?? child.label ?? "?"}"`;
 

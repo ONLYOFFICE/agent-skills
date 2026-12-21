@@ -636,7 +636,9 @@ export default ({ workspace, check }) => {
         { key: "fixture-nav-sub-devtools-only", label: "Tools", icon: "logo.svg", component: () => null, appears: ["DeveloperTools"] },
       ] });
     this.pages.set("fixture-nav-sub-broken", { key: "fixture-nav-sub-broken", label: "Broken", icon: "logo.svg", component: () => null,
-      items: { key: "fixture-nav-sub-object", label: "Object", icon: "logo.svg", component: () => null } });`,
+      items: { key: "fixture-nav-sub-object", label: "Object", icon: "logo.svg", component: () => null } });
+    this.pages.set("fixture-nav-sub-holes", { key: "fixture-nav-sub-holes", label: "Holes", icon: "logo.svg", component: () => null,
+      items: [null, false, { key: "fixture-nav-sub-kept", label: "Kept", icon: "logo.svg", component: () => null }] });`,
       }),
       src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
       assets: ["logo.svg", "logo.png"],
@@ -688,6 +690,13 @@ export default ({ workspace, check }) => {
   check(
     "items that is not an array is an error",
     sub.errorsMention('"fixture-nav-sub-broken" items is not an array'),
+    sub.messageSummary,
+  );
+  check(
+    "an entry of items that is not an object is warned about, since the portal skips it, and the rest are checked",
+    sub.warningsMention('"fixture-nav-sub-holes" items[0] is null, not a sub-item') &&
+      sub.warningsMention('"fixture-nav-sub-holes" items[1] is false, not a sub-item') &&
+      !sub.hasFindingMentioning('"fixture-nav-sub-kept"'),
     sub.messageSummary,
   );
 
