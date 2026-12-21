@@ -8,7 +8,7 @@ A whole screen of the plugin's own — a dashboard, a list, a workspace.
 | The loader reads | `getArticleNavigationItems()`, keyed by `key`, which is also the URL segment |
 | Role filter | `usersTypes` — [the filter field trap](common-fields.md#the-filter-field-trap) |
 | People and groups filter | `users`, `groups` — [below](#showing-the-entry-to-some-people-only) |
-| Surface | a full page at `/p/<key>` (under the section's path), `component`; with `dashboardCard`, also a card on the Home page ([below](#a-card-on-the-home-page)); with `developerToolsCard`, a card on the Developer Tools overview ([below](#in-developer-tools)) |
+| Surface | a full page at `/p/<key>` (under the section's path), `component`; with `items`, sub-items under the entry, each a page of its own ([below](#sub-items)); with `dashboardCard`, also a card on the Home page ([below](#a-card-on-the-home-page)); with `developerToolsCard`, a card on the Developer Tools overview ([below](#in-developer-tools)) |
 | `useCurrentFile()` | `null` |
 | Redraw after a change | `updateArticleNavigationItems` ([actions.md](../react/actions.md#changing-an-item-from-a-component)) |
 
@@ -49,6 +49,19 @@ The card goes to everyone who sees the entry — every filter above applies — 
 
 A portal before 4.1 knows neither: the field is ignored, and an item whose `appears` lists only `Section.DeveloperTools` is shown nowhere.
 
+## Sub-items
+
+`items` puts entries under the item in the sidebar, one level deep, like the portal's own sub-sections (Files > My documents). Clicking the parent opens the parent's own page — its `component` is still required — and expands the sub-menu; the open sub-item is marked active and its parent expanded, and the collapsed (icon-only) sidebar lists the active parent's children flat.
+
+A sub-item is a complete item, stored beside its parent as one: its own `label`, `icon` (an SVG, as [above](#fields)), `component` for its own page, the filters `usersTypes`, `devices`, `users` and `groups` applied to it, `appears`, `dashboardCard` and `developerToolsCard`. Its `key` is its page address `/p/<key>`, so it is namespaced and unique like any other key — a sub-item sharing a key with another item or sub-item overrides it.
+
+- **A sub-item exists only under its parent.** A parent hidden by a filter takes its sub-items with it, sidebar entries and pages alike (their addresses redirect to the root), and a sub-item stays within its parent's sections: its own `appears` can narrow them, not add to them, so a section it lists outside them has neither an entry nor a page for it.
+- **Without `appears` a sub-item takes its parent's** — under a parent pinned to `[Section.DeveloperTools]` it follows the parent there, and its `developerToolsCard` needs `DeveloperTools` in that inherited list.
+- **`items` on a sub-item is ignored**: the SDK types leave it off, and the portal draws one level.
+- **A sub-item changes through its parent**: `plugin.updateArticleNavigationItem({ ...parent, items: nextItems })`, then `updateArticleNavigationItems()`. The plugin's map is keyed by `key`, so a sub-item passed on its own is stored as a top-level item with the same key, and the two override each other.
+
+A portal before 4.1 ignores `items`: the parent shows, its sub-items and their pages do not exist. The validator checks every sub-item as an item and reports a repeated key.
+
 ## Where it renders
 
 The page is the section body — full width, scrolls, and **already padded** below and at the inline start, and above in Files and Accounts but not in Settings and Developer Tools ([styles.md](../styles.md#conventions)), with only 3px at the inline end (7px in Settings and Developer Tools), left for the scrollbar, so an outer padding of your own doubles the gutter against a bare right edge; no heading, so a `Heading` and a ~640px cap on text read well.
@@ -60,6 +73,9 @@ The page is the section body — full width, scrolls, and **already padded** bel
 ```ts
 export const roomsPageItem = (): IArticleNavigationItem => ({
   key: "my-plugin-rooms", label: t("rooms.navLabel"), icon: "icon-20.svg", component: RoomsPage, appears: [Section.Files],
+  items: [
+    { key: "my-plugin-rooms-archived", label: t("rooms.archivedLabel"), icon: "archive-20.svg", component: ArchivedRoomsPage },
+  ],
 });
 // in onLoadCallback: this.addArticleNavigationItem(roomsPageItem());
 ```

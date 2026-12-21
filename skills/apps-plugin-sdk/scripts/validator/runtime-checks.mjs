@@ -81,15 +81,18 @@ const INVOCATIONS = {
   SettingsTab: () => [],
 };
 
-const invocationsFor = (scope, item) => {
-  if (INVOCATIONS[scope]) return INVOCATIONS[scope](item);
-
+const menuClicks = (item) => {
   const calls = [];
   if (isFn(item.onItemClick)) calls.push(["onItemClick", () => item.onItemClick(1)]);
   else if (isFn(item.onClick)) calls.push(["onClick", () => item.onClick(1)]);
   if (isFn(item.onGroupClick)) calls.push(["onGroupClick", () => item.onGroupClick([{ id: 1, itemType: "file" }])]);
+  return calls;
+};
 
-  // A submenu child is clicked by the same host code as its parent.
+const invocationsFor = (scope, item) => {
+  const calls = INVOCATIONS[scope] ? INVOCATIONS[scope](item) : menuClicks(item);
+
+  // A submenu child, or a navigation sub-item's card, is clicked by the same host code as its parent.
   for (const child of Array.isArray(item.items) ? item.items : [])
     for (const [name, run] of invocationsFor(scope, child ?? {}))
       calls.push([`> "${child?.key ?? child?.label ?? "?"}" ${name}`, run]);
@@ -269,11 +272,12 @@ export class RuntimeChecks extends Check {
       this.shapes.item(scope, contract, key, item);
 
       // The info panel's tabs and widgets are the item surfaces the portal renders over a selection.
-      this.#collectSurface(
-        `${scope} item "${key}" component`,
-        item.component,
-        scope === "InfoPanel" || scope === "InfoPanelWidget",
-      );
+      const overSelection = scope === "InfoPanel" || scope === "InfoPanelWidget";
+      this.#collectSurface(`${scope} item "${key}" component`, item.component, overSelection);
+
+      // A navigation sub-item is a page of its own.
+      for (const child of Array.isArray(item.items) ? item.items : [])
+        this.#collectSurface(`${scope} item "${key}" > "${child?.key}" component`, child?.component, overSelection);
 
       if (this.options.invoke) await this.#invokeItemCallbacks(scope, key, item);
     }

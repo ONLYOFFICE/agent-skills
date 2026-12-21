@@ -68,6 +68,8 @@ plugin.updateArticleNavigationItem({ ...pageItem, label: `Visits (${++visits})` 
 updateArticleNavigationItems();
 ```
 
+A navigation sub-item changes through its parent's `items`, never on its own ([article-navigation-item.md](../items/article-navigation-item.md#sub-items)).
+
 `ArticleWidget` keeps one item, not a map: `plugin.setArticleWidgetItem(next)` — `null` clears it and hands the slot to the next plugin — then `updateArticleWidgetItem()`.
 
 ## Which actions work from which callback
