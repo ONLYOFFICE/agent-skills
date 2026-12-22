@@ -578,6 +578,129 @@ export default ({ workspace, check }) => {
     devToolsCard.messageSummary,
   );
 
+  // --- sub-items: each a page of its own, one level under its parent ------------
+
+  const subGood = workspace.validateProject(
+    "nav-sub-good",
+    {
+      pkg: manifestFor("nav-sub-good", "FixtureNavSubGood", { scopes: ["ArticleNavigation"] }),
+      bundle: mapScopePlugin({
+        field: "pages",
+        adder: "addArticleNavigationItem",
+        getter: "getArticleNavigationItems",
+        onLoadBody: `this.pages.set("fixture-nav-sub-good-page", { key: "fixture-nav-sub-good-page", label: "Page", icon: "logo.svg", component: () => null, appears: ["Files", "DeveloperTools"],
+      items: [
+        { key: "fixture-nav-sub-good-list", label: "List", icon: "logo.svg", component: () => null, appears: ["Files"],
+          dashboardCard: { async onClick() { return { actions: ["show-toast"], toastProps: [{ type: "success", title: "ok" }] }; } } },
+        { key: "fixture-nav-sub-good-tools", label: "Tools", icon: "logo.svg", component: () => null, usersTypes: ["Owner"], developerToolsCard: {} },
+      ] });`,
+      }),
+      src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
+    },
+    "--invoke",
+  );
+
+  check(
+    "sub-items with their own page, filters and cards pass - one without appears takes its parent's for its developerToolsCard",
+    subGood.ok && !subGood.hasFindingMentioning("fixture-nav-sub-good-"),
+    subGood.messageSummary,
+  );
+
+  const sub = workspace.validateProject(
+    "nav-sub",
+    {
+      pkg: manifestFor("nav-sub", "FixtureNavSub", { scopes: ["ArticleNavigation"] }),
+      bundle: mapScopePlugin({
+        field: "pages",
+        adder: "addArticleNavigationItem",
+        getter: "getArticleNavigationItems",
+        onLoadBody: `this.pages.set("fixture-nav-sub-parent", { key: "fixture-nav-sub-parent", label: "Parent", icon: "logo.svg", component: () => null, appears: ["DeveloperTools"],
+      items: [
+        { key: "fixture-nav-sub-inherits", label: "Inherits", icon: "logo.svg", component: () => null,
+          developerToolsCard: { async onClick() { return { actions: ["show-toast"] }; } } },
+        { key: "fixture-nav-sub-png", label: "Png", icon: "logo.png", component: () => null },
+        { key: "fixture-nav-sub-incomplete", icon: "logo.svg" },
+        { key: "fixture-nav-sub-element", label: "Element", icon: "logo.svg", component: { type: "p", props: {} } },
+        { key: "fixture-nav-sub-filter", label: "Filter", icon: "logo.svg", component: () => null, usersType: ["Owner"], devices: ["phone"] },
+        { key: "fixture-nav-sub-appears", label: "Appears", icon: "logo.svg", component: () => null, appears: ["Dashboard"] },
+        { key: "fixture-nav-sub-key?tab", label: "Query", icon: "logo.svg", component: () => null },
+        { key: "unprefixed", label: "Unprefixed", icon: "logo.svg", component: () => null },
+        { key: "fixture-nav-sub-nested", label: "Nested", icon: "logo.svg", component: () => null,
+          items: [{ key: "fixture-nav-sub-grandchild", label: "Grandchild", icon: "logo.png", component: () => null,
+            dashboardCard: { async onClick() { return { actions: ["show-toast"] }; } } }] },
+        { key: "fixture-nav-sub-parent", label: "Own parent", icon: "logo.svg", component: () => null },
+        { key: "fixture-nav-sub-other", label: "Other", icon: "logo.svg", component: () => null },
+      ] });
+    this.pages.set("fixture-nav-sub-other", { key: "fixture-nav-sub-other", label: "Other", icon: "logo.svg", component: () => null,
+      items: [
+        { key: "fixture-nav-sub-card", label: "Card", icon: "logo.svg", component: () => null, developerToolsCard: {} },
+        { key: "fixture-nav-sub-devtools-only", label: "Tools", icon: "logo.svg", component: () => null, appears: ["DeveloperTools"] },
+      ] });
+    this.pages.set("fixture-nav-sub-broken", { key: "fixture-nav-sub-broken", label: "Broken", icon: "logo.svg", component: () => null,
+      items: { key: "fixture-nav-sub-object", label: "Object", icon: "logo.svg", component: () => null } });
+    this.pages.set("fixture-nav-sub-holes", { key: "fixture-nav-sub-holes", label: "Holes", icon: "logo.svg", component: () => null,
+      items: [null, false, { key: "fixture-nav-sub-kept", label: "Kept", icon: "logo.svg", component: () => null }] });`,
+      }),
+      src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
+      assets: ["logo.svg", "logo.png"],
+    },
+    "--invoke",
+  );
+
+  check(
+    "a sub-item is checked as a top-level item: required fields, component, SVG icon, filters, appears, key",
+    sub.errorsMention('"fixture-nav-sub-parent" > "fixture-nav-sub-png" icon "logo.png" is not an SVG') &&
+      sub.errorsMention('> "fixture-nav-sub-incomplete" has no label') &&
+      sub.errorsMention('> "fixture-nav-sub-incomplete" has no component') &&
+      sub.errorsMention('> "fixture-nav-sub-element" component is a JSX element') &&
+      sub.errorsMention('> "fixture-nav-sub-filter" uses usersType but the host reads usersTypes') &&
+      sub.errorsMention('> "fixture-nav-sub-filter" devices contains "phone"') &&
+      sub.errorsMention('> "fixture-nav-sub-appears" appears contains "Dashboard"') &&
+      sub.warningsMention('> "fixture-nav-sub-key?tab" key is not letters, digits and hyphens') &&
+      sub.warningsMention('> "unprefixed" key is not namespaced'),
+    sub.messageSummary,
+  );
+  check(
+    "a sub-item's own items are warned about, not checked and their cards not invoked, since the portal ignores them",
+    sub.warningsMention('> "fixture-nav-sub-nested" has items of its own, which the portal ignores') &&
+      !sub.mentions('"fixture-nav-sub-grandchild"'),
+    sub.messageSummary,
+  );
+  check(
+    "a sub-item key that repeats its parent's or another item's key is an error",
+    sub.errorsMention('> "fixture-nav-sub-parent" repeats the key "fixture-nav-sub-parent"') &&
+      sub.errorsMention('repeats the key "fixture-nav-sub-other"'),
+    sub.messageSummary,
+  );
+  check(
+    "a sub-item's developerToolsCard is checked against its parent's appears when it has none",
+    sub.errorsMention('> "fixture-nav-sub-card" has a developerToolsCard but appears does not list DeveloperTools (a sub-item without appears takes its parent\'s)') &&
+      !sub.hasFindingMentioning('"fixture-nav-sub-inherits" has a developerToolsCard'),
+    sub.messageSummary,
+  );
+  check(
+    "a sub-item listing a section its parent is not in is warned about, since it is drawn only under its parent",
+    sub.warningsMention('> "fixture-nav-sub-devtools-only" appears lists DeveloperTools, where its parent is not shown'),
+    sub.messageSummary,
+  );
+  check(
+    "a sub-item's card onClick is invoked and its message checked like any click",
+    sub.errorsMention('> "fixture-nav-sub-inherits" developerToolsCard.onClick returns action "show-toast" without toastProps'),
+    sub.messageSummary,
+  );
+  check(
+    "items that is not an array is an error",
+    sub.errorsMention('"fixture-nav-sub-broken" items is not an array'),
+    sub.messageSummary,
+  );
+  check(
+    "an entry of items that is not an object is warned about, since the portal skips it, and the rest are checked",
+    sub.warningsMention('"fixture-nav-sub-holes" items[0] is null, not a sub-item') &&
+      sub.warningsMention('"fixture-nav-sub-holes" items[1] is false, not a sub-item') &&
+      !sub.hasFindingMentioning('"fixture-nav-sub-kept"'),
+    sub.messageSummary,
+  );
+
   const widgets = workspace.validateProject("dashboard-widget", {
     pkg: manifestFor("dashboard-widget", "FixtureWidget", { scopes: ["DashboardWidget"] }),
     bundle: mapScopePlugin({

@@ -179,6 +179,34 @@ import { useCurrentFile } from "@onlyoffice/docspace-plugin-sdk/react";
     widget.messageSummary,
   );
 
+  const subPageDir = workspace.write("render-sub-item", {
+    pkg: manifestFor("render-sub-item", "FixtureRenderSubItem", { scopes: ["ArticleNavigation"] }),
+    bundle: mapScopePlugin({
+      field: "pages",
+      adder: "addArticleNavigationItem",
+      getter: "getArticleNavigationItems",
+      imports: `import { jsx } from "react/jsx-runtime";
+import { useCurrentFile } from "@onlyoffice/docspace-plugin-sdk/react";
+`,
+      prelude: `const Page = () => { ${GUARDED} };
+const SubPage = () => { ${READS_FILE} };
+`,
+      onLoadBody: `this.pages.set("fixture-render-sub-item-page", { key: "fixture-render-sub-item-page", label: "Page", icon: "logo.svg", component: Page,
+      items: [{ key: "fixture-render-sub-item-child", label: "Child", icon: "logo.svg", component: SubPage }] });`,
+    }),
+    src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
+  });
+
+  workspace.installRenderer(subPageDir);
+  const subPage = workspace.validate(subPageDir);
+
+  check(
+    "a navigation sub-item's page is rendered as a page of its own, with no current file",
+    subPage.hasFindingMentioning('> "fixture-render-sub-item-child" component', "useCurrentFile() null") &&
+      subPage.runtime.render?.attempted === 2,
+    subPage.messageSummary,
+  );
+
   const noRenderer = workspace.validateProject(
     "render-no-renderer",
     contextMenuProject("no-renderer", "FixtureNoRenderer"),

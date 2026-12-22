@@ -81,10 +81,16 @@ const isReactElement = (value) =>
   "props" in value;
 
 export class ShapeChecks extends Check {
+  /** The keys of this plugin's navigation items and sub-items: each is a page under its key. */
+  #pageKeys = new Set();
+
   /** One registered item, against the contract of the scope that registered it. */
   item(scope, contract, key, item) {
-    const where = `${scope} item "${key}"`;
+    this.#entry(`${scope} item "${key}"`, scope, contract, key, item);
+  }
 
+  /** An item, or with `parent` an ArticleNavigation sub-item - the portal stores it as an item of its own. */
+  #entry(where, scope, contract, key, item, parent) {
     for (const field of contract.required)
       if (item[field] === undefined)
         this.error("item", `${where} has no ${field}`);
@@ -96,10 +102,15 @@ export class ShapeChecks extends Check {
 
     this.#checkFilters(where, scope, contract, item);
     this.#checkIcon(where, item);
-    this.#checkScopeSpecifics(where, scope, item, key);
+    this.#checkScopeSpecifics(where, scope, item, key, parent);
     this.#checkKeyIsUrlSegment(where, scope, key);
 
     if (SUBMENU_SCOPES.includes(scope)) this.#checkMenuEntry(where, scope, contract, item);
+
+    if (scope === "ArticleNavigation") {
+      this.#checkPageKeyIsFree(where, key);
+      if (!parent) this.#checkSubItems(where, contract, item);
+    }
 
     // A scope keyed by extension has no room for a prefix.
     if (contract.key === "key") {
@@ -109,6 +120,65 @@ export class ShapeChecks extends Check {
         "item",
         `${where} is stored under a key other than its extension "${item.extension}" - the portal draws the icon from extension but finds the click by key, so the file shows the plugin's icon and opens as if no plugin owned it; key the map by the extension`,
       );
+  }
+
+  #checkPageKeyIsFree(where, key) {
+    if (typeof key !== "string") return;
+
+    if (this.#pageKeys.has(key))
+      this.error(
+        "item",
+        `${where} repeats the key "${key}" of another item or sub-item of this plugin - the portal stores each as a page under its key, so only one of them is shown: an item before a sub-item, else the first sub-item; give each its own key`,
+      );
+
+    this.#pageKeys.add(key);
+  }
+
+  /**
+   * ArticleNavigation sub-items: one level under their parent, each checked as the item the
+   * portal stores it as, with the parent's appears when it has none.
+   */
+  #checkSubItems(where, contract, item) {
+    if (item.items === undefined) return;
+
+    if (!Array.isArray(item.items)) {
+      this.error(
+        "item",
+        `${where} items is not an array - the portal reads sub-items only from an array, so none of them is drawn`,
+      );
+      return;
+    }
+
+    const parentSections = item.appears ?? SECTIONS.filter((section) => section !== "DeveloperTools");
+
+    for (const [index, child] of item.items.entries()) {
+      if (!child || typeof child !== "object") {
+        this.warn(
+          "item",
+          `${where} items[${index}] is ${child === null ? "null" : JSON.stringify(child) ?? typeof child}, not a sub-item - the portal skips it, and the SDK type takes sub-items only; build a conditional list with .filter(Boolean) instead of leaving \`isAdmin && item\` in it`,
+        );
+        continue;
+      }
+
+      const at = `${where} > "${child.key ?? child.label ?? "?"}"`;
+
+      this.#entry(at, "ArticleNavigation", contract, child.key, child, item);
+
+      if (child.items !== undefined)
+        this.warn(
+          "item",
+          `${at} has items of its own, which the portal ignores - the sidebar menu is two levels deep, so those entries and their pages do not exist; list them in the top-level item's items instead`,
+        );
+
+      if (!Array.isArray(child.appears) || !Array.isArray(parentSections)) continue;
+
+      for (const section of child.appears)
+        if (SECTIONS.includes(section) && !parentSections.includes(section))
+          this.warn(
+            "item",
+            `${at} appears lists ${section}, where its parent is not shown - a sub-item stays within its parent's sections, so it has neither an entry nor a page there`,
+          );
+    }
   }
 
   #checkFilters(where, scope, contract, entry) {
@@ -287,7 +357,7 @@ export class ShapeChecks extends Check {
       );
   }
 
-  #checkScopeSpecifics(where, scope, item, key) {
+  #checkScopeSpecifics(where, scope, item, key, parent) {
     if (scope === "Theme") this.#checkTheme(where, key, item);
 
     if (
@@ -351,14 +421,16 @@ export class ShapeChecks extends Check {
     if (scope === "InfoPanelWidget" && item.tabs !== undefined)
       this.#checkWidgetTabs(where, item.tabs);
 
+    const appears = item.appears ?? parent?.appears;
+
     if (
       scope === "ArticleNavigation" &&
       item.developerToolsCard !== undefined &&
-      !(Array.isArray(item.appears) && item.appears.includes("DeveloperTools"))
+      !(Array.isArray(appears) && appears.includes("DeveloperTools"))
     )
       this.error(
         "item",
-        `${where} has a developerToolsCard but appears does not list DeveloperTools - the portal draws no card for an item that Developer Tools does not show`,
+        `${where} has a developerToolsCard but appears does not list DeveloperTools${parent && item.appears === undefined ? " (a sub-item without appears takes its parent's)" : ""} - the portal draws no card for an item that Developer Tools does not show`,
       );
   }
 

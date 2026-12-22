@@ -261,6 +261,10 @@ const boot = async () => {
     for (const [key, item] of readMap(plugin[getter]?.())) {
       add(scope + "/" + key, item?.component, hasCurrentFile, width, hostPadding);
 
+      // A navigation sub-item is a page of its own.
+      for (const child of Array.isArray(item?.items) ? item.items : [])
+        add(scope + "/" + key + " > " + child?.key, child?.component, hasCurrentFile, width, hostPadding);
+
       // What a class-side click asks the portal to draw. The message is the only way to
       // reach a dialog or a viewer that no item carries directly.
       for (const [owner, handler, arg, at] of clicksOf(scope, item)) {
