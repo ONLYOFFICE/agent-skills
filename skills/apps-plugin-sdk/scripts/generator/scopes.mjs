@@ -181,6 +181,10 @@ export const SCOPE_SPECS = {
     note: "section (a SettingsSection value: Customization, Security, Backup, Integration or AI) picks the one settings section the tab goes to, after the section's own tabs; key becomes the tab address (/portal-settings/<section>/p/<key>) and label the tab name; component fills the section under the tab bar with no current file and saves through a button of its own; the settings are open to the owner and full admins only, and usersTypes, devices, users and groups narrow it within them; a personal plugin adds no settings tabs; a portal before 4.1 skips the scope",
   },
 
+  ArticleBadge: {
+    note: "section (files, rooms, forms or ai-hub) picks the sidebar section whose badge gets the messages, label is the heading above them in its panel; count is added to the section's number of new files and hides the item at 0, so keep it equal to what notifications.onLoad returns; onLoad runs every time the panel opens and returns { notifications: [{ id, date, title }] } - let a failed request throw, the portal shows the error; notifications.onMarkAsRead puts count back to 0 with updateArticleBadgeItem and returns Actions.updateArticleBadgeItems; messages on the plugin's own sidebar entry are badge and notifications of an ArticleNavigation item, not this scope; usersTypes, devices, users and groups decide who sees them; a portal before 4.1 skips the scope",
+  },
+
   ArticleWidget: {
     types: ["IArticleWidgetItem"],
 

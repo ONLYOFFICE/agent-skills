@@ -1,0 +1,137 @@
+/*
+ * (c) Copyright Ascensio System SIA 2026
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * The notification panel of an ArticleNavigation or ArticleBadge item: the panel object as it
+ * is registered, and the messages its onLoad returned under --invoke.
+ */
+
+import { Check } from "./findings.mjs";
+
+const isFn = (value) => typeof value === "function";
+const isObject = (value) => value !== null && typeof value === "object";
+
+export class NotificationShapes extends Check {
+  panel(where, panel) {
+    if (!isObject(panel)) {
+      this.error("item", `${where} notifications is not an object with an onLoad - the panel closes with an error toast as soon as it opens`);
+      return;
+    }
+
+    if (!isFn(panel.onLoad))
+      this.error(
+        "item",
+        `${where} notifications has no onLoad function - the panel closes with an error toast as soon as it opens`,
+      );
+
+    this.#callback(`${where} notifications`, "onMarkAsRead", panel.onMarkAsRead);
+  }
+
+  /** @returns the messages that can be looked into, an empty array when there are none. */
+  loaded(where, result) {
+    if (!Array.isArray(result?.notifications)) {
+      this.error(
+        "message",
+        `${where} did not return { notifications: [...] } - the portal takes it for a failed load: an error toast and no messages; return an empty array when there is nothing to show`,
+      );
+      return [];
+    }
+
+    const seen = new Set();
+
+    for (const [index, notification] of result.notifications.entries()) {
+      if (!isObject(notification)) {
+        this.error(
+          "message",
+          `${where} notifications[${index}] is ${notification}, not a message - the portal drops the whole list with an error toast or draws an empty row; build a conditional list with .filter(Boolean)`,
+        );
+        continue;
+      }
+
+      this.#message(`${where} message "${notification.id ?? index}"`, notification);
+
+      if (notification.id !== undefined && seen.has(notification.id))
+        this.error(
+          "message",
+          `${where} returns two messages with the id "${notification.id}" - the portal tells the rows apart by it and may draw one of them twice or not at all`,
+        );
+
+      seen.add(notification.id);
+    }
+
+    return result.notifications.filter(isObject);
+  }
+
+  #message(where, notification) {
+    if (notification.id === undefined) this.error("message", `${where} has no id - the portal tells the rows apart by it`);
+
+    this.#text(where, "title", notification.title, "its first line stays empty");
+    if (notification.text !== undefined) this.#text(where, "text", notification.text);
+
+    if (Number.isNaN(new Date(notification.date ?? NaN).getTime()))
+      this.error(
+        "message",
+        `${where} date ${notification.date === undefined ? "is missing" : `"${notification.date}" is not a date`} - the portal sorts the messages by it and puts this one last, on a navigation item under a heading that is not a day; pass an ISO 8601 string`,
+      );
+
+    this.#icon(where, notification.icon);
+    this.#callback(where, "onClick", notification.onClick);
+
+    if (notification.attachments === undefined || notification.attachments === null) return;
+
+    if (!Array.isArray(notification.attachments)) {
+      this.error("message", `${where} attachments is not an array - none of them is drawn`);
+      return;
+    }
+
+    for (const [index, attachment] of notification.attachments.entries()) {
+      const at = `${where} attachments[${index}]`;
+
+      if (!isObject(attachment)) {
+        this.error("message", `${at} is ${attachment}, not an attachment - the portal drops the whole list with an error toast or draws an empty row`);
+        continue;
+      }
+
+      this.#text(at, "title", attachment.title, "its row has no name");
+      this.#icon(at, attachment.icon);
+      this.#callback(at, "onClick", attachment.onClick);
+      this.#callback(at, "onLocationClick", attachment.onLocationClick);
+    }
+  }
+
+  #text(where, field, value, whenMissing) {
+    if (value === undefined || value === null || value === "") {
+      if (whenMissing) this.error("message", `${where} has no ${field} - ${whenMissing}`);
+    } else if (isObject(value))
+      this.error(
+        "message",
+        `${where} ${field} is an object - the panel shows plain text, and an object there makes the portal drop the whole list with an error toast`,
+      );
+  }
+
+  #icon(where, icon) {
+    if (typeof icon === "string" && icon !== "" && !this.project.assetNames.includes(icon))
+      this.error(
+        "message",
+        `${where} icon "${icon}" is not in assets/ - the row shows a broken image; a picture by address, a user's photo for one, goes into avatar`,
+      );
+  }
+
+  #callback(where, field, value) {
+    if (value !== undefined && value !== null && !isFn(value))
+      this.error("item", `${where} ${field} is not a function - the click ends in an error toast`);
+  }
+}

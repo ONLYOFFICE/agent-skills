@@ -239,6 +239,18 @@ export const SCOPE_CONTRACT = {
     required: ["key", "label", "section", "component"],
     filter: "usersTypes",
   },
+  ArticleBadge: {
+    iface: "IArticleBadgePlugin",
+    item: "IArticleBadgeItem",
+    field: "articleBadgeItems",
+    getter: "getArticleBadgeItems",
+    adder: "addArticleBadgeItem",
+    updater: "updateArticleBadgeItem",
+    refresh: "updateArticleBadgeItems",
+    key: "key",
+    required: ["key", "section", "label", "count", "notifications"],
+    filter: "usersTypes",
+  },
 };
 
 export const SCOPES = Object.keys(SCOPE_CONTRACT);
@@ -251,6 +263,9 @@ export const SECTIONS = ["Files", "Accounts", "Settings", "DeveloperTools"];
 
 /** The settings sections a SettingsTab item may go to with `section`. */
 export const SETTINGS_SECTIONS = ["Customization", "Security", "Backup", "Integration", "AI"];
+
+/** The sidebar sections an ArticleBadge item may add its messages to with `section`. */
+export const BADGE_SECTIONS = ["files", "rooms", "forms", "ai-hub"];
 
 /** The server's assetMaxCount. */
 const MAX_ASSETS = 10;
@@ -404,6 +419,7 @@ const PAYLOAD_FREE_ACTIONS = [
   "update-profile-field-items",
   "update-info-panel-widget-items",
   "update-settings-tab-items",
+  "update-article-badge-items",
 ];
 
 export const KNOWN_ACTIONS = [...Object.keys(ACTION_PAYLOAD), ...PAYLOAD_FREE_ACTIONS];

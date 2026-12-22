@@ -79,7 +79,30 @@ const INVOCATIONS = {
   InfoPanelWidget: () => [],
   Theme: () => [],
   SettingsTab: () => [],
+  // Its callbacks are those of the notification panel: see #invokeNotifications.
+  ArticleBadge: () => [],
 };
+
+/** The scopes whose items open a notification panel, and the action that redraws their number. */
+const NOTIFICATION_REDRAW = {
+  ArticleNavigation: { action: "update-article-navigation-items", number: "badge" },
+  ArticleBadge: { action: "update-article-badge-items", number: "count" },
+};
+
+/** Every clickable part of the messages a panel loaded, as [name, run] pairs. */
+const messageClicks = (notifications) =>
+  notifications.flatMap((notification) => {
+    const at = `message "${notification?.id ?? "?"}"`;
+    const attachments = Array.isArray(notification?.attachments) ? notification.attachments : [];
+    const calls = isFn(notification?.onClick) ? [[`${at} onClick`, () => notification.onClick()]] : [];
+
+    for (const attachment of attachments)
+      for (const name of ["onClick", "onLocationClick"])
+        if (isFn(attachment?.[name]))
+          calls.push([`${at} attachment "${attachment.title ?? "?"}" ${name}`, () => attachment[name]()]);
+
+    return calls;
+  });
 
 const menuClicks = (item) => {
   const calls = [];
@@ -282,7 +305,10 @@ export class RuntimeChecks extends Check {
       for (const child of Array.isArray(item.items) ? item.items : [])
         this.#collectSurface(`${scope} item "${key}" > "${child?.key}" component`, child?.component, overSelection);
 
-      if (this.options.invoke) await this.#invokeItemCallbacks(scope, key, item);
+      if (this.options.invoke) {
+        await this.#invokeItemCallbacks(scope, key, item);
+        await this.#invokeNotifications(scope, key, item);
+      }
     }
   }
 
@@ -417,6 +443,91 @@ export class RuntimeChecks extends Check {
 
       // A callback that threw took no failure path; its error above is the whole story.
       if (!threw) this.#reportNetworkTruncation(where, network.attempts - fetchesBefore, openedSurface);
+    }
+  }
+
+  /** The panels of an item: its own and, on a navigation item, those of its sub-items. */
+  async #invokeNotifications(scope, key, item) {
+    const redraw = NOTIFICATION_REDRAW[scope];
+    if (!redraw) return;
+
+    const children = scope === "ArticleNavigation" && Array.isArray(item.items) ? item.items : [];
+    const owners = [
+      [`${scope} item "${key}"`, item],
+      ...children.map((child) => [`${scope} item "${key}" > "${child?.key ?? child?.label ?? "?"}"`, child]),
+    ];
+
+    for (const [where, owner] of owners)
+      if (owner?.notifications) await this.#invokePanel(`${where} notifications`, owner.notifications, redraw);
+  }
+
+  async #invokePanel(where, panel, { action, number }) {
+    if (isFn(panel.onLoad)) {
+      const load = await this.#callFromPanel(`${where}.onLoad`, () => panel.onLoad());
+
+      if (!load.threw) {
+        const notifications = this.shapes.notifications.loaded(`${where}.onLoad`, load.result);
+
+        if (load.fetches && notifications.length === 0)
+          this.warn(
+            "message",
+            `${where}.onLoad returned no messages after its request failed - the user then reads that there is nothing new; let the error through, the portal catches it and says that something went wrong. The messages of a request that succeeds were not checked here`,
+          );
+
+        for (const [name, run] of messageClicks(notifications)) {
+          const at = `${where} ${name}`;
+          const click = await this.#callFromPanel(at, run);
+
+          this.shapes.message(at, click.result);
+          this.#collectMessageSurfaces(at, click.result);
+        }
+      }
+    }
+
+    if (!isFn(panel.onMarkAsRead)) return;
+
+    const at = `${where}.onMarkAsRead`;
+    const read = await this.#callFromPanel(at, () => panel.onMarkAsRead());
+
+    this.shapes.message(at, read.result);
+    this.#collectMessageSurfaces(at, read.result);
+
+    if (!read.threw && !read.fetches && !read.result?.actions?.includes?.(action))
+      this.warn(
+        "message",
+        `${at} returned no "${action}" - the number is the plugin's own, so the badge keeps it after the user has read everything; reset ${number} on the item and return that action`,
+      );
+  }
+
+  /**
+   * One callback of a notification panel. Unlike a click on an item, the portal catches what it
+   * throws and shows a toast of its own, so a refused request is no defect here - only unchecked.
+   */
+  async #callFromPanel(where, run) {
+    const fetchesBefore = network.attempts;
+    const outcome = (rest) => ({ result: undefined, threw: false, fetches: network.attempts - fetchesBefore, ...rest });
+
+    try {
+      return outcome({ result: await withTimeout(run(), CALLBACK_TIMEOUT_MS, where) });
+    } catch (e) {
+      const message = e?.message ?? "";
+
+      if (message.includes(NETWORK_REFUSED))
+        this.info("runtime", `${where} was not checked past its request - the sandbox has no network; open the panel on a portal`);
+      else if (/inside a plugin component/.test(message))
+        this.error(
+          "message",
+          `${where} threw: ${message}. A class-side callback has no runtime context - fetch and return an IMessage there, and use the hooks inside a component instead`,
+        );
+      else if (isMissingHostApi(e))
+        this.warn("runtime", `${where} needs a browser API the validator does not stub (${message}) - verify this one on a portal`);
+      else
+        this.warn(
+          "message",
+          `${where} threw: ${message}. If it throws on the portal too, the user gets the portal's toast "Something went wrong" instead of the ${where.endsWith("onLoad") ? "messages" : "action"}`,
+        );
+
+      return outcome({ threw: true });
     }
   }
 
