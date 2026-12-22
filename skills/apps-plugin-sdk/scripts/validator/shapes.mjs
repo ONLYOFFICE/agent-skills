@@ -42,7 +42,6 @@ const ROLE_VALUES = [...new Set([...USERS_TYPES, ...USER_ROLES])];
 /** The scopes whose items carry a submenu of the same interface in `items`. */
 const SUBMENU_SCOPES = ["ContextMenu", "MainButton"];
 const SIDEBAR_SCOPES = ["ArticleNavigation", "ArticleWidget"];
-const NOTIFICATION_SCOPES = ["ArticleNavigation", "ArticleBadge"];
 const WIDGET_TABS = ["info_members", "info_history", "info_details", "info_share", "info_metadata"];
 
 /** The drawn shapes of an SVG, and every element whose fill its shapes inherit or carry. */
@@ -381,12 +380,13 @@ export class ShapeChecks extends Check {
 
     if (scope === "ArticleBadge") this.#checkArticleBadge(where, item);
 
-    if (item.notifications !== undefined && NOTIFICATION_SCOPES.includes(scope))
+    // The portal reads a falsy one on a navigation item as a badge without messages.
+    if (scope === "ArticleBadge" ? item.notifications !== undefined : scope === "ArticleNavigation" && item.notifications)
       this.notifications.panel(where, item.notifications);
 
     if (
       scope === "ArticleNavigation" &&
-      item.notifications !== undefined &&
+      item.notifications &&
       item.badge === undefined &&
       !/\bbadge\b/.test(this.project.sourceText)
     )

@@ -51,7 +51,7 @@ export default ({ check, workspace }) => {
           onLoad: async () => ({ notifications: [
             { id: "1", date: "2026-12-21T09:30:00Z", title: "Contract", text: "Waits for you", icon: "logo.svg", onClick: () => ${TOAST},
               attachments: [{ title: "a.docx", icon: "logo.svg", onClick: () => ${TOAST}, onLocationClick: async () => {} }] },
-            { id: "2", date: "2026-12-20T09:30:00Z", title: "Kate Morgan", avatar: "" },
+            { id: "2", date: "2026-12-20T09:30:00Z", title: "Kate Morgan", avatar: "", onClick: false },
           ] }),
           onMarkAsRead: async () => ${REFRESH_BADGES},
         }`,
@@ -103,6 +103,7 @@ export default ({ check, workspace }) => {
           { id: "same", date: "2026-12-21", title: "A" },
           { id: "same", date: "yesterday", title: "" },
           { id: "3", date: "2026-12-21", title: { name: "Kate" }, icon: "https://example.com/kate.png", attachments: [{ icon: "nope.svg" }] },
+          { id: "4", date: "2026-12-21", title: "Kate", avatar: "logo.svg" },
           { date: "2026-12-21", title: "B", onClick: ${TOAST}, attachments: {} },
         )`,
       ),
@@ -120,7 +121,7 @@ export default ({ check, workspace }) => {
     loaded.messageSummary,
   );
   check(
-    "a message is checked field by field: id, date, title, icon, attachments",
+    "a message is checked field by field: id, date, title, icon, avatar, attachments",
     loaded.errorsMention("notifications[0] is null, not a message") &&
       loaded.errorsMention('two messages with the id "same"') &&
       loaded.errorsMention('message "same" date "yesterday" is not a date') &&
@@ -129,9 +130,10 @@ export default ({ check, workspace }) => {
       loaded.errorsMention('message "3" icon "https://example.com/kate.png" is not in assets/') &&
       loaded.errorsMention('message "3" attachments[0] has no title') &&
       loaded.errorsMention('message "3" attachments[0] icon "nope.svg" is not in assets/') &&
-      loaded.errorsMention('message "4" has no id') &&
-      loaded.errorsMention('message "4" onClick is not a function') &&
-      loaded.errorsMention('message "4" attachments is not an array'),
+      loaded.errorsMention('message "4" avatar "logo.svg" is a file from assets/') &&
+      loaded.errorsMention('message "5" has no id') &&
+      loaded.errorsMention('message "5" onClick is not a function') &&
+      loaded.errorsMention('message "5" attachments is not an array'),
     loaded.messageSummary,
   );
   check(
@@ -158,6 +160,8 @@ export default ({ check, workspace }) => {
       badge("lets-through", `notifications: {
         onLoad: async () => { const r = await fetch("https://portal.example.com/list"); return { notifications: await r.json() }; },
         onMarkAsRead: async () => { await fetch("https://portal.example.com/read", { method: "POST" }); return ${REFRESH_BADGES}; } }`),
+      badge("rewords", `notifications: { onLoad: async () => { try { await fetch("https://portal.example.com/list"); } catch { throw new Error("The list is not available"); } } }`),
+      badge("toasts", `notifications: { onLoad: async () => { try { await fetch("https://portal.example.com/list"); } catch { return { actions: ["show-toast"], toastProps: [{ type: "error", title: "failed" }] }; } } }`),
       badge("swallows", `notifications: { onLoad: async () => { try { await fetch("https://portal.example.com/list"); } catch {} return { notifications: [] }; } }`),
     ]),
     "--invoke",
@@ -167,7 +171,15 @@ export default ({ check, workspace }) => {
     "a request that fails in onLoad or mark as read is reported as unchecked, not as a defect",
     !network.errorsMention(`"fixture-badge-lets-through" notifications`) &&
       !network.warningsMention(`"fixture-badge-lets-through" notifications`) &&
-      network.mentions('"fixture-badge-lets-through" notifications.onLoad was not checked past its request'),
+      network.mentions('"fixture-badge-lets-through" notifications.onLoad was not checked past its request') &&
+      network.mentions('"fixture-badge-rewords" notifications.onLoad was not checked past its request') &&
+      !network.warningsMention('"fixture-badge-rewords" notifications'),
+    network.messageSummary,
+  );
+  check(
+    "an onLoad that returns a toast instead of the list is reported once, as a failed load",
+    network.errorsMention('"fixture-badge-toasts" notifications.onLoad did not return { notifications: [...] }') &&
+      !network.warningsMention('"fixture-badge-toasts" notifications'),
     network.messageSummary,
   );
   check(
@@ -182,7 +194,7 @@ export default ({ check, workspace }) => {
     "nav-badge",
     project("nav-badge", "ArticleNavigation", PAGES, [
       page("good", `badge: 2, notifications: { ...list({ id: "1", date: "2026-12-21", title: "A" }), onMarkAsRead: () => ({ actions: ["update-article-navigation-items"] }) }`),
-      page("counter", `badge: "9+"`),
+      page("counter", `badge: "9+", notifications: null`),
       page("parent", `badge: 1, notifications: list(), items: [
         ${page("child", `badge: 1, notifications: { ...list({ id: "1", date: "never", title: "A" }), onMarkAsRead: () => ${REFRESH_BADGES} }`)},
       ]`),

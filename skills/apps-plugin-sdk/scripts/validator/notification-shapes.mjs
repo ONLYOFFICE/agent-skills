@@ -27,27 +27,27 @@ const isObject = (value) => value !== null && typeof value === "object";
 export class NotificationShapes extends Check {
   panel(where, panel) {
     if (!isObject(panel)) {
-      this.error("item", `${where} notifications is not an object with an onLoad - the panel closes with an error toast as soon as it opens`);
+      this.error("item", `${where} notifications is not an object with an onLoad - opening the badge gives an error toast and no messages of this plugin`);
       return;
     }
 
     if (!isFn(panel.onLoad))
       this.error(
         "item",
-        `${where} notifications has no onLoad function - the panel closes with an error toast as soon as it opens`,
+        `${where} notifications has no onLoad function - opening the badge gives an error toast and no messages of this plugin`,
       );
 
     this.#callback(`${where} notifications`, "onMarkAsRead", panel.onMarkAsRead);
   }
 
-  /** @returns the messages that can be looked into, an empty array when there are none. */
+  /** @returns the messages that can be looked into, or null when the result is not a list at all. */
   loaded(where, result) {
     if (!Array.isArray(result?.notifications)) {
       this.error(
         "message",
         `${where} did not return { notifications: [...] } - the portal takes it for a failed load: an error toast and no messages; return an empty array when there is nothing to show`,
       );
-      return [];
+      return null;
     }
 
     const seen = new Set();
@@ -88,6 +88,13 @@ export class NotificationShapes extends Check {
       );
 
     this.#icon(where, notification.icon);
+
+    if (this.project.assetNames.includes(notification.avatar))
+      this.error(
+        "message",
+        `${where} avatar "${notification.avatar}" is a file from assets/ - the portal takes avatar for an address, so the picture is broken; an asset goes into icon`,
+      );
+
     this.#callback(where, "onClick", notification.onClick);
 
     if (notification.attachments === undefined || notification.attachments === null) return;
@@ -118,7 +125,7 @@ export class NotificationShapes extends Check {
     } else if (isObject(value))
       this.error(
         "message",
-        `${where} ${field} is an object - the panel shows plain text, and an object there makes the portal drop the whole list with an error toast`,
+        `${where} ${field} is an object, not a string - the panel expects plain text, and an object it cannot draw makes the portal drop the whole list with an error toast`,
       );
   }
 
@@ -131,7 +138,7 @@ export class NotificationShapes extends Check {
   }
 
   #callback(where, field, value) {
-    if (value !== undefined && value !== null && !isFn(value))
+    if (value && !isFn(value))
       this.error("item", `${where} ${field} is not a function - the click ends in an error toast`);
   }
 }

@@ -17,7 +17,7 @@ Messages of the plugin's own behind the badge of a portal section — documents 
 Each field, with its type and a line, is in the installed SDK's `IArticleBadgeItem`; what the portal does beyond it:
 
 - `section` is `"files"`, `"rooms"`, `"forms"` or `"ai-hub"` (AI Chat), a plain string typed as those four — no enum for it. The badge is the one on the section itself, not on its sub-items, and while the section is not in the sidebar the item shows nowhere. **There is no Private section**: private rooms take no plugin messages.
-- `count` is added to the number of new files, so 3 files and `count: 2` show **5**. At `0` the item is not in the panel at all, and a section with no new files has no badge. It is drawn before the messages are loaded and not corrected afterwards, so keep it equal to what `onLoad` returns.
+- `count` is added to the number of new files, so 3 files and `count: 2` show **5**. At `0` the item is not in the panel at all, and a section with no new files has no badge. In a collapsed sidebar the section has only a dot, and its panel opens once the sidebar is expanded. It is drawn before the messages are loaded and not corrected afterwards, so keep it equal to what `onLoad` returns.
 - `label` is the heading above the messages and the title of the error toast. The plugin translates it itself; name the plugin or the kind of message ("Approvals"), since several plugins may share the panel.
 - `notifications` is the [notification panel](../components/notification-panel.md): `onLoad`, `onMarkAsRead`, and what a message can carry.
 - The filters are applied when the item is registered, like every item's — a changed list takes `updateArticleBadgeItems` (or the settings save that re-registers the plugin) to take effect. They hide the messages, they do not protect the data behind them.
@@ -34,7 +34,7 @@ At the top of the section's panel, above the new files. Each item is a group und
 
 ```ts
 export const approvalsBadge = (count = 0): IArticleBadgeItem => ({
-  key: "my-plugin-approvals",
+  key: "my-plugin-approvals-badge",
   section: "rooms",
   label: t("approvals.heading"),
   count,
@@ -62,4 +62,4 @@ export const approvalsBadge = (count = 0): IArticleBadgeItem => ({
 // in onLoadCallback: this.addArticleBadgeItem(approvalsBadge());
 ```
 
-The number comes later, from a component: [Where the number comes from](../components/notification-panel.md#where-the-number-comes-from).
+The click opens the plugin's own page, so the plugin needs an [`ArticleNavigation`](article-navigation-item.md) item with the key `my-plugin-approvals` as well: a badge item has no page. The number comes later, from a component: [Where the number comes from](../components/notification-panel.md#where-the-number-comes-from).

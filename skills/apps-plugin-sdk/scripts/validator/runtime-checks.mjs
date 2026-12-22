@@ -468,13 +468,13 @@ export class RuntimeChecks extends Check {
       if (!load.threw) {
         const notifications = this.shapes.notifications.loaded(`${where}.onLoad`, load.result);
 
-        if (load.fetches && notifications.length === 0)
+        if (load.fetches && notifications?.length === 0)
           this.warn(
             "message",
             `${where}.onLoad returned no messages after its request failed - the user then reads that there is nothing new; let the error through, the portal catches it and says that something went wrong. The messages of a request that succeeds were not checked here`,
           );
 
-        for (const [name, run] of messageClicks(notifications)) {
+        for (const [name, run] of messageClicks(notifications ?? [])) {
           const at = `${where} ${name}`;
           const click = await this.#callFromPanel(at, run);
 
@@ -512,13 +512,13 @@ export class RuntimeChecks extends Check {
     } catch (e) {
       const message = e?.message ?? "";
 
-      if (message.includes(NETWORK_REFUSED))
-        this.info("runtime", `${where} was not checked past its request - the sandbox has no network; open the panel on a portal`);
-      else if (/inside a plugin component/.test(message))
+      if (/inside a plugin component/.test(message))
         this.error(
           "message",
           `${where} threw: ${message}. A class-side callback has no runtime context - fetch and return an IMessage there, and use the hooks inside a component instead`,
         );
+      else if (network.attempts > fetchesBefore || message.includes(NETWORK_REFUSED))
+        this.info("runtime", `${where} was not checked past its request - the sandbox has no network; open the panel on a portal`);
       else if (isMissingHostApi(e))
         this.warn("runtime", `${where} needs a browser API the validator does not stub (${message}) - verify this one on a portal`);
       else
