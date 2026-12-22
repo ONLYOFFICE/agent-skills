@@ -33,6 +33,8 @@ it to branch when iterating `GetElement(i)`.
 - **`GetText()` includes the paragraph mark**: `"Hello world!\r\n"`. Trim before comparing
   (`p.GetText().trim() === ""` for an empty paragraph). For table cells, use
   `cell.GetText({TableCellSeparator: "", TableRowSeparator: ""})`.
+- **A paragraph of only spaces or tabs is empty**: it looks empty to the user, so "empty
+  paragraphs" includes it. Trim by default; this is not a widening to put behind a constant.
 - **`GetElement(i)` / `GetElementsCount()` see only top-level blocks.** Paragraphs inside
   tables, shapes and content controls are not there; `GetAllParagraphs()` returns more.
   Choose deliberately and mention it in the explanation.
