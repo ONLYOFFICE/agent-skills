@@ -89,12 +89,15 @@ const menuClicks = (item) => {
   return calls;
 };
 
-const invocationsFor = (scope, item) => {
+const invocationsFor = (scope, item, isSubItem = false) => {
   const calls = INVOCATIONS[scope] ? INVOCATIONS[scope](item) : menuClicks(item);
+
+  // The portal ignores a navigation sub-item's own items, so there is nothing to click in them.
+  if (scope === "ArticleNavigation" && isSubItem) return calls;
 
   // A submenu child, or a navigation sub-item's card, is clicked by the same host code as its parent.
   for (const child of Array.isArray(item.items) ? item.items : [])
-    for (const [name, run] of invocationsFor(scope, child ?? {}))
+    for (const [name, run] of invocationsFor(scope, child ?? {}, true))
       calls.push([`> "${child?.key ?? child?.label ?? "?"}" ${name}`, run]);
 
   return calls;

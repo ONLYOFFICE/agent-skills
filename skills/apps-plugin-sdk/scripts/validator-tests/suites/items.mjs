@@ -626,7 +626,8 @@ export default ({ workspace, check }) => {
         { key: "fixture-nav-sub-key?tab", label: "Query", icon: "logo.svg", component: () => null },
         { key: "unprefixed", label: "Unprefixed", icon: "logo.svg", component: () => null },
         { key: "fixture-nav-sub-nested", label: "Nested", icon: "logo.svg", component: () => null,
-          items: [{ key: "fixture-nav-sub-grandchild", label: "Grandchild", icon: "logo.png", component: () => null }] },
+          items: [{ key: "fixture-nav-sub-grandchild", label: "Grandchild", icon: "logo.png", component: () => null,
+            dashboardCard: { async onClick() { return { actions: ["show-toast"] }; } } }] },
         { key: "fixture-nav-sub-parent", label: "Own parent", icon: "logo.svg", component: () => null },
         { key: "fixture-nav-sub-other", label: "Other", icon: "logo.svg", component: () => null },
       ] });
@@ -660,9 +661,9 @@ export default ({ workspace, check }) => {
     sub.messageSummary,
   );
   check(
-    "a sub-item's own items are warned about and not checked, since the portal ignores them",
+    "a sub-item's own items are warned about, not checked and their cards not invoked, since the portal ignores them",
     sub.warningsMention('> "fixture-nav-sub-nested" has items of its own, which the portal ignores') &&
-      !sub.mentions('"fixture-nav-sub-grandchild" icon'),
+      !sub.mentions('"fixture-nav-sub-grandchild"'),
     sub.messageSummary,
   );
   check(

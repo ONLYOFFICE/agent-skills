@@ -128,7 +128,7 @@ export class ShapeChecks extends Check {
     if (this.#pageKeys.has(key))
       this.error(
         "item",
-        `${where} repeats the key "${key}" of another item or sub-item of this plugin - the portal stores each as a page under its key, so the two override each other and one of them is never shown; give each its own key`,
+        `${where} repeats the key "${key}" of another item or sub-item of this plugin - the portal stores each as a page under its key, so only one of them is shown: an item before a sub-item, else the first sub-item; give each its own key`,
       );
 
     this.#pageKeys.add(key);

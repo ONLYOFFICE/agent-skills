@@ -53,12 +53,12 @@ A portal before 4.1 knows neither: the field is ignored, and an item whose `appe
 
 `items` puts entries under the item in the sidebar, one level deep, like the portal's own sub-sections (Files > My documents). Clicking the parent opens the parent's own page — its `component` is still required — and expands the sub-menu; the open sub-item is marked active and its parent expanded, and the collapsed (icon-only) sidebar lists the active parent's children flat.
 
-A sub-item is a complete item, stored beside its parent as one: its own `label`, `icon` (an SVG, as [above](#fields)), `component` for its own page, the filters `usersTypes`, `devices`, `users` and `groups` applied to it, `appears`, `dashboardCard` and `developerToolsCard`. Its `key` is its page address `/p/<key>`, so it is namespaced and unique like any other key — a sub-item sharing a key with another item or sub-item overrides it.
+A sub-item is a complete item, stored beside its parent as one: its own `label`, `icon` (an SVG, as [above](#fields)), `component` for its own page, the filters `usersTypes`, `devices`, `users` and `groups` applied to it, `appears`, `dashboardCard` and `developerToolsCard`. Its `key` is its page address `/p/<key>`, so it is namespaced and unique like any other key — a sub-item without a key, or with the key of another item or an earlier sub-item of the plugin, is skipped.
 
 - **A sub-item exists only under its parent.** A parent hidden by a filter takes its sub-items with it, sidebar entries and pages alike (their addresses redirect to the root), and a sub-item stays within its parent's sections: its own `appears` can narrow them, not add to them, so a section it lists outside them has neither an entry nor a page for it.
 - **Without `appears` a sub-item takes its parent's** — under a parent pinned to `[Section.DeveloperTools]` it follows the parent there, and its `developerToolsCard` needs `DeveloperTools` in that inherited list.
 - **`items` on a sub-item is ignored**: the SDK types leave it off, and the portal draws one level.
-- **A sub-item changes through its parent**: `plugin.updateArticleNavigationItem({ ...parent, items: nextItems })`, then `updateArticleNavigationItems()`. The plugin's map is keyed by `key`, so a sub-item passed on its own is stored as a top-level item with the same key, and the two override each other.
+- **A sub-item changes through its parent**: `plugin.updateArticleNavigationItem({ ...parent, items: nextItems })`, then `updateArticleNavigationItems()`. The plugin's map is keyed by `key`, so a sub-item passed on its own is stored as a top-level item with the same key, and takes the sub-item's place.
 
 A portal before 4.1 ignores `items`: the parent shows, its sub-items and their pages do not exist. The validator checks every sub-item as an item and reports a repeated key.
 
