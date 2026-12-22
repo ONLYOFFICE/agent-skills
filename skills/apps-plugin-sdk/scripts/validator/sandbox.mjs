@@ -204,7 +204,7 @@ export const withTimeout = (promise, ms, label) =>
   Promise.race([
     Promise.resolve(promise),
     new Promise((_, reject) =>
-      setTimeout(() => reject(new Error(`${label} did not settle in ${ms} ms`)), ms).unref?.(),
+      setTimeout(() => reject(new Error(`${label} did not settle in ${ms} ms`)), ms),
     ),
   ]);
 

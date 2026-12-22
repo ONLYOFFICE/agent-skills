@@ -8,7 +8,7 @@ A whole screen of the plugin's own — a dashboard, a list, a workspace.
 | The loader reads | `getArticleNavigationItems()`, keyed by `key`, which is also the URL segment |
 | Role filter | `usersTypes` — [the filter field trap](common-fields.md#the-filter-field-trap) |
 | People and groups filter | `users`, `groups` — [below](#showing-the-entry-to-some-people-only) |
-| Surface | a full page at `/p/<key>` (under the section's path), `component`; with `items`, sub-items under the entry, each a page of its own ([below](#sub-items)); with `dashboardCard`, also a card on the Home page ([below](#a-card-on-the-home-page)); with `developerToolsCard`, a card on the Developer Tools overview ([below](#in-developer-tools)) |
+| Surface | a full page at `/p/<key>` (under the section's path), `component`; with `items`, sub-items under the entry, each a page of its own ([below](#sub-items)); with `dashboardCard`, also a card on the Home page ([below](#a-card-on-the-home-page)); with `developerToolsCard`, a card on the Developer Tools overview ([below](#in-developer-tools)); with `badge`, a counter on the entry, and with `notifications` the panel it opens ([below](#a-counter-and-its-messages)) |
 | `useCurrentFile()` | `null` |
 | Redraw after a change | `updateArticleNavigationItems` ([actions.md](../react/actions.md#changing-an-item-from-a-component)) |
 
@@ -45,7 +45,7 @@ The card goes to everyone who sees the entry — every filter above applies — 
 
 `Section.DeveloperTools` puts the entry in the Developer Tools sidebar, in an *Integrations* group under the portal's own tools, and the page at `/developer-tools/p/<key>`. The section is **opt-in**: an item without `appears` stays out of it, so list it alone or beside the others (`appears: [Section.Settings, Section.DeveloperTools]`). Developer Tools is open to everyone but guests, or only to the owner and full admins once Settings → Security → *Developer Tools visibility* is off; the item's own filters apply on top.
 
-`developerToolsCard` puts a card on the Developer Tools overview, after the portal's own tools and drawn like them: the item's `label` as the title, its `icon` at 16px on a tinted square, `description` under them (the plugin's description from the manifest without one), and a link worded `buttonLabel` ("Open" without one). The link and the rest of the card open the item's Developer Tools page; with `onClick` they call that instead, a class-side callback exactly as on [`dashboardCard`](#a-card-on-the-home-page). The card links to that one section, so **without `Section.DeveloperTools` in `appears` there is no card** — the validator reports it. It carries no badge.
+`developerToolsCard` puts a card on the Developer Tools overview, after the portal's own tools and drawn like them: the item's `label` as the title, its `icon` at 16px on a tinted square, `description` under them (the plugin's description from the manifest without one), and a link worded `buttonLabel` ("Open" without one). The link and the rest of the card open the item's Developer Tools page; with `onClick` they call that instead, a class-side callback exactly as on [`dashboardCard`](#a-card-on-the-home-page). The card links to that one section, so **without `Section.DeveloperTools` in `appears` there is no card** — the validator reports it. The card carries no badge.
 
 A portal before 4.1 knows neither: the field is ignored, and an item whose `appears` lists only `Section.DeveloperTools` is shown nowhere.
 
@@ -60,7 +60,17 @@ A sub-item is a complete item, stored beside its parent as one: its own `label`,
 - **`items` on a sub-item is ignored**: the SDK types leave it off, and the portal draws one level.
 - **A sub-item changes through its parent**: `plugin.updateArticleNavigationItem({ ...parent, items: nextItems })`, then `updateArticleNavigationItems()`. The plugin's map is keyed by `key`, so a sub-item passed on its own is stored as a top-level item with the same key, and takes the sub-item's place.
 
+- **A sub-item has a counter of its own**, `badge` and `notifications` as [below](#a-counter-and-its-messages). A folded parent does not add its sub-items' numbers up, so give the parent the total as its own `badge` if it has to show them.
+
 A portal before 4.1 ignores `items`: the parent shows, its sub-items and their pages do not exist. The validator checks every sub-item as an item and reports a repeated key.
+
+## A counter and its messages
+
+`badge` puts a number on the entry — unread chats, open tasks. Nothing is shown for `0`, `"0"`, an empty string or no value; a string is shown as it is, so `"new"` works as well. A number above 999 reads `999+` when the badge has messages behind it; a bare counter is not shortened, so pass `"999+"` yourself.
+
+`notifications` makes that badge open a panel with the messages behind the number; without it the badge is only a counter. The panel opens **from the badge alone**: at `0` there is no badge, and nothing to open. In a collapsed sidebar the entry has only a dot instead of the badge, so the number and the panel need the sidebar expanded. What `onLoad` returns, how the messages are drawn, how a failed request looks, *Mark as read* and where the number comes from are on [notification-panel.md](../components/notification-panel.md) — the two rules worth knowing before opening it are that the plugin lowers `badge` itself in `onMarkAsRead` and returns `Actions.updateArticleNavigationItems`, and that the callbacks let an error through instead of catching it.
+
+Messages about the portal's own files and rooms fit better on the badge of that section: [`ArticleBadge`](article-badge-item.md). A portal before 4.1 ignores both fields.
 
 ## Where it renders
 

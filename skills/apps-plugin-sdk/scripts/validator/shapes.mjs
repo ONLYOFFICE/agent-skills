@@ -22,6 +22,7 @@
 
 import {
   ACTION_PAYLOAD,
+  BADGE_SECTIONS,
   DEVICES,
   EVENT_TYPES,
   KNOWN_ACTIONS,
@@ -33,6 +34,7 @@ import {
   USERS_TYPES,
 } from "../contract.mjs";
 import { Check } from "./findings.mjs";
+import { NotificationShapes } from "./notification-shapes.mjs";
 
 /** Both role enums' values: the portal matches a UserRole value as well as a UsersType one. */
 const ROLE_VALUES = [...new Set([...USERS_TYPES, ...USER_ROLES])];
@@ -83,6 +85,12 @@ const isReactElement = (value) =>
 export class ShapeChecks extends Check {
   /** The keys of this plugin's navigation items and sub-items: each is a page under its key. */
   #pageKeys = new Set();
+
+  constructor(context) {
+    super(context);
+
+    this.notifications = new NotificationShapes(context);
+  }
 
   /** One registered item, against the contract of the scope that registered it. */
   item(scope, contract, key, item) {
@@ -370,6 +378,23 @@ export class ShapeChecks extends Check {
         `${where} section "${item.section}" is not a SettingsSection value (${SETTINGS_SECTIONS.join(", ")}) - the tab shows in no section`,
       );
 
+    if (scope === "ArticleBadge") this.#checkArticleBadge(where, item);
+
+    // The portal reads a falsy one on a navigation item as a badge without messages.
+    if (scope === "ArticleBadge" ? item.notifications !== undefined : scope === "ArticleNavigation" && item.notifications)
+      this.notifications.panel(where, item.notifications);
+
+    if (
+      scope === "ArticleNavigation" &&
+      item.notifications &&
+      item.badge === undefined &&
+      !/\bbadge\b/.test(this.project.sourceText)
+    )
+      this.warn(
+        "item",
+        `${where} has notifications but no badge, and nothing in the source sets one - the panel opens from the badge only, so nobody can reach the messages; set badge to the number of unread ones`,
+      );
+
     if (scope === "EventListener" && !EVENT_TYPES.includes(item.eventType))
       this.error(
         "item",
@@ -431,6 +456,20 @@ export class ShapeChecks extends Check {
       this.error(
         "item",
         `${where} has a developerToolsCard but appears does not list DeveloperTools${parent && item.appears === undefined ? " (a sub-item without appears takes its parent's)" : ""} - the portal draws no card for an item that Developer Tools does not show`,
+      );
+  }
+
+  #checkArticleBadge(where, item) {
+    if (item.section !== undefined && !BADGE_SECTIONS.includes(item.section))
+      this.error(
+        "item",
+        `${where} section "${item.section}" is not a section with a badge (${BADGE_SECTIONS.join(", ")}) - the messages show nowhere`,
+      );
+
+    if (item.count !== undefined && Number.isNaN(Number(item.count)))
+      this.error(
+        "item",
+        `${where} count "${item.count}" is not a number - the portal adds it to the section's badge and leaves out an item whose count is not above 0, so the messages never show`,
       );
   }
 
