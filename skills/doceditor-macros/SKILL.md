@@ -44,7 +44,8 @@ The API differs per editor, so decide which one the macro is for before anything
 
 Read **only** the file(s) for this editor — the others describe different APIs and will
 mislead you. If the editor is genuinely ambiguous (e.g. "table" could be a Word table or a
-spreadsheet), ask one short question.
+spreadsheet), ask one short question about the editor only. Leave other details (which range,
+which table) to constants in the macro you write once you know the editor.
 
 ### 2. Find and verify the API
 
