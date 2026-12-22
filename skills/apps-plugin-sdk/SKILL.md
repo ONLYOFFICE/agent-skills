@@ -37,7 +37,7 @@ $SKILL/references/                   the knowledge base — read these instead o
 | The hooks, and what `useCurrentFile` returns where | [react/hooks.md](references/react/hooks.md) |
 | Actions and their payloads, the paths `navigate` takes, opening a document, which action works from which callback | [react/actions.md](references/react/actions.md) |
 | The API client in a component | [react/api.md](references/react/api.md) |
-| Any surface the **host** draws | [a modal or aside](references/components/modal-dialog.md) · [a file/room/people picker, and sequencing one against a modal](references/components/selector.md) · [the create-file dialog](references/components/create-dialog.md) · [the media viewer](references/components/media-viewer.md) · [the progress button, and work that takes longer than a second](references/components/floating-operations-button.md) |
+| Any surface the **host** draws | [a modal or aside](references/components/modal-dialog.md) · [a file/room/people picker, and sequencing one against a modal](references/components/selector.md) · [the create-file dialog](references/components/create-dialog.md) · [the media viewer](references/components/media-viewer.md) · [the progress button, and work that takes longer than a second](references/components/floating-operations-button.md) · [the messages behind a sidebar badge](references/components/notification-panel.md) |
 | The five specifiers the portal provides, and why the bundle is one file | [bundling.md](references/bundling.md) |
 | The UI kit in a plugin — what differs from the `apps-ui-kit` skill (imports, providers, dialogs, toasts), the layout of its wrappers, the traps only the portal shows | [ui-kit.md](references/ui-kit.md) |
 | Anything visual that is not a kit prop: theme variables, the type scale and spacing, scoping a stylesheet, which rules win | [styles.md](references/styles.md) |
@@ -68,7 +68,7 @@ A question that turns out to need a whole feature is better answered by building
 
 | They want | Scope | Visible surface |
 |---|---|---|
-| A whole screen of their own — a dashboard, a list, a workspace; a tool for developers goes in Developer Tools, which takes only an item whose `appears` lists `Section.DeveloperTools` | [`ArticleNavigation`](references/items/article-navigation-item.md) | a full page, `component`; sub-items under its entry, each a page of its own (`items`); a card for it on Home (`dashboardCard`) or the Developer Tools overview (`developerToolsCard`) (portal 4.1) |
+| A whole screen of their own — a dashboard, a list, a workspace; a tool for developers goes in Developer Tools, which takes only an item whose `appears` lists `Section.DeveloperTools` | [`ArticleNavigation`](references/items/article-navigation-item.md) | a full page, `component`; sub-items under its entry, each a page of its own (`items`); a card for it on Home (`dashboardCard`) or the Developer Tools overview (`developerToolsCard`); a counter on the entry (`badge`) that opens the messages behind it (`notifications`) (portal 4.1) |
 | An action on a selected file, folder or room | [`ContextMenu`](references/items/context-menu-item.md) | none, or a modal it opens |
 | A "create new…" entry | [`MainButton`](references/items/main-button-item.md) | none, or a dialog it opens |
 | An entry point in the user's own profile menu | [`ProfileMenu`](references/items/profile-menu-item.md) | none — one item; what its click opens is up to you |
@@ -82,6 +82,7 @@ A question that turns out to need a whole feature is better answered by building
 | Something in the user's own profile — a field or a button in the profile card, a personal settings tab | [`ProfileField`](references/items/profile-field-item.md), [`ProfileTab`](references/items/profile-tab-item.md) | a card row, a tab, `component` (portal 4.1) |
 | The look of the whole portal — their own colors, a brand or high-contrast theme | [`Theme`](references/items/theme-item.md) | a card on the profile's Interface theme tab; a palette drawn over the light or dark theme, no `component` (portal 4.1) |
 | A tab of their own in the portal settings, beside a section's own tabs — a security rule, a backup target, an integration | [`SettingsTab`](references/items/settings-tab-item.md) | a tab in the Customization, Security, Backup, Integration or AI settings, `component` (portal 4.1) |
+| To notify people in a section they already use — documents waiting for approval on Rooms; messages of the plugin's own page are `badge` and `notifications` on its `ArticleNavigation` item instead | [`ArticleBadge`](references/items/article-badge-item.md) | messages in the badge of Files, Rooms, Forms or AI Chat, drawn by the portal, no `component` (portal 4.1) |
 | Admin-configurable options | [`Settings`](references/plugins/settings-plugin.md) | the settings aside, `component` |
 | Class-side code that calls the REST API | [`API`](references/plugins/api-plugin.md) | — (a component needs no scope for this) |
 | To embed a third-party page and talk to it | [`PostMessage`](references/plugins/post-message-plugin.md) | — |
