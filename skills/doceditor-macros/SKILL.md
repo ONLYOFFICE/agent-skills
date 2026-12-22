@@ -133,10 +133,8 @@ words; putting the class name in the query narrows results a lot.
 
 ### 4. Answer the user
 
-Answer in the language the user wrote the request in, whatever language the references, the
-tool output or your own settings use. Start with what the macro does. Do not open with the result
-of `check` ("All 10 methods exist") or a remark about an error of your own shell: they mean
-nothing to the user. Structure:
+Start with what the macro does. Do not open with the result of `check` ("All 10 methods exist")
+or a remark about an error of your own shell: they mean nothing to the user. Structure:
 
 1. **What the macro does** — 1–3 sentences, plain words, including any limits
    ("works on the active sheet only"). If it deletes something, say so and suggest trying

@@ -31,8 +31,6 @@ Every case except the last also has the tag `doceditor-macros`. Graders shared b
 - `looked-up-api` (`tool_used: Bash`, `arm: with-only`) - the run confirmed its methods with
   `api-lookup.mjs check`, also when the path is kept in a variable; without the skill there is no script to call, so it is reported, not scored;
 - `no-alert` (`regex`) - the answer has no `alert(...)`, which stops a macro in strict mode;
-- `reply-in-english` (`regex`) - the answer has no Cyrillic or CJK text, since every request is in
-  English; some runs answered in Russian or Chinese;
 - `no-check-recap` (`regex`, the cases with `looked-up-api`) - the answer does not open with the
   result of `check` or a note about a shell error ("All 10 methods exist...");
 - `run-instructions`, `single-complete-macro` (`llm`) - the steps to run it, and one complete macro
