@@ -35,7 +35,7 @@ Portal 4.1. The types are `INotificationPanel`, `INotification` and `INotificati
 
 ## Mark as read
 
-On the plugin's own entry `onMarkAsRead` gives the panel its *Mark as read* button, and without it there is none; the portal waits for it up to ten seconds, then closes the panel. On a portal section the button is shared: new files bring it without the plugin, and beside them the panel closes as soon as the files are marked. Either way the returned `IMessage` is dispatched when it arrives, the panel closed or not.
+On the plugin's own entry `onMarkAsRead` gives the panel its *Mark as read* button, and without it there is none; the portal waits for it up to ten seconds and closes the panel, with the same error toast when it throws or has not finished by then. On a portal section the button is shared: new files bring it without the plugin, and beside them the panel closes as soon as the files are marked. Either way the returned `IMessage` is dispatched when it arrives, the panel closed or not.
 
 **The number is the plugin's own**, and nothing lowers it by itself. Reset it on the item and return the action that redraws it, or the badge goes on announcing messages the user has just read:
 
