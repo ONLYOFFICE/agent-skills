@@ -59,19 +59,24 @@ Drawings: Api.CreateShape(type, w, h, fill, stroke) → shape.SetPosition(x, y) 
 
 ```javascript
 (function () {
+  const REPORT_LABEL = "Macro report: highlights removed: ";
+
   const doc = Api.GetDocument();
   let removed = 0;
   for (let i = 0; i < doc.GetPagesCount(); i++) {
     const annots = doc.GetPage(i).GetAllAnnots();
     for (let j = annots.length - 1; j >= 0; j--) {
-      if (annots[j].GetClassType() === "highlightAnnot") {
+      const type = annots[j].GetClassType();
+      if (type === "highlightAnnot") {
         annots[j].Delete();
         removed++;
+      } else if (type === "textAnnot" && (annots[j].GetContents() || "").indexOf(REPORT_LABEL) === 0) {
+        annots[j].Delete();               // the note of an earlier run
       }
     }
   }
   const note = Api.CreateTextAnnot([10, 10, 160, 32]);
-  note.SetContents("Macro report: highlights removed: " + removed);
+  note.SetContents(REPORT_LABEL + removed);
   doc.GetPage(0).AddObject(note);
   console.log("Highlights removed: " + removed);
 })();

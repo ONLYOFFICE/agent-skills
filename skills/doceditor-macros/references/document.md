@@ -60,17 +60,21 @@ Every paragraph, skipping empty ones:
 
 ```javascript
 (function () {
+  const REPORT_LABEL = "Macro report: paragraphs processed: ";
+
   const doc = Api.GetDocument();
   const paragraphs = doc.GetAllParagraphs();
   let changed = 0;
   for (let i = 0; i < paragraphs.length; i++) {
-    const text = paragraphs[i].GetText().trim();
-    if (text === "") continue;
+    const text = paragraphs[i].GetText();
+    // The report of an earlier run is removed, not processed as text
+    if (text.indexOf(REPORT_LABEL) === 0) { paragraphs[i].Delete(); continue; }
+    if (text.trim() === "") continue;
     // ...
     changed++;
   }
   const report = Api.CreateParagraph();
-  report.AddText("Macro report: paragraphs processed: " + changed);
+  report.AddText(REPORT_LABEL + changed);
   doc.Push(report);
   console.log("Paragraphs processed: " + changed);
 })();

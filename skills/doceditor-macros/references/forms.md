@@ -63,7 +63,13 @@ ApiDateForm:      SetFormat("dd.MM.yyyy"), SetTime(...)
 
 ```javascript
 (function () {
+  const REPORT_LABEL = "Macro report: required fields not filled: ";
+
   const doc = Api.GetDocument();
+  // A second run replaces the earlier report instead of adding another
+  doc.GetAllParagraphs().forEach(function (p) {
+    if (p.GetText().indexOf(REPORT_LABEL) === 0) p.Delete();
+  });
   let empty = 0;
   doc.GetAllForms().forEach(function (form) {
     if (form.IsRequired() && !form.IsFilled()) {
@@ -72,7 +78,7 @@ ApiDateForm:      SetFormat("dd.MM.yyyy"), SetTime(...)
     }
   });
   const report = Api.CreateParagraph();
-  report.AddText("Macro report: required fields not filled: " + empty);
+  report.AddText(REPORT_LABEL + empty);
   doc.Push(report);
   console.log("Required fields not filled: " + empty);
 })();
