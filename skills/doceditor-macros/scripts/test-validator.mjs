@@ -2,8 +2,9 @@
 /**
  * Self-test for api-lookup.mjs: fills a temporary cache with the index fragments from
  * validator-tests/, runs each command against it and asserts the exit code and the output.
- * No network: the cache is fresh, so the script never downloads, and a dead proxy makes any
- * attempt fail loudly instead of passing on live data. Exit code 1 when any expectation fails.
+ * No network: the cache is fresh, so the script never downloads, and a dead proxy (a stubbed
+ * fetch before Node 22.21) makes any attempt fail loudly instead of passing on live data.
+ * Exit code 1 when any expectation fails.
  */
 
 import { chmodSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
@@ -56,7 +57,7 @@ for (const key of ["NO_PROXY", "no_proxy", "https_proxy", "http_proxy"]) delete 
 Object.assign(env, { HTTPS_PROXY: DEAD_PROXY, HTTP_PROXY: DEAD_PROXY, NODE_USE_ENV_PROXY: "1" });
 
 function run(args, extraEnv = {}) {
-  const r = spawnSync(process.execPath, [...quiet, SCRIPT, ...args], { env: withEnv(extraEnv), encoding: "utf8" });
+  const r = spawnSync(process.execPath, [...quiet, ...offline, SCRIPT, ...args], { env: withEnv(extraEnv), encoding: "utf8" });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 
@@ -95,6 +96,15 @@ const [major, minor] = process.versions.node.split(".").map(Number);
 const envProxyWorks = major > 22 || (major === 22 && minor >= 21);
 // Node 22 warns on stderr that NODE_USE_ENV_PROXY is experimental; the script silences it the same way.
 const quiet = envProxyWorks ? ["--disable-warning=UNDICI-EHPA"] : [];
+// Before 22.21 fetch ignores HTTPS_PROXY, so the dead proxy does not stop a download: the cases
+// that expect one to fail would pass on live data online and fail differently offline. There a
+// preloaded fetch fails the way the dead proxy does. --require, not --import: Node 18.12 has no --import.
+const offlineStub = path.join(home, "offline-fetch.cjs");
+writeFileSync(offlineStub, `globalThis.fetch = async () => {
+  const cause = Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:9"), { code: "ECONNREFUSED" });
+  throw new TypeError("fetch failed", { cause });
+};\n`);
+const offline = envProxyWorks ? [] : ["--require", offlineStub];
 
 const lines = (text) => text.split(/\r?\n/).filter(Boolean);
 const names = (out) => lines(out).filter((l) => !l.startsWith(" ")).map((l) => l.split(" — ")[0]);

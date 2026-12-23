@@ -47,8 +47,10 @@ arguments.
 **`test-validator.mjs`** writes the index fragments from `validator-tests/` (cut from the real
 indexes) plus a CRLF index with malformed lines into a temporary cache, points `os.tmpdir()` at it
 and runs every command against it, asserting the exit code and the output. A dead `HTTPS_PROXY`
-makes any download attempt fail instead of passing on live data, so the test runs offline; some
-cases use it on purpose, to show that an unwritable cache folder is not fatal, that a stale index
+makes any download attempt fail instead of passing on live data, so the test runs offline. Node
+before 22.21 ignores the proxy in `fetch`; there the test preloads (`--require`) a `fetch` that
+fails with the same `ECONNREFUSED`, so the result does not depend on the network. Some
+cases rely on that failure, to show that an unwritable cache folder is not fatal, that a stale index
 is used when the refresh fails, that a cached page with no entries is not taken for an index, that
 the proxy is used without `NODE_USE_ENV_PROXY` (Node 22.21+ only) and, on Linux and macOS, that a
 cache folder planted as a symlink is not read. A fresh download with no entries cannot be staged
