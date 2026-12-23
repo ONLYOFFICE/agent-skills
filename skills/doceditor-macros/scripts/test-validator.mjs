@@ -6,7 +6,7 @@
  * attempt fail loudly instead of passing on live data. Exit code 1 when any expectation fails.
  */
 
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -38,8 +38,10 @@ const PDF_INDEX = [
   "",
 ].join("\r\n");
 
+const UID = process.getuid?.();
+const CACHE_NAME = UID === undefined ? "onlyoffice-api-cache" : `onlyoffice-api-cache-${UID}`;
 const home = mkdtempSync(path.join(tmpdir(), "api-lookup-test-"));
-const cache = path.join(home, "onlyoffice-api-cache");
+const cache = path.join(home, CACHE_NAME);
 mkdirSync(cache);
 // Written, not copied: Windows keeps a copied file's old modification time, and an old index
 // counts as stale and gets refreshed from the network.
@@ -67,6 +69,15 @@ function withEnv(extra) {
 // A path below a file: creating the cache folder there fails on every OS, as in a read-only sandbox.
 const unwritable = path.join(cache, "pdf.txt", "tmp");
 const noCache = { TEMP: unwritable, TMP: unwritable, TMPDIR: unwritable };
+// The owner checks exist only where there are uids. A symlink to the fresh cache stands in for a
+// folder another user planted: the script must not read through it.
+const linkHome = path.join(home, "linked");
+if (UID !== undefined) {
+  chmodSync(cache, 0o755);
+  mkdirSync(linkHome);
+  symlinkSync(cache, path.join(linkHome, CACHE_NAME));
+}
+const linkedCache = { TEMP: linkHome, TMP: linkHome, TMPDIR: linkHome };
 const [major, minor] = process.versions.node.split(".").map(Number);
 const envProxyWorks = major > 22 || (major === 22 && minor >= 21);
 // Node 22 warns on stderr that NODE_USE_ENV_PROXY is experimental; the script silences it the same way.
@@ -169,6 +180,14 @@ const CASES = [
     args: ["check", "spreadsheet", "ApiRange.SetFillColor"], env: noCache,
     exit: 1, err: /^Cannot download https:\/\/api\.onlyoffice\.com\/\S+\/spreadsheet-api\/llms\.txt: .*ECONNREFUSED/m,
     test: (r) => !/\bat \S+ \(/.test(r.err) || "stack trace in stderr" },
+  ...(UID !== undefined ? [
+    { name: "a cache folder that is a symlink is not read",
+      args: ["check", "spreadsheet", "ApiRange.SetFillColor"], env: linkedCache, exit: 1,
+      err: /^Warning: not using \S+: it is not a private folder of this user\.[^]*^Cannot download /m },
+    { name: "the cache folder is made private",
+      args: ["check", "spreadsheet", "ApiRange.SetFillColor"],
+      test: () => (statSync(cache).mode & 0o777) === 0o700 || `mode ${(statSync(cache).mode & 0o777).toString(8)}` },
+  ] : []),
   ...(envProxyWorks ? [{ name: "HTTPS_PROXY is used without NODE_USE_ENV_PROXY",
     args: ["check", "spreadsheet", "ApiRange.SetFillColor"], env: { ...noCache, NODE_USE_ENV_PROXY: undefined },
     exit: 1, err: /ECONNREFUSED 127\.0\.0\.1:9/, test: (r) => !/Warning/.test(r.err) || "a Node warning in stderr" }] : []),

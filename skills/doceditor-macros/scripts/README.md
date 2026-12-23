@@ -24,11 +24,18 @@ process, older versions get `NODE_USE_ENV_PROXY=1` and the script restarts itsel
 Agent sandboxes (Claude Code, `claude plugin eval`) reach the network only through such a proxy.
 The system certificate store is added on 22.19+. On older versions the error says what to set.
 
-Cache: `<os.tmpdir()>/onlyoffice-api-cache/<name>.txt`, refreshed after 3 days. If the refresh
-fails, the old index is used with a warning; with no index and no network the command exits 1.
-The index is replaced atomically (temporary file and rename), so parallel runs never see half a
-file. `doc` pages are not cached. If the cache folder cannot be created (a sandbox with no
-writable folder), the index is downloaded on every run and kept only in memory.
+Cache: `<os.tmpdir()>/onlyoffice-api-cache-<uid>/<name>.txt` (no `-<uid>` on Windows), refreshed
+after 3 days. If the refresh fails, the old index is used with a warning; with no index and no
+network the command exits 1. The index is replaced atomically (temporary file and rename), so
+parallel runs never see half a file. `doc` pages are not cached. If the cache folder cannot be
+created (a sandbox with no writable folder), the index is downloaded on every run and kept only in
+memory.
+
+On Linux `os.tmpdir()` is usually the shared `/tmp`, and the index lines reach the agent's context,
+so another user must not be able to plant them. The folder is created with mode `0700` (a looser
+mode is tightened) and used only when it is a real directory owned by the current user, not a
+symlink; otherwise the script warns and keeps the index in memory. An index file owned by someone
+else counts as missing. Windows has no uids; its temp folder belongs to the user.
 
 Exit codes: 0 - done, including a `check` that found missing or deprecated methods (the `✗` and `!`
 lines are the answer); 1 - the lookup failed (unknown editor or class, no network, a refused URL); 2 - wrong
@@ -37,10 +44,11 @@ arguments.
 **`test-validator.mjs`** writes the index fragments from `validator-tests/` (cut from the real
 indexes) plus a CRLF index with malformed lines into a temporary cache, points `os.tmpdir()` at it
 and runs every command against it, asserting the exit code and the output. A dead `HTTPS_PROXY`
-makes any download attempt fail instead of passing on live data, so the test runs offline; two
-cases use it on purpose, to show that an unwritable cache folder is not fatal and that the proxy is
-used without `NODE_USE_ENV_PROXY` (Node 22.21+ only). Run it
-after any change to the script.
+makes any download attempt fail instead of passing on live data, so the test runs offline; some
+cases use it on purpose, to show that an unwritable cache folder is not fatal, that the proxy is
+used without `NODE_USE_ENV_PROXY` (Node 22.21+ only) and, on Linux and macOS, that a cache folder
+planted as a symlink is not read. Run it after any change to the script, on Windows and once under
+Linux or WSL: the owner checks run only where there are uids.
 
 ## Keeping it in step
 

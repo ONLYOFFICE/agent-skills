@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -52,7 +52,11 @@ const SAMPLE_FOLDERS = {
   document: "document-editor", spreadsheet: "spreadsheet-editor",
   presentation: "presentation-editor", pdf: "pdf-editor", form: "pdf-editor",
 };
-const CACHE_DIR = join(tmpdir(), "onlyoffice-api-cache");
+// On Linux os.tmpdir() is usually the shared /tmp: another user could create the folder first and
+// plant index lines that end up in the agent's context. So the folder is per user, private, and
+// used only while this user owns it. Windows has no uid, and its temp folder is the user's own.
+const UID = process.getuid?.();
+const CACHE_DIR = join(tmpdir(), UID === undefined ? "onlyoffice-api-cache" : `onlyoffice-api-cache-${UID}`);
 const CACHE_TTL_MS = 3 * 24 * 3600 * 1000;
 const ENTRY = /^- \[([^\]]+)\]\((\S+?)\)(?::\s*(.*))?$/;
 const DEPRECATED = /^deprecated\b/i;
@@ -156,28 +160,46 @@ async function fetchText(url) {
   throw new Error(`more than ${MAX_REDIRECTS} redirects`);
 }
 
+const ownedBy = (st) => UID === undefined || st.uid === UID;
+
 function cacheAge(path) {
   try {
-    return Date.now() - statSync(path).mtimeMs;
+    const st = lstatSync(path);
+    return st.isFile() && ownedBy(st) ? Date.now() - st.mtimeMs : null;
   } catch {
     return null;
   }
 }
 
-function cacheWritable() {
+let cacheChecked;
+const cacheUsable = () => (cacheChecked ??= checkCacheDir());
+
+function checkCacheDir() {
   try {
-    mkdirSync(CACHE_DIR, { recursive: true });
-    return true;
+    mkdirSync(CACHE_DIR, { recursive: true, mode: 0o700 });
   } catch {
     return false;
   }
+  try {
+    // lstat: a symlink planted under the folder's name is not a directory
+    const st = lstatSync(CACHE_DIR);
+    if (st.isDirectory() && ownedBy(st)) {
+      if (UID !== undefined && st.mode & 0o077) chmodSync(CACHE_DIR, 0o700);
+      return true;
+    }
+  } catch {
+    // fall through to the warning
+  }
+  process.stderr.write(`Warning: not using ${CACHE_DIR}: it is not a private folder of this user. ` +
+    "Downloading the index instead.\n");
+  return false;
 }
 
 async function loadIndex(name) {
   // Agent sandboxes may give no writable folder at all: then the index lives only in memory.
-  const writable = cacheWritable();
+  const usable = cacheUsable();
   const path = join(CACHE_DIR, `${name}.txt`);
-  const age = cacheAge(path);
+  const age = usable ? cacheAge(path) : null;
   let text = null;
   if (age === null || age > CACHE_TTL_MS) {
     try {
@@ -187,7 +209,7 @@ async function loadIndex(name) {
       process.stderr.write(`Warning: cannot refresh ${INDEX_URLS[name]}: ${describeError(e)}. Using the cached ` +
         `index from ${(age / 86400000).toFixed(0)} days ago; methods added since then may be missing.\n`);
     }
-    if (text !== null && writable) {
+    if (text !== null && usable) {
       // Replace atomically: a parallel or interrupted run must never see a half-written index.
       // On Windows the rename fails with EPERM while another run reads the file; the fresh
       // text is still used, only the cache stays old until the next run.
