@@ -76,6 +76,8 @@ export const isReactComponent = (value) =>
     "$$typeof" in value &&
     !("props" in value));
 
+const isPlainObject = (value) => Object.prototype.toString.call(value) === "[object Object]";
+
 const isReactElement = (value) =>
   value !== null &&
   typeof value === "object" &&
@@ -379,6 +381,7 @@ export class ShapeChecks extends Check {
       );
 
     if (scope === "ArticleBadge") this.#checkArticleBadge(where, item);
+    if (scope === "ItemBadge" && item.rooms !== undefined) this.#checkRoomBadges(where, item.rooms);
 
     // The portal reads a falsy one on a navigation item as a badge without messages.
     if (scope === "ArticleBadge" ? item.notifications !== undefined : scope === "ArticleNavigation" && item.notifications)
@@ -471,6 +474,46 @@ export class ShapeChecks extends Check {
         "item",
         `${where} count "${item.count}" is not a number - the portal adds it to the section's badge and leaves out an item whose count is not above 0, so the messages never show`,
       );
+  }
+
+  #checkRoomBadges(where, rooms) {
+    if (!isPlainObject(rooms)) {
+      this.error(
+        "item",
+        `${where} rooms is not a plain object - the portal looks a badge up as rooms[roomId], so ${rooms instanceof Map ? "a Map shows none of them; build it with Object.fromEntries(map)" : "none of them is shown; key the badges by the room ID"}`,
+      );
+      return;
+    }
+
+    for (const [roomId, badge] of Object.entries(rooms)) this.#checkRoomBadge(`${where} rooms["${roomId}"]`, badge);
+  }
+
+  #checkRoomBadge(where, badge) {
+    if (badge === null || typeof badge !== "object") {
+      this.error(
+        "item",
+        `${where} is ${badge === null ? "null" : typeof badge}, not a badge - the portal draws nothing for this room; leave a room without a badge out of rooms`,
+      );
+      return;
+    }
+
+    for (const field of ["icon", "tooltip"])
+      if (typeof badge[field] !== "string" || badge[field].trim() === "")
+        this.error("item", `${where} has no ${field} - the portal does not draw a badge without ${field === "icon" ? "an icon" : "a tooltip"}`);
+
+    this.#checkIcon(where, badge);
+
+    if (typeof badge.icon === "string" && this.project.assetNames.includes(badge.icon) && !badge.icon.toLowerCase().endsWith(".svg"))
+      this.warn(
+        "item",
+        `${where} icon "${badge.icon}" is not an SVG - the portal fills the shape of the icon with one color, so a picture with a background becomes a solid square`,
+      );
+
+    if (badge.label !== undefined && !["string", "number"].includes(typeof badge.label))
+      this.error("item", `${where} label is ${badge.label === null ? "null" : typeof badge.label}, not a string or a number - the badge shows its icon only`);
+
+    if (badge.onClick !== undefined && typeof badge.onClick !== "function")
+      this.error("item", `${where} onClick is not a function - the badge is only a mark and does not react to a click`);
   }
 
   #checkWidgetTabs(where, tabs) {
