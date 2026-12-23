@@ -116,9 +116,10 @@ function proxyFromEnv() {
   return env.HTTPS_PROXY || env.https_proxy || env.HTTP_PROXY || env.http_proxy || "";
 }
 
-function nodeAtLeast(major, minor) {
-  const [ma, mi] = process.versions.node.split(".").map(Number);
-  return ma > major || (ma === major && mi >= minor);
+// NODE_USE_ENV_PROXY arrived in 22.21 and 24.0; Node 23 never got it
+function envProxySupported() {
+  const [major, minor] = process.versions.node.split(".").map(Number);
+  return major >= 24 || (major === 22 && minor >= 21);
 }
 
 function describeError(e) {
@@ -131,8 +132,8 @@ function describeError(e) {
     hints.push("the certificate is not trusted (a TLS-inspecting corporate proxy?): set NODE_EXTRA_CA_CERTS " +
       "to the proxy's root certificate (.pem), or use Node 22.19+, where this script also trusts the system store");
   }
-  if (proxyFromEnv() && !nodeAtLeast(22, 21)) {
-    hints.push("a proxy is set, and Node before 22.21 cannot send fetch through it: use Node 22.21+");
+  if (proxyFromEnv() && !envProxySupported()) {
+    hints.push("a proxy is set, and Node before 22.21, or Node 23, cannot send fetch through it: use Node 22.21+ or 24+");
   }
   return text + (hints.length ? `. Hint: ${hints.join("; ")}` : "");
 }
@@ -459,11 +460,11 @@ async function main() {
   }
 }
 
-// Node 22.21-24.13 sends fetch through HTTPS_PROXY only if NODE_USE_ENV_PROXY is set at startup,
-// and agent sandboxes reach the network only through such a proxy. Older Node ignores the
-// variable, and the restarted run cannot restart again because the variable is now set.
+// Node 22.21-22.x and 24.0-24.13 send fetch through HTTPS_PROXY only if NODE_USE_ENV_PROXY is set at
+// startup, and agent sandboxes reach the network only through such a proxy. Older Node and Node 23
+// ignore the variable, and the restarted run cannot restart again because the variable is now set.
 if (proxyFromEnv() && typeof http.setGlobalProxyFromEnv !== "function" && !process.env.NODE_USE_ENV_PROXY) {
-  const quiet = nodeAtLeast(22, 21) ? ["--disable-warning=UNDICI-EHPA"] : [];
+  const quiet = envProxySupported() ? ["--disable-warning=UNDICI-EHPA"] : [];
   const child = spawnSync(process.execPath, [...process.execArgv, ...quiet, ...process.argv.slice(1)], {
     stdio: "inherit",
     env: { ...process.env, NODE_USE_ENV_PROXY: "1" },

@@ -3,7 +3,7 @@
  * Self-test for api-lookup.mjs: fills a temporary cache with the index fragments from
  * validator-tests/, runs each command against it and asserts the exit code and the output.
  * No network: the cache is fresh, so the script never downloads, and a dead proxy (a stubbed
- * fetch before Node 22.21) makes any attempt fail loudly instead of passing on live data.
+ * fetch before Node 22.21 and on 23) makes any attempt fail loudly instead of passing on live data.
  * Exit code 1 when any expectation fails.
  */
 
@@ -93,10 +93,11 @@ const blockPage = cacheHome("block", "spreadsheet.txt", "<html><body>Access deni
 const staleCopy = cacheHome("stale", "spreadsheet.txt", readFileSync(path.join(FIXTURES, "spreadsheet.txt")),
   new Date(Date.now() - 5 * 24 * 3600 * 1000));
 const [major, minor] = process.versions.node.split(".").map(Number);
-const envProxyWorks = major > 22 || (major === 22 && minor >= 21);
+// NODE_USE_ENV_PROXY arrived in 22.21 and 24.0; Node 23 never got it
+const envProxyWorks = major >= 24 || (major === 22 && minor >= 21);
 // Node 22 warns on stderr that NODE_USE_ENV_PROXY is experimental; the script silences it the same way.
 const quiet = envProxyWorks ? ["--disable-warning=UNDICI-EHPA"] : [];
-// Before 22.21 fetch ignores HTTPS_PROXY, so the dead proxy does not stop a download: the cases
+// Before 22.21, and on 23, fetch ignores HTTPS_PROXY, so the dead proxy does not stop a download: the cases
 // that expect one to fail would pass on live data online and fail differently offline. There a
 // preloaded fetch fails the way the dead proxy does. --require, not --import: Node 18.12 has no --import.
 const offlineStub = path.join(home, "offline-fetch.cjs");

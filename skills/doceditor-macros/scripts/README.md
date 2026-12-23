@@ -21,7 +21,7 @@ lines:
 
 Network: only `api.onlyoffice.com` over HTTPS, read-only. `ALLOWED_HOST` is compared with the exact
 host name; a URL with another scheme, a port or credentials is refused, and so is each redirect
-target, before it is requested. `HTTPS_PROXY` is applied on Node 22.21+: 24.14+ applies it in
+target, before it is requested. `HTTPS_PROXY` is applied on Node 22.21+ and 24+, not on 23: 24.14+ applies it in
 process, older versions get `NODE_USE_ENV_PROXY=1` and the script restarts itself once with it.
 Agent sandboxes (Claude Code, `claude plugin eval`) reach the network only through such a proxy.
 The system certificate store is added on 22.19+. On older versions the error says what to set.
@@ -50,11 +50,11 @@ arguments.
 indexes) plus a CRLF index with malformed lines into a temporary cache, points `os.tmpdir()` at it
 and runs every command against it, asserting the exit code and the output. A dead `HTTPS_PROXY`
 makes any download attempt fail instead of passing on live data, so the test runs offline. Node
-before 22.21 ignores the proxy in `fetch`; there the test preloads (`--require`) a `fetch` that
+before 22.21, and Node 23, ignore the proxy in `fetch`; there the test preloads (`--require`) a `fetch` that
 fails with the same `ECONNREFUSED`, so the result does not depend on the network. Some
 cases rely on that failure, to show that an unwritable cache folder is not fatal, that a stale index
 is used when the refresh fails, that a cached page with no entries is not taken for an index, that
-the proxy is used without `NODE_USE_ENV_PROXY` (Node 22.21+ only) and, on Linux and macOS, that a
+the proxy is used without `NODE_USE_ENV_PROXY` (Node 22.21+ and 24+ only) and, on Linux and macOS, that a
 cache folder planted as a symlink is not read. A fresh download with no entries cannot be staged
 offline; it takes the same path as the cached page. Run it after any change to the script, on
 Windows and once under Linux or WSL: the owner checks run only where there are uids.
