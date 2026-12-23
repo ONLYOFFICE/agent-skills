@@ -79,9 +79,11 @@ lists the cases and how each is graded. What to know before running it:
   text it judged.
 - **Grants.** Read-only tools listed in a case's `allowed_tools` are granted automatically;
   `Write`, `Edit`, `Bash` and `WebFetch` need `--allow-tools`. A shell grant needs a sandbox
-  backend: **on Windows the tool refuses a run with `Bash` granted**, so the build cases run here
-  with `--allow-tools Write Edit` and their `config-validated` / `validated-against-loader`
-  graders fail by construction; run the full build suite on Linux or macOS. The `heavy` cases
+  backend: **on Windows the tool refuses a run with `Bash` granted**, so drop `Bash` there and keep
+  the other grants, `WebFetch(domain:api.onlyoffice.com)` included (the commands are in
+  [evals/README.md](evals/README.md#running)). The graders that need the shell then fail by
+  construction: `looked-up-api`, `config-validated`, `plugin-validated` and
+  `validated-against-loader`; run the full suite on Linux, macOS or WSL2. The `heavy` cases
   (npm install, Vite build) need the network and up to an hour.
 - **The judge.** `llm` graders use a small model; when a rubric fails on an answer that looks
   right, re-run with `--judge-model sonnet` before changing the skill, and tighten the rubric so
