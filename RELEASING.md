@@ -68,7 +68,7 @@ icon it checks are the ones it ships.
 |---|---|---|---|
 | Marketplace | `onlyoffice-skills` | `marketplace.json` → `name` | Goes after `@` in `/plugin install`. Kebab-case. **Do not rename to `agent-skills`** — it is on Claude Code's reserved list (with `claude-*`, `anthropic-*`, `agent-skills`, `anthropic-agent-skills`, …); the client rejects such marketplaces at `marketplace add`, and `claude plugin validate` does not catch it. |
 | Plugin | `onlyoffice-devtools` | `name` in both plugin manifests, and the entry in `marketplace.json` → `plugins[].name` | All three must match. This is the namespace prefix every skill is shown under (`onlyoffice-devtools:apps-embed-sdk`). One plugin covers every ONLYOFFICE SDK and tool; new SDKs become new skills, not new plugins. The ONLYOFFICE Apps MCP server is not part of it: it ships as a plugin of its own, from its own repository. |
-| Skills | `apps-embed-sdk`, `apps-plugin-sdk`, `apps-ui-kit`, `doceditor`, `doceditor-integration`, `doceditor-plugins`, `web-builder`, `web-converter` | `skills/<name>/SKILL.md` → `name` | Must equal the directory name. |
+| Skills | `apps-embed-sdk`, `apps-plugin-sdk`, `apps-ui-kit`, `doceditor`, `doceditor-integration`, `doceditor-macros`, `doceditor-plugins`, `web-builder`, `web-converter` | `skills/<name>/SKILL.md` → `name` | Must equal the directory name. |
 
 Installation reads `/plugin install onlyoffice-devtools@onlyoffice`, from the `onlyoffice`
 marketplace in `ONLYOFFICE/agent-plugins`. That marketplace's entry repeats the plugin's
@@ -141,6 +141,15 @@ is also stated in `skills/apps-plugin-sdk/references/plugins/scopes.md`. When an
   validator's rules, update the references where a consequence changed, run
   `node skills/doceditor-plugins/scripts/test-validator.mjs`, then
   `node tools/sync-sources.mjs --skill doceditor-plugins --set-version <x.y.z>` and the README table.
+- `doceditor-macros`: the target is the oldest editor release the macros run in (`9.3.0+`), not the
+  newest: 9.3 added the color objects (`Api.RGB`, `SetColor(color)`) and the PDF API that the
+  patterns use. The skill checks every method against the live Office API documentation with
+  `scripts/api-lookup.mjs` instead of copying the API, so an editor release changes it only where a
+  reference names a method the docs renamed or deprecated: run
+  `node skills/doceditor-macros/scripts/test-validator.mjs` and
+  `node tools/sync-sources.mjs --skill doceditor-macros --verify`; if the format of `llms.txt`
+  changed, follow `skills/doceditor-macros/scripts/README.md`. Move the version with `--set-version`
+  only when the skill drops the older editors.
 
 ## Checklist
 
@@ -153,6 +162,7 @@ Before tagging a release:
    `node tools/check-manifests.mjs` passes too: `validate` reads only the Claude manifest.
 2. `node skills/apps-embed-sdk/scripts/test-validator.mjs`,
    `node skills/apps-plugin-sdk/scripts/test-validator.mjs`,
+   `node skills/doceditor-macros/scripts/test-validator.mjs`,
    `node skills/doceditor-plugins/scripts/test-validator.mjs` and
    `node skills/apps-ui-kit/scripts/test-validator.mjs` pass. Run the last one once more with
    `--kit-project <dir>`, naming a project that has the kit installed — the `apps-ui-kit` eval
@@ -174,7 +184,7 @@ Before tagging a release:
    instructions work for users. Exit 1 means only the stand serves them, and the release waits
    for the docs. `node .claude/skills/onlyoffice-docs/scripts/test-docs.mjs` passes.
 3. The plugin eval suite passes after the last content change:
-   `claude plugin eval . --json evals/results/release.json --threshold 0.8 --trust-plugin --no-publish --allow-tools Write Edit Bash WebFetch`
+   `claude plugin eval . --json evals/results/release.json --threshold 0.8 --trust-plugin --no-publish --allow-tools Write Edit Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"`
    (the `heavy` cases need the network for npm; run them once, `--tag heavy`). Pin `--model`
    and `--judge-model` in the notes so the number is reproducible. The per-skill A/B
    protocols (`skills/<name>/evals/`) are for iterating on a skill, not a release gate.

@@ -76,7 +76,9 @@ function walk(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) {
-      if (["node_modules", "vendor", "fixtures"].includes(e.name)) continue;
+      // Self-test fixtures are not shipped (build-plugin.mjs drops them); a doc page renamed under
+      // a fixture would fail --verify while the self-test stays green.
+      if (["node_modules", "vendor", "fixtures", "validator-tests"].includes(e.name)) continue;
       walk(p, out);
     } else if (/\.(md|mjs|json|txt)$/.test(e.name)) {
       out.push(p);

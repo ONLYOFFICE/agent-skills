@@ -8,7 +8,7 @@ change needs. There is no CI yet; this is the protocol it will run.
 | Layer | Command | Catches | Cost |
 |---|---|---|---|
 | Manifests and structure | `claude plugin validate . --strict` **and** `claude plugin validate skills --strict` | a broken `plugin.json` / `marketplace.json` (the first), a skill without frontmatter or with a bad `name` (the second — the first stops at the manifest and never reads a `SKILL.md`) | seconds |
-| Validator self-tests | `node skills/apps-embed-sdk/scripts/test-validator.mjs`, `node skills/apps-plugin-sdk/scripts/test-validator.mjs`, `node skills/apps-ui-kit/scripts/test-validator.mjs`, `node skills/doceditor-plugins/scripts/test-validator.mjs` | a rule the validators stopped enforcing; the apps-embed-sdk one also runs `sync-sources --check` and compares the validator's dictionaries with the pinned SDK (`--from <checkout at the tag or installed package>`, else an installed `@onlyoffice/docspace-sdk-js` up the directory chain); the apps-ui-kit one also runs `sync-ui-kit --check` | seconds |
+| Validator self-tests | `node skills/apps-embed-sdk/scripts/test-validator.mjs`, `node skills/apps-plugin-sdk/scripts/test-validator.mjs`, `node skills/apps-ui-kit/scripts/test-validator.mjs`, `node skills/doceditor-macros/scripts/test-validator.mjs`, `node skills/doceditor-plugins/scripts/test-validator.mjs` | a rule the validators stopped enforcing (for doceditor-macros, a lookup that stopped finding methods in the `llms.txt` indexes); the apps-embed-sdk one also runs `sync-sources --check` and compares the validator's dictionaries with the pinned SDK (`--from <checkout at the tag or installed package>`, else an installed `@onlyoffice/docspace-sdk-js` up the directory chain); the apps-ui-kit one also runs `sync-ui-kit --check` | seconds |
 | Kit manifest | `node tools/sync-ui-kit.mjs --from <kit> --check` | a `skills/apps-ui-kit` manifest that no longer matches the kit's metadata — rerun with `--write`; needs a kit checkout or an installed package | seconds |
 | Docs script self-test | `node .claude/skills/onlyoffice-docs/scripts/test-docs.mjs` | the parsers behind the internal docs script, offline | seconds |
 | Plugin manifests | `node tools/check-manifests.mjs` | `plugin.json` and `.claude-plugin/plugin.json` disagreeing on a shared field, a marketplace entry or version out of step, an OpenAI listing over its length limits or naming an icon that is not there or that a directory would refuse | seconds |
@@ -29,6 +29,7 @@ claude plugin validate skills --strict
 node skills/apps-embed-sdk/scripts/test-validator.mjs
 node skills/apps-plugin-sdk/scripts/test-validator.mjs
 node skills/apps-ui-kit/scripts/test-validator.mjs
+node skills/doceditor-macros/scripts/test-validator.mjs
 node skills/doceditor-plugins/scripts/test-validator.mjs
 node .claude/skills/onlyoffice-docs/scripts/test-docs.mjs
 node tools/sync-sources.mjs --check
@@ -43,11 +44,16 @@ All of them are offline and finish in seconds; a red one blocks the commit.
 cheap behaviour suite:
 
 ```sh
-claude plugin eval . --tag question --tag trigger --trust-plugin --no-publish --max-cost-usd 12 --allow-tools WebFetch
+claude plugin eval . --tag question --tag trigger --trust-plugin --no-publish --max-cost-usd 12 --allow-tools Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"
 ```
 
 `WebFetch` is for `ui-kit-explain-aside-prop`, which is graded on naming the docs page it read;
-without the grant it cannot pass. Seven cases, two arms, three runs each: about 20 minutes and $5–6. Compare with the last row of
+without the grant it cannot pass. `Bash` and `WebFetch(domain:api.onlyoffice.com)` are for
+`macros-debug-not-a-function`: its `looked-up-api` grader needs `api-lookup.mjs` to run, and the
+eval sandbox lets that script reach only the domains granted this way, never through a bare
+`WebFetch`. A `Bash` grant needs the sandbox, so run the suite on Linux, macOS or WSL2 (see
+[skills/doceditor-macros/evals/README.md → Running](skills/doceditor-macros/evals/README.md#running)).
+Two arms, three runs each: about 20 minutes and $5–6. Compare with the last row of
 [evals/README.md → Results](evals/README.md#results) and add a row.
 
 **Before a release**, everything above plus the build cases and the live checks
@@ -56,7 +62,7 @@ without the grant it cannot pass. Seven cases, two arms, three runs each: about 
 ```sh
 node tools/sync-sources.mjs --verify
 node .claude/skills/onlyoffice-docs/scripts/docs.mjs status
-claude plugin eval . --tag build --trust-plugin --no-publish --max-cost-usd 20 --allow-tools Write Edit Bash WebFetch
+claude plugin eval . --tag build --trust-plugin --no-publish --max-cost-usd 20 --allow-tools Write Edit Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"
 ```
 
 ## The behaviour suite
@@ -73,13 +79,23 @@ lists the cases and how each is graded. What to know before running it:
   text it judged.
 - **Grants.** Read-only tools listed in a case's `allowed_tools` are granted automatically;
   `Write`, `Edit`, `Bash` and `WebFetch` need `--allow-tools`. A shell grant needs a sandbox
-  backend: **on Windows the tool refuses a run with `Bash` granted**, so the build cases run here
-  with `--allow-tools Write Edit` and their `config-validated` / `validated-against-loader`
-  graders fail by construction; run the full build suite on Linux or macOS. The `heavy` cases
+  backend: **on Windows the tool refuses a run with `Bash` granted**, so drop `Bash` there and keep
+  the other grants, `WebFetch(domain:api.onlyoffice.com)` included (the commands are in
+  [evals/README.md](evals/README.md#running)). The graders that need the shell then fail by
+  construction: `looked-up-api`, `config-validated`, `plugin-validated` and
+  `validated-against-loader`; run the full suite on Linux, macOS or WSL2. The `heavy` cases
   (npm install, Vite build) need the network and up to an hour.
 - **The judge.** `llm` graders use a small model; when a rubric fails on an answer that looks
   right, re-run with `--judge-model sonnet` before changing the skill, and tighten the rubric so
-  formatting does not decide it.
+  formatting does not decide it. For suites whose rubrics judge code against an API, pass
+  `--judge-model sonnet` from the start: in the `doceditor-macros` runs the default Haiku judge
+  failed correct macros it could not run. A judge answers from memory, Sonnet included — it took
+  the current `SetColor(Api.RGB(…))` for the old `SetColor(r, g, b)`. So a rubric that judges
+  behaviour tells the judge not to judge whether the methods exist ("Do not judge whether the API
+  methods exist…"): the script the skill runs on the methods, and the grader that checks it ran,
+  cover that against the current docs, while a list of methods in a rubric goes stale with the next
+  API version. A rubric states an API fact ("Fact for judging: …") only when the fact is the trap
+  the case is built around, such as what `GetValue()` returns for a number.
 - **Other models.** `--model haiku` / `--model opus` run the same suite against another agent
   model; record each in the Results table with the model named.
 - **Noise you can ignore.** `not granted: WebFetch` on a question case: the answer comes from the

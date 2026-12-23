@@ -1,0 +1,20 @@
+# ONLYOFFICE Docs: Macros
+
+> Write lightweight JavaScript scripts that run directly inside documents to automate repetitive tasks.
+
+Links below point to the Markdown version of each page. For the other sections of this documentation, see the [index](https://api.onlyoffice.com/llms.txt).
+
+## Get started
+
+- [Overview](https://api.onlyoffice.com/docs/macros/get-started/overview.md): ONLYOFFICE macros are lightweight JavaScript scripts that run directly inside documents using the Office JavaScript API. No installation required - write the code, run it, done.
+- [Quick start](https://api.onlyoffice.com/docs/macros/get-started/quick-start.md): Macros are quite simple - pure JavaScript with no installation required.
+
+## Samples
+
+- [Insert text](https://api.onlyoffice.com/docs/macros/samples/document-editor/insert-text.md): Insert text at the current cursor position.
+- [Remove empty tables](https://api.onlyoffice.com/docs/macros/samples/document-editor/remove-empty-tables.md): Remove all empty tables from a document.
+- [Add chart](https://api.onlyoffice.com/docs/macros/samples/spreadsheet-editor/add-chart.md): Add a chart to a spreadsheet from cell data.
+- [Change cell background color](https://api.onlyoffice.com/docs/macros/samples/spreadsheet-editor/change-cell-background-color.md): Change the background color of specified cells.
+- [Change cell font color](https://api.onlyoffice.com/docs/macros/samples/spreadsheet-editor/change-cell-font-color.md): Change the font color of specified cells.
+- [Adjust indentation](https://api.onlyoffice.com/docs/macros/samples/presentation-editor/adjust-indentation.md): Adjust paragraph indentation on all slides.
+- [Add state from zip code](https://api.onlyoffice.com/docs/macros/samples/pdf-editor/add-state-from-zip-code.md): Auto-fill the state field based on the entered zip code.

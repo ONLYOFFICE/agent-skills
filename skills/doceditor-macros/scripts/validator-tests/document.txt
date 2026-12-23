@@ -1,0 +1,35 @@
+# ONLYOFFICE Docs: Office API — Document API
+
+> Although a document consists of various elements, most of them are nested in each other and three main elements can be outlined: paragraph, table and block content control. All the other elements are a part of these three larger ones.
+
+Links below point to the Markdown version of each page. This file covers one part of the [section index](https://api.onlyoffice.com/docs/office-api/llms.txt); for the other sections of this documentation, see the [index](https://api.onlyoffice.com/llms.txt).
+
+## Overview
+
+- [Document API](https://api.onlyoffice.com/docs/office-api/usage-api/document-api.md): Although a document consists of various elements, most of them are nested in each other and three main elements can be outlined: paragraph, table and block content control. All the other elements are a part of these three larger ones.
+
+## Api
+
+- [Api](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/Api.md): The main class of the Document API. Use it to get the current document and to create document elements, such as paragraphs, tables, images, and charts.
+- [Api.CreateParagraph](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/Api/Methods/CreateParagraph.md): Creates a new paragraph.
+- [Api.GetDocument](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/Api/Methods/GetDocument.md): Returns the main document.
+
+## ApiDocument
+
+- [ApiDocument](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocument.md): Class representing a document.
+- [ApiDocument.GetElement](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocument/Methods/GetElement.md): Returns an element by its position in the document.
+- [ApiDocument.GetElementsCount](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocument/Methods/GetElementsCount.md): Returns a number of elements in the current document.
+- [ApiDocument.Push](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocument/Methods/Push.md): Pushes a paragraph or a table to actually add it to the document.
+
+## ApiParagraph
+
+- [ApiParagraph](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParagraph.md): Class representing a paragraph.
+- [ApiParagraph.AddText](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParagraph/Methods/AddText.md): Adds some text to the current paragraph.
+- [ApiParagraph.GetText](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParagraph/Methods/GetText.md): Returns the paragraph text.
+- [ApiParagraph.SetBold](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParagraph/Methods/SetBold.md): Sets the bold property to the text character.
+
+## ApiTable
+
+- [ApiTable](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTable.md): Class representing a table.
+- [ApiTable.GetRow](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTable/Methods/GetRow.md): Returns a table row by its position in the table.
+- [ApiTable.SetStyle](https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTable/Methods/SetStyle.md): Sets a style to the current table.
