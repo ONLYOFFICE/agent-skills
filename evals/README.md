@@ -32,7 +32,7 @@ land in `evals/results/` (gitignored).
 claude plugin eval . --tag question --tag trigger --runs 1 --ablation none --allow-tools Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"   # smoke: format and graders, ~6 short runs
 claude plugin eval . --tag question --tag trigger --allow-tools Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"   # the cheap suite, 3 runs per arm
 claude plugin eval . --tag build --allow-tools Write Edit Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"   # builds need the write and shell grants
-claude plugin eval . --json evals/results/last.json --threshold 0.8 --trust-plugin --no-publish --max-cost-usd 20
+claude plugin eval . --allow-tools Write Edit Bash WebFetch "WebFetch(domain:api.onlyoffice.com)" --json evals/results/last.json --threshold 0.8 --trust-plugin --no-publish --max-cost-usd 20   # every case, with all the grants above
 ```
 
 Build cases write files, so they need `--allow-tools Write Edit Bash` (and `WebFetch` for the docs);
@@ -43,10 +43,13 @@ The `heavy` cases install packages from npm and build with Vite; run them with `
 the network allows it and budget an hour.
 
 **A shell grant needs a sandbox backend.** On Windows the tool refuses a run with `Bash` granted
-("sandbox required but unavailable"), so the build cases run there with `--allow-tools Write Edit`
-only: the file graders still work, the `config-validated` / `validated-against-loader` graders
-(the validator the skill makes the agent run) fail, and the `heavy` cases cannot build at all.
-Run the full build suite on Linux or macOS — the CI runner — where the shell is confined.
+("sandbox required but unavailable"), and every command above grants it. There, drop `Bash`: the
+`question` and `trigger` cases run with `--allow-tools WebFetch`, the build cases with
+`--allow-tools Write Edit`. The file graders and rubrics still work, but the graders that need the
+shell fail: `looked-up-api` in the `macros-*` cases (`api-lookup.mjs` never runs) and
+`config-validated` / `validated-against-loader` in the build cases (the validator the skill makes
+the agent run); the `heavy` cases cannot build at all. Run the full suite on Linux or macOS — the CI runner —
+or WSL2, where the shell is confined.
 A refused run leaves its temp directory behind and prints the command to remove it.
 
 For a rubric the small default judge disagrees with, re-run with `--judge-model sonnet` before
