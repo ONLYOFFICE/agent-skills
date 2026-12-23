@@ -43,12 +43,15 @@ The `heavy` cases install packages from npm and build with Vite; run them with `
 the network allows it and budget an hour.
 
 **A shell grant needs a sandbox backend.** On Windows the tool refuses a run with `Bash` granted
-("sandbox required but unavailable"), and every command above grants it. There, drop `Bash`: the
-`question` and `trigger` cases run with `--allow-tools WebFetch`, the build cases with
-`--allow-tools Write Edit`. The file graders and rubrics still work, but the graders that need the
-shell fail: `looked-up-api` in the `macros-*` cases (`api-lookup.mjs` never runs) and
-`config-validated` / `validated-against-loader` in the build cases (the validator the skill makes
-the agent run); the `heavy` cases cannot build at all. Run the full suite on Linux or macOS — the CI runner —
+("sandbox required but unavailable"), and every command above grants it. There, drop `Bash` and
+keep the rest: the `question` and `trigger` cases run with
+`--allow-tools WebFetch "WebFetch(domain:api.onlyoffice.com)"`, the build cases with
+`--allow-tools Write Edit WebFetch "WebFetch(domain:api.onlyoffice.com)"`, so the `macros-*` cases
+can still check methods through the skill's `WebFetch` fallback. The file graders and rubrics still
+work, but the graders that need the shell fail: `looked-up-api` in the `macros-*` cases
+(`api-lookup.mjs` never runs) and `config-validated` / `plugin-validated` /
+`validated-against-loader` in the build cases (the validator the skill makes the agent run); the
+`heavy` cases cannot build at all. Run the full suite on Linux or macOS — the CI runner —
 or WSL2, where the shell is confined.
 A refused run leaves its temp directory behind and prints the command to remove it.
 
