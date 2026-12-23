@@ -200,29 +200,47 @@ async function loadIndex(name) {
   const usable = cacheUsable();
   const path = join(CACHE_DIR, `${name}.txt`);
   const age = usable ? cacheAge(path) : null;
-  let text = null;
-  if (age === null || age > CACHE_TTL_MS) {
+  // A cached file without entries (written before this check existed) counts as missing
+  const cached = age === null ? null : parseIndex(readFileSync(path, "utf8"));
+  const haveCached = cached !== null && cached.length > 0;
+  if (haveCached && age <= CACHE_TTL_MS) return cached;
+
+  let text;
+  try {
+    text = await fetchText(INDEX_URLS[name]);
+  } catch (e) {
+    return staleOrFail(name, haveCached ? cached : null, age, describeError(e));
+  }
+  const entries = parseIndex(text);
+  // A 200 that is a proxy block page, a maintenance page or a reformatted llms.txt would
+  // otherwise replace a good copy, and `check` would report every real method as missing.
+  if (entries.length === 0) {
+    return staleOrFail(name, haveCached ? cached : null, age,
+      "the response has no index entries (a proxy or maintenance page, or a changed llms.txt format)");
+  }
+  if (usable) {
+    // Replace atomically: a parallel or interrupted run must never see a half-written index.
+    // On Windows the rename fails with EPERM while another run reads the file; the fresh
+    // text is still used, only the cache stays old until the next run.
+    const tmp = join(CACHE_DIR, `${name}.${process.pid}.${Date.now()}.tmp`);
     try {
-      text = await fetchText(INDEX_URLS[name]);
-    } catch (e) {
-      if (age === null) throw new Failure(`Cannot download ${INDEX_URLS[name]}: ${describeError(e)}`);
-      process.stderr.write(`Warning: cannot refresh ${INDEX_URLS[name]}: ${describeError(e)}. Using the cached ` +
-        `index from ${(age / 86400000).toFixed(0)} days ago; methods added since then may be missing.\n`);
-    }
-    if (text !== null && usable) {
-      // Replace atomically: a parallel or interrupted run must never see a half-written index.
-      // On Windows the rename fails with EPERM while another run reads the file; the fresh
-      // text is still used, only the cache stays old until the next run.
-      const tmp = join(CACHE_DIR, `${name}.${process.pid}.${Date.now()}.tmp`);
-      try {
-        writeFileSync(tmp, text, "utf8");
-        renameSync(tmp, path);
-      } catch {
-        rmSync(tmp, { force: true });
-      }
+      writeFileSync(tmp, text, "utf8");
+      renameSync(tmp, path);
+    } catch {
+      rmSync(tmp, { force: true });
     }
   }
-  text ??= readFileSync(path, "utf8");
+  return entries;
+}
+
+function staleOrFail(name, cached, age, reason) {
+  if (!cached) throw new Failure(`Cannot download ${INDEX_URLS[name]}: ${reason}`);
+  process.stderr.write(`Warning: cannot refresh ${INDEX_URLS[name]}: ${reason}. Using the cached ` +
+    `index from ${(age / 86400000).toFixed(0)} days ago; methods added since then may be missing.\n`);
+  return cached;
+}
+
+function parseIndex(text) {
   const entries = [];
   for (const line of text.split(LINE_BREAK)) {
     const m = ENTRY.exec(line);

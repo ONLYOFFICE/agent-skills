@@ -6,7 +6,7 @@
  * attempt fail loudly instead of passing on live data. Exit code 1 when any expectation fails.
  */
 
-import { chmodSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -78,6 +78,19 @@ if (UID !== undefined) {
   symlinkSync(cache, path.join(linkHome, CACHE_NAME));
 }
 const linkedCache = { TEMP: linkHome, TMP: linkHome, TMPDIR: linkHome };
+// Each in a folder of its own: a page saved as the index by an older version of the script, and a
+// good index past its 3 days.
+function cacheHome(dir, file, text, mtime) {
+  const folder = path.join(home, dir, CACHE_NAME);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(path.join(folder, file), text);
+  if (mtime) utimesSync(path.join(folder, file), mtime, mtime);
+  const at = path.join(home, dir);
+  return { TEMP: at, TMP: at, TMPDIR: at };
+}
+const blockPage = cacheHome("block", "spreadsheet.txt", "<html><body>Access denied by proxy</body></html>\n");
+const staleCopy = cacheHome("stale", "spreadsheet.txt", readFileSync(path.join(FIXTURES, "spreadsheet.txt")),
+  new Date(Date.now() - 5 * 24 * 3600 * 1000));
 const [major, minor] = process.versions.node.split(".").map(Number);
 const envProxyWorks = major > 22 || (major === 22 && minor >= 21);
 // Node 22 warns on stderr that NODE_USE_ENV_PROXY is experimental; the script silences it the same way.
@@ -180,6 +193,13 @@ const CASES = [
     args: ["check", "spreadsheet", "ApiRange.SetFillColor"], env: noCache,
     exit: 1, err: /^Cannot download https:\/\/api\.onlyoffice\.com\/\S+\/spreadsheet-api\/llms\.txt: .*ECONNREFUSED/m,
     test: (r) => !/\bat \S+ \(/.test(r.err) || "stack trace in stderr" },
+  { name: "a cached file with no index entries is not an index",
+    args: ["check", "spreadsheet", "ApiRange.SetFillColor"], env: blockPage, exit: 1,
+    err: /^Cannot download https:\/\/api\.onlyoffice\.com\/\S+\/spreadsheet-api\/llms\.txt: /m,
+    lacks: [/✗/] },
+  { name: "a stale index is used when the refresh fails",
+    args: ["check", "spreadsheet", "ApiRange.SetFillColor"], env: staleCopy,
+    has: [/^1 of 1 found/m], err: /^Warning: cannot refresh \S+: .*Using the cached index from 5 days ago/m },
   ...(UID !== undefined ? [
     { name: "a cache folder that is a symlink is not read",
       args: ["check", "spreadsheet", "ApiRange.SetFillColor"], env: linkedCache, exit: 1,

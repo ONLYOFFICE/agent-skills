@@ -26,7 +26,10 @@ The system certificate store is added on 22.19+. On older versions the error say
 
 Cache: `<os.tmpdir()>/onlyoffice-api-cache-<uid>/<name>.txt` (no `-<uid>` on Windows), refreshed
 after 3 days. If the refresh fails, the old index is used with a warning; with no index and no
-network the command exits 1. The index is replaced atomically (temporary file and rename), so
+network the command exits 1. A response without a single index entry counts as a failed refresh,
+not as an empty index: a proxy block page, a maintenance page or a changed `llms.txt` format would
+otherwise replace a good copy, and `check` would mark every real method `✗`. A cached file with no
+entries counts as missing. The index is replaced atomically (temporary file and rename), so
 parallel runs never see half a file. `doc` pages are not cached. If the cache folder cannot be
 created (a sandbox with no writable folder), the index is downloaded on every run and kept only in
 memory.
@@ -45,10 +48,12 @@ arguments.
 indexes) plus a CRLF index with malformed lines into a temporary cache, points `os.tmpdir()` at it
 and runs every command against it, asserting the exit code and the output. A dead `HTTPS_PROXY`
 makes any download attempt fail instead of passing on live data, so the test runs offline; some
-cases use it on purpose, to show that an unwritable cache folder is not fatal, that the proxy is
-used without `NODE_USE_ENV_PROXY` (Node 22.21+ only) and, on Linux and macOS, that a cache folder
-planted as a symlink is not read. Run it after any change to the script, on Windows and once under
-Linux or WSL: the owner checks run only where there are uids.
+cases use it on purpose, to show that an unwritable cache folder is not fatal, that a stale index
+is used when the refresh fails, that a cached page with no entries is not taken for an index, that
+the proxy is used without `NODE_USE_ENV_PROXY` (Node 22.21+ only) and, on Linux and macOS, that a
+cache folder planted as a symlink is not read. A fresh download with no entries cannot be staged
+offline; it takes the same path as the cached page. Run it after any change to the script, on
+Windows and once under Linux or WSL: the owner checks run only where there are uids.
 
 ## Keeping it in step
 
