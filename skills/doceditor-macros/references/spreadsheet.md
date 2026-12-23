@@ -71,7 +71,10 @@ Loop over the table inside the used range, and write a report that a second run 
 ```javascript
 (function () {
   const HIGHLIGHT = Api.RGB(255, 235, 156);
-  const REPORT_LABEL = "Empty cells: ";
+  const REPORT_LABEL = "Macro report: empty cells: ";
+  // Only the exact report text: a user's cell that merely starts like it is data
+  const isReport = (v) => typeof v === "string" && v.indexOf(REPORT_LABEL) === 0 &&
+    /^\d+$/.test(v.slice(REPORT_LABEL.length));
 
   const sheet = Api.GetActiveSheet();
   const used = sheet.GetUsedRange();
@@ -84,7 +87,7 @@ Loop over the table inside the used range, and write a report that a second run 
   let top = -1, bottom = -1, left = Infinity, right = -1;
   for (let r = 0; r < rows.length; r++) {
     for (let c = 0; c < rows[r].length; c++) {
-      if (typeof rows[r][c] === "string" && rows[r][c].indexOf(REPORT_LABEL) === 0) {
+      if (isReport(rows[r][c])) {
         sheet.GetRangeByNumber(firstRow + r, firstCol + c).SetValue("");
         rows[r][c] = "";
       }
