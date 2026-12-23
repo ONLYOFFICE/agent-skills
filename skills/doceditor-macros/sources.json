@@ -1,5 +1,5 @@
 {
-  "version": "7.1.0",
+  "version": "9.3.0",
   "sources": {
     "docs": {"host": "apiSite", "path": "/docs", "verify": true},
     "playground": {"host": "apiSite", "path": "/playground", "verify": true},

@@ -141,8 +141,9 @@ is also stated in `skills/apps-plugin-sdk/references/plugins/scopes.md`. When an
   validator's rules, update the references where a consequence changed, run
   `node skills/doceditor-plugins/scripts/test-validator.mjs`, then
   `node tools/sync-sources.mjs --skill doceditor-plugins --set-version <x.y.z>` and the README table.
-- `doceditor-macros`: the target is the oldest editor release the macros run in (`7.1.0+`), not the
-  newest. The skill checks every method against the live Office API documentation with
+- `doceditor-macros`: the target is the oldest editor release the macros run in (`9.3.0+`), not the
+  newest: 9.3 added the color objects (`Api.RGB`, `SetColor(color)`) and the PDF API that the
+  patterns use. The skill checks every method against the live Office API documentation with
   `scripts/api-lookup.mjs` instead of copying the API, so an editor release changes it only where a
   reference names a method the docs renamed or deprecated: run
   `node skills/doceditor-macros/scripts/test-validator.mjs` and

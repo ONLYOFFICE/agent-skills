@@ -1,11 +1,11 @@
 ---
 name: doceditor-macros
-description: Writes ONLYOFFICE macros (v7.1.0+) in JavaScript using the Office JavaScript API for the document, spreadsheet, presentation, form and PDF editors, plus custom spreadsheet functions and VBA-to-ONLYOFFICE conversions, and explains to a non-programmer how to run them. Use this whenever the user wants to automate something inside ONLYOFFICE Docs, Desktop Editors or ONLYOFFICE Apps (formerly DocSpace) — formatting, cleanup, find/replace, coloring cells, generating tables or slides, filling or checking forms, processing PDF annotations — even if they never say "macro" (e.g. "can I color all empty cells in ONLYOFFICE with one click", "how do I make ONLYOFFICE do X automatically"), and whenever they paste an Excel/Word VBA macro and want it working in ONLYOFFICE, or ask why an ONLYOFFICE macro does not work. Not for plugins that run inside the editors (use `doceditor-plugins`), server-side document generation with Document Builder (use `web-builder`), or embedding the editor (use `doceditor`).
+description: Writes ONLYOFFICE macros (v9.3.0+) in JavaScript using the Office JavaScript API for the document, spreadsheet, presentation, form and PDF editors, plus custom spreadsheet functions and VBA-to-ONLYOFFICE conversions, and explains to a non-programmer how to run them. Use this whenever the user wants to automate something inside ONLYOFFICE Docs, Desktop Editors or ONLYOFFICE Apps (formerly DocSpace) — formatting, cleanup, find/replace, coloring cells, generating tables or slides, filling or checking forms, processing PDF annotations — even if they never say "macro" (e.g. "can I color all empty cells in ONLYOFFICE with one click", "how do I make ONLYOFFICE do X automatically"), and whenever they paste an Excel/Word VBA macro and want it working in ONLYOFFICE, or ask why an ONLYOFFICE macro does not work. Not for plugins that run inside the editors (use `doceditor-plugins`), server-side document generation with Document Builder (use `web-builder`), or embedding the editor (use `doceditor`).
 compatibility: Requires Node 18+ (no packages to install) and internet access to api.onlyoffice.com for API lookups.
 license: Apache-2.0
 metadata:
   author: ONLYOFFICE
-  sdk-version: "7.1.0"
+  sdk-version: "9.3.0"
 ---
 
 # ONLYOFFICE macros
@@ -101,7 +101,7 @@ words; putting the class name in the query narrows results a lot.
 ```
 
 - **Wrap the code in `(function () { ... })();`** — the template the Macros window gives.
-- **Strict mode** (since v7.1): declare every variable (`let`/`const`); `window`,
+- **Strict mode**: declare every variable (`let`/`const`); `window`,
   `document`, `alert()` and any dialog or prompt are not available.
 - **Show the result inside the document, not only in the console.** A regular user never
   opens F12, so a count that goes only to `console.log` is invisible. When the task asks
@@ -164,10 +164,10 @@ Playground: https://api.onlyoffice.com/playground (choose the editor, Script =
 ### When a macro fails
 
 Ask for the red error text from the console. `X is not a function` almost always means a
-wrong method name or an older editor version: look the method up again and offer an
-alternative. A run that "did nothing" without an error was probably rolled back by one
-failing call: guard it. How to open the console (Desktop Editors need a launch flag),
-older versions and other symptoms: `references/debugging.md`.
+wrong method name or an editor older than 9.3, which these macros need: look the method up
+again and offer an alternative. A run that "did nothing" without an error was probably
+rolled back by one failing call: guard it. How to open the console (Desktop Editors need a
+launch flag), older versions and other symptoms: `references/debugging.md`.
 
 When you fix someone else's macro, keep what it was meant to do: even a call that does not
 exist shows the intent (a macro that tried to delete rows should still delete them, not just

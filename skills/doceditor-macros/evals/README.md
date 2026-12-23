@@ -121,7 +121,7 @@ Earlier checks, by hand:
 ## Known limitations
 
 - The scores say the code follows the rules, not that the macro runs; that needs the Playground.
-- The Playground runs the current editors (10.x); older versions down to 7.1 are not tested.
+- The Playground runs the current editors (10.x); 9.3, the oldest the skill targets, is not tested.
 - Custom function names were tested with Latin letters only. In the spreadsheet editor a custom
   function's value appears only after the formula is recalculated, which the graders cannot see.
 - Macros that make network requests are not covered: they are not officially supported, and the

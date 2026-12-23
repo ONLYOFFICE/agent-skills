@@ -1,7 +1,7 @@
 # Custom spreadsheet functions
 
 A custom function is a JavaScript function the user can call from a cell like a built-in
-formula: `=WA(A2:A6, B2:B6)`. Available in the spreadsheet editor from v8.1.
+formula: `=WA(A2:A6, B2:B6)`. Available in the spreadsheet editor only.
 Guide: https://api.onlyoffice.com/docs/macros/guides/adding-custom-functions.md
 Method page: `api-lookup.mjs doc spreadsheet Api.AddCustomFunction`
 
@@ -49,10 +49,10 @@ cleanup, writing values once).
 - Returning a `[][]` array spills it into neighbouring cells.
 - Throwing an error or returning nothing gives an error value in the cell — validate inputs
   and return a sensible value (0, `""`) or a clear text message instead when appropriate.
-- **Async (v9.0+):** an `async function` (or one returning a Promise) may wait for network
+- **Async:** an `async function` (or one returning a Promise) may wait for network
   requests; the cell is recalculated when it resolves; a rejection shows `#VALUE!`.
   The remote server must allow cross-origin requests (CORS).
-- **Cell context (v9.0.4+):** inside the function `this.address` is the calculating cell
+- **Cell context:** inside the function `this.address` is the calculating cell
   (`"Sheet1!C5"`), `this.args[i]` is `{address}` for arguments given as references and
   `undefined` for literal values.
 

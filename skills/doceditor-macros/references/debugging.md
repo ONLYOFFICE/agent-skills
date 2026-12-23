@@ -34,10 +34,12 @@ before and now fails.
 
 ## Older editor versions
 
-The documentation describes the newest editor version. Users on older versions may lack
-recent methods (for example `Api.RGB` / `Api.HexColor` are newer than
-`Api.CreateRGBColor` / `Api.CreateColorFromRGB`). Use the modern method, but if the user
-mentions an old version or a "not a function" error on a method that exists, switch to
-the older equivalent. Avoid methods the documentation marks as deprecated (e.g.
-`SetColor(r, g, b)` with numbers, `GetDocContent()`); they still work in 10.x but may be
-removed.
+The macros this skill writes need editors 9.3 or later. Before 9.3 there is no `Api.RGB` or
+`Api.HexColor`, `SetColor`, `SetShd` and `SetBackgroundColor` take three numbers instead of a
+color object, and the PDF editor has no macro API. So `Api.RGB is not a function` means an
+older editor: say that the macro needs ONLYOFFICE 9.3 or later and that the editor has to be
+updated. The documentation, and `api-lookup.mjs` with it, describes only the newest version
+and cannot tell when a method appeared.
+
+Avoid methods the documentation marks as deprecated (e.g. `SetColor(r, g, b)` with numbers,
+`GetDocContent()`); they still work in 10.x but may be removed.

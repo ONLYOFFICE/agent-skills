@@ -42,7 +42,6 @@ Many getters/setters also exist as properties (`range.Value`, `range.Address`,
 - A multi-cell range gives a 2-D array `[[...],[...]]` of such values. `GetText()` returns what
   is displayed (formatted).
 - **Colors are objects.** `SetFillColor(Api.RGB(255, 0, 0))`, not `"red"` or `"#FF0000"`.
-  `Api.CreateColorFromRGB(r,g,b)` is the older equivalent (useful for old versions).
   `SetFillColor(null)` / `"No Fill"` clears the fill.
 - **Formulas** are set as strings: `range.SetValue("=SUM(A1:A10)")` (or `SetFormula`).
   Results are recalculated after the macro finishes; to read a fresh result in the same

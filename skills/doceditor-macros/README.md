@@ -28,7 +28,7 @@ As part of the `onlyoffice-devtools` plugin - see [Install](../../README.md#inst
 
 ## What it targets
 
-The [Office JavaScript API](https://api.onlyoffice.com/docs/office-api/get-started/overview.md) and [macros](https://api.onlyoffice.com/docs/macros/get-started/overview.md) of ONLYOFFICE Docs editors **v7.1.0+**. Methods the docs mark as deprecated are avoided. Custom function names were checked with Latin letters only.
+The [Office JavaScript API](https://api.onlyoffice.com/docs/office-api/get-started/overview.md) and [macros](https://api.onlyoffice.com/docs/macros/get-started/overview.md) of ONLYOFFICE Docs editors **v9.3.0+**. Methods the docs mark as deprecated are avoided. Custom function names were checked with Latin letters only.
 
 ## Maintaining it
 

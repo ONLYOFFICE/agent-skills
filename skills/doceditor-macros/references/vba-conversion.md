@@ -2,7 +2,7 @@
 
 ONLYOFFICE cannot run VBA. The logic has to be rewritten in JavaScript against the Office
 API. Guide: https://api.onlyoffice.com/docs/macros/guides/converting-vba-macros.md
-(ONLYOFFICE 9.0+ also has an AI converter in the Macros window — "Convert from VBA" — you
+(The editors also have an AI converter in the Macros window — "Convert from VBA" — you
 may mention it, but your own conversion should be verified method by method.)
 
 ## Approach
