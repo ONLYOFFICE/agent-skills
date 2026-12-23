@@ -16,13 +16,18 @@
 
 /*
  * The notification panel of an ArticleNavigation or ArticleBadge item: the panel object as it
- * is registered, and the messages its onLoad returned under --invoke.
+ * is registered, and the messages its onLoad returned under --invoke. And the notification card
+ * a returned message shows.
  */
 
 import { Check } from "./findings.mjs";
 
 const isFn = (value) => typeof value === "function";
 const isObject = (value) => value !== null && typeof value === "object";
+
+const LIST_IS_DROPPED = "the portal drops the whole list with an error toast";
+const CARD_IS_DROPPED = "the portal leaves the whole card out";
+const MAX_CARD_BUTTONS = 2;
 
 export class NotificationShapes extends Check {
   panel(where, panel) {
@@ -75,6 +80,55 @@ export class NotificationShapes extends Check {
     return result.notifications.filter(isObject);
   }
 
+  /** The INotificationCard of a message with Actions.showNotificationCard. */
+  card(where, card) {
+    const at = `${where} notificationCardProps`;
+
+    if (!isObject(card)) {
+      this.error("message", `${at} is ${card}, not a card - no card is shown`);
+      return;
+    }
+
+    this.#text(at, "id", card.id, "the portal cannot tell an update from another card, and closeNotificationCard cannot take this one back");
+    this.#text(at, "title", card.title, "the card does not say what it asks about", CARD_IS_DROPPED);
+    if (card.text !== undefined) this.#text(at, "text", card.text, undefined, CARD_IS_DROPPED);
+
+    this.#icon(at, card.icon);
+    this.#avatar(at, card.avatar);
+    this.#callback(at, "onClose", card.onClose);
+
+    if (card.timeout > 0 && card.timeout < 1000)
+      this.warn(
+        "message",
+        `${at} timeout is ${card.timeout} - it is counted in milliseconds, so the card is gone before anyone reads it`,
+      );
+
+    if (card.buttons === undefined || card.buttons === null) return;
+
+    if (!Array.isArray(card.buttons)) {
+      this.error("message", `${at} buttons is not an array - none of them is drawn`);
+      return;
+    }
+
+    if (card.buttons.length > MAX_CARD_BUTTONS)
+      this.error("message", `${at} has ${card.buttons.length} buttons - the portal draws the first two and drops the rest`);
+
+    for (const [index, button] of card.buttons.entries()) {
+      const buttonAt = `${at} buttons[${index}]`;
+
+      if (!isObject(button)) {
+        this.error(
+          "message",
+          `${buttonAt} is ${button}, not a button - ${CARD_IS_DROPPED}; build a conditional list with .filter(Boolean)`,
+        );
+        continue;
+      }
+
+      this.#text(buttonAt, "label", button.label, "the button is empty", CARD_IS_DROPPED);
+      this.#callback(buttonAt, "onClick", button.onClick);
+    }
+  }
+
   #message(where, notification) {
     if (notification.id === undefined) this.error("message", `${where} has no id - the portal tells the rows apart by it`);
 
@@ -89,12 +143,7 @@ export class NotificationShapes extends Check {
 
     this.#icon(where, notification.icon);
 
-    if (this.project.assetNames.includes(notification.avatar))
-      this.error(
-        "message",
-        `${where} avatar "${notification.avatar}" is a file from assets/ - the portal takes avatar for an address, so the picture is broken; an asset goes into icon`,
-      );
-
+    this.#avatar(where, notification.avatar);
     this.#callback(where, "onClick", notification.onClick);
 
     if (notification.attachments === undefined || notification.attachments === null) return;
@@ -119,13 +168,13 @@ export class NotificationShapes extends Check {
     }
   }
 
-  #text(where, field, value, whenMissing) {
+  #text(where, field, value, whenMissing, whenObject = LIST_IS_DROPPED) {
     if (value === undefined || value === null || value === "") {
       if (whenMissing) this.error("message", `${where} has no ${field} - ${whenMissing}`);
     } else if (isObject(value))
       this.error(
         "message",
-        `${where} ${field} is an object, not a string - the panel expects plain text, and an object it cannot draw makes the portal drop the whole list with an error toast`,
+        `${where} ${field} is an object, not a string - the portal expects plain text, and with an object it cannot draw ${whenObject}`,
       );
   }
 
@@ -133,7 +182,15 @@ export class NotificationShapes extends Check {
     if (typeof icon === "string" && icon !== "" && !this.project.assetNames.includes(icon))
       this.error(
         "message",
-        `${where} icon "${icon}" is not in assets/ - the row shows a broken image; a picture by address, a user's photo for one, goes into avatar`,
+        `${where} icon "${icon}" is not in assets/ - the image is broken; a picture by address, a user's photo for one, goes into avatar`,
+      );
+  }
+
+  #avatar(where, avatar) {
+    if (this.project.assetNames.includes(avatar))
+      this.error(
+        "message",
+        `${where} avatar "${avatar}" is a file from assets/ - the portal takes avatar for an address, so the picture is broken; an asset goes into icon`,
       );
   }
 

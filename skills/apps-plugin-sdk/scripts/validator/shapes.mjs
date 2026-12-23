@@ -705,6 +705,8 @@ export class ShapeChecks extends Check {
       this.#modal(where, message.modalDialogProps);
     if (message.mediaViewerProps !== undefined)
       this.#mediaViewer(where, message.mediaViewerProps);
+    if (message.notificationCardProps !== undefined)
+      this.notifications.card(where, message.notificationCardProps);
   }
 
   /** IModalDialog: a React body via dialogBodyComponent, or the deprecated dialogBody - never neither. */

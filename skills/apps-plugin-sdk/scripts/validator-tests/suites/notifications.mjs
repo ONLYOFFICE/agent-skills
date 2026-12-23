@@ -16,7 +16,8 @@
 
 /*
  * The messages behind a badge: the ArticleBadge scope, badge and notifications of navigation
- * items and sub-items, and what their callbacks return under --invoke.
+ * items and sub-items, and what their callbacks return under --invoke. And the notification card
+ * a callback shows.
  */
 
 import { manifestFor, mapScopePlugin, scopeSource } from "../fixtures.mjs";
@@ -37,7 +38,7 @@ const project = (slug, scope, members, items) => ({
 const REFRESH_BADGES = `({ actions: ["update-article-badge-items"] })`;
 const TOAST = `({ actions: ["show-toast"], toastProps: [{ type: "success", title: "ok" }] })`;
 
-export const title = "badges and notification panels";
+export const title = "badges, notification panels and cards";
 
 export default ({ check, workspace }) => {
   const badge = (key, fields) => `{ key: "fixture-badge-${key}", section: "rooms", label: "Approvals", count: 1, notifications: list(), ${fields} }`;
@@ -188,7 +189,7 @@ export default ({ check, workspace }) => {
     network.messageSummary,
   );
 
-  const page = (key, fields) => `{ key: "fixture-nav-badge-${key}", label: "Chat", icon: "logo.svg", component: () => null, ${fields} }`;
+  const page = (key, fields, prefix = "fixture-nav-badge") => `{ key: "${prefix}-${key}", label: "Chat", icon: "logo.svg", component: () => null, ${fields} }`;
 
   const nav = workspace.validateProject(
     "nav-badge",
@@ -225,5 +226,57 @@ export default ({ check, workspace }) => {
     "messages of a navigation item that never gets a badge are warned about, since nothing opens them",
     unreachable.warningsMention('"fixture-nav-unreachable-page" has notifications but no badge'),
     unreachable.messageSummary,
+  );
+
+  const clicked = (key, message) =>
+    page(key, `badge: 1, notifications: list({ id: "1", date: "2026-12-21", title: "A", onClick: () => (${message}) })`, "fixture-card");
+  const card = (key, props) => clicked(key, `{ actions: ["show-notification-card"], notificationCardProps: ${props} }`);
+
+  const cards = workspace.validateProject(
+    "card",
+    project("card", "ArticleNavigation", PAGES, [
+      card(
+        "good",
+        `{ id: "call-1", title: "Kate is calling", text: "Video call", avatar: "", timeout: 30000, onClose: async () => {},
+          buttons: [{ label: "Accept", primary: true, onClick: () => ${TOAST} }, { label: "Decline" }] }`,
+      ),
+      card("none", `undefined`),
+      card("list", `null`),
+      card("bare", `{ text: { from: "Kate" }, icon: "nope.svg", avatar: "logo.svg", timeout: 30, onClose: ${TOAST} }`),
+      card("buttons", `{ id: "1", title: "A", buttons: [{ label: "Yes" }, { onClick: ${TOAST} }, null] }`),
+      card("object", `{ id: "1", title: { name: "Kate" }, buttons: {} }`),
+      clicked("close", `{ actions: ["close-notification-card"] }`),
+    ]),
+    "--invoke",
+  );
+
+  check("a notification card with two buttons passes", !cards.hasFindingMentioning("fixture-card-good"), cards.messageSummary);
+  check(
+    "showing a card without the card, or closing one without its id, is an error",
+    cards.errorsMention('returns action "show-notification-card" without notificationCardProps') &&
+      cards.errorsMention('returns action "close-notification-card" without notificationCardId') &&
+      cards.errorsMention("notificationCardProps is null, not a card"),
+    cards.messageSummary,
+  );
+  check(
+    "a card is checked field by field: id, title, text, icon, avatar, timeout, onClose",
+    cards.errorsMention("notificationCardProps has no id") &&
+      cards.errorsMention("notificationCardProps has no title") &&
+      cards.errorsMention("notificationCardProps text is an object") &&
+      cards.errorsMention("the portal leaves the whole card out") &&
+      cards.errorsMention('notificationCardProps icon "nope.svg" is not in assets/') &&
+      cards.errorsMention('notificationCardProps avatar "logo.svg" is a file from assets/') &&
+      cards.errorsMention("notificationCardProps onClose is not a function") &&
+      cards.warningsMention("notificationCardProps timeout is 30"),
+    cards.messageSummary,
+  );
+  check(
+    "a third button, one without a label, one that is null and buttons that are not a list are errors",
+    cards.errorsMention("notificationCardProps has 3 buttons") &&
+      cards.errorsMention("notificationCardProps buttons[1] has no label") &&
+      cards.errorsMention("notificationCardProps buttons[1] onClick is not a function") &&
+      cards.errorsMention("notificationCardProps buttons[2] is null, not a button") &&
+      cards.errorsMention("notificationCardProps buttons is not an array"),
+    cards.messageSummary,
   );
 };

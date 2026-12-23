@@ -393,6 +393,8 @@ export const ACTION_PAYLOAD = {
   "add-floating-operations-button": "floatingOperationsButtonProps",
   "update-floating-operations-button": "floatingOperationsButtonProps",
   "remove-floating-operations-button": "floatingOperationsButtonPropsId",
+  "show-notification-card": "notificationCardProps",
+  "close-notification-card": "notificationCardId",
   "send-post-message": "postMessage",
   "show-html-in-frame": "htmlFrameProps",
   "save-settings": "settings",
