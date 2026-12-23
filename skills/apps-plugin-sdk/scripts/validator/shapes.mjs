@@ -480,7 +480,7 @@ export class ShapeChecks extends Check {
     if (!isPlainObject(rooms)) {
       this.error(
         "item",
-        `${where} rooms is not a plain object - the portal looks a badge up as rooms[roomId], so ${rooms instanceof Map ? "a Map shows none of them; build it with Object.fromEntries(map)" : "none of them is shown; key the badges by the room ID"}`,
+        `${where} rooms is not a plain object - the portal looks a badge up as rooms[roomId], so ${rooms instanceof Map ? "a Map shows none of them; fill an object, rooms[roomId] = badge" : "none of them is shown; key the badges by the room ID"}`,
       );
       return;
     }

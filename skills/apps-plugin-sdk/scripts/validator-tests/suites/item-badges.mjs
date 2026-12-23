@@ -78,7 +78,7 @@ export default ({ check, workspace }) => {
     "an item without rooms, or with rooms in a Map or an array, is an error",
     shapes.errorsMention('ItemBadge item "fixture-room-badges-none" has no rooms') &&
       shapes.errorsMention('"fixture-room-badges-map" rooms is not a plain object') &&
-      shapes.errorsMention("build it with Object.fromEntries(map)") &&
+      shapes.errorsMention("fill an object, rooms[roomId] = badge") &&
       shapes.errorsMention('"fixture-room-badges-list" rooms is not a plain object'),
     shapes.messageSummary,
   );

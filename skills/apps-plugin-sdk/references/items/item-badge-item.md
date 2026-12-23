@@ -16,7 +16,7 @@ A small mark on a room in the room list that tells the state of the room — a m
 
 Each field, with its type and a line, is in the installed SDK's `IItemBadgeItem` and `IItemBadge`; what the portal does beyond it:
 
-- `rooms` is a **plain object** with one badge per room ID. A `Map` or an array shows nothing and reports nothing: build it with `Object.fromEntries`. The whole object is replaced on `updateItemBadgeItem`, so pass every room that has a badge, not only the changed one.
+- `rooms` is a **plain object** with one badge per room ID. A `Map` or an array shows nothing and reports nothing: fill an object in a loop. `Object.fromEntries` works too, but `npm run typecheck` refuses it until `lib` has `"ES2019"` ([dependencies.md](../dependencies.md)). The whole object is replaced on `updateItemBadgeItem`, so pass every room that has a badge, not only the changed one.
 - `icon` and `tooltip` are both required, and a badge without either is not drawn. The icon is filled with the badge's own color by its shape, 12×12 px, so draw a simple SVG without a background.
 - `label` is for a number or one short word: it is cut at 80 px. **Tiles leave out a label that is a text** and keep a number, so pass a count as a number, `3` and not `"3"`; **phones show the icon only**. So whatever the label says has to be in `tooltip` as well — the **+N** list shows the tooltip only, too. A label that is neither a string nor a number is left out.
 - `onClick` takes no arguments and returns an [`IMessage`](../react/actions.md) or nothing; it closes over the room it was made for. The click does not open or select the room, and a double click runs it once. Without `onClick` the badge is only a mark, and a click shows its tooltip. What it throws the portal catches with the toast *Something went wrong*.
@@ -34,22 +34,22 @@ On the rooms of the room list, in the table, the rows and the tiles. **Not** on 
 ## Example
 
 ```ts
-export const meetingsBadge = (meetings: Meeting[] = []): IItemBadgeItem => ({
-  key: "my-plugin-meetings",
-  rooms: Object.fromEntries(
-    meetings.map(({ roomId, people, url }) => [
-      roomId,
-      {
-        icon: "camera.svg",
-        label: people,
-        tooltip: t("meeting.running", { people }),
-        onClick: () => {
-          window.open(url, "_blank", "noopener");
-        },
+export const meetingsBadge = (meetings: Meeting[] = []): IItemBadgeItem => {
+  const rooms: Record<string, IItemBadge> = {};
+
+  meetings.forEach(({ roomId, people, url }) => {
+    rooms[roomId] = {
+      icon: "camera.svg",
+      label: people,
+      tooltip: t("meeting.running", { people }),
+      onClick: () => {
+        window.open(url, "_blank", "noopener");
       },
-    ]),
-  ),
-});
+    };
+  });
+
+  return { key: "my-plugin-meetings", rooms };
+};
 // in onLoadCallback: this.addItemBadgeItem(meetingsBadge());
 ```
 
