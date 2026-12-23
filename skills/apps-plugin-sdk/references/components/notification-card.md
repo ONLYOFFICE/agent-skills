@@ -26,14 +26,14 @@ A card covers the corner until it is answered, so show one only for a question t
 
 - **The same `id` updates the card on the screen**: it stays in its place and its `timeout` starts over. The new object replaces the old one whole, so send every field again from the factory that opened it.
 - **Another `id` replaces it**, and the first question is gone without `onClose`. With several questions at once, keep the queue in the plugin and show the next one after an answer, or say "3 documents wait for your approval" and open a page.
-- The portal shows the cards of at most **three** plugins, one under another. The rest wait, and their `timeout` starts only when they appear.
+- The portal shows the cards of at most **three** plugins, one under another. The rest wait for a free place, and their `timeout` runs meanwhile: it counts from `showNotificationCard`, so a card may close with `onClose` before the user has seen it. Leave `timeout` out when the question must be seen.
 - The toasts go under the cards, so an answer can return one.
 
 ## Answers
 
 - **The card closes on the click, before `onClick` runs.** If the answer can fail, catch the error and return the card again together with a toast, or the question is lost.
 - `onClick` and `onClose` return an `IMessage` like any other callback: `navigate`, `showModal`, `showToast` ([actions.md](../react/actions.md)). What they throw the portal catches: the user gets the toast *Something went wrong* titled with the plugin's name, which does not say why, so return a toast of your own.
-- **`onClose` means "no answer"**: the cross, Esc while the focus is in the card, or the end of `timeout`. It is not called after a button, after `closeNotificationCard`, for a replaced card, and when the plugin is switched off or the page is reloaded — so nothing on the server may depend on it alone.
+- **`onClose` means "no answer"**: the cross, Esc while the focus is in the card, or the end of `timeout`. It is not called after a button, after `closeNotificationCard`, for a replaced card, and when the plugin is switched off, hides itself with `PluginStatus.hide` or the page is reloaded — so nothing on the server may depend on it alone.
 - At most **two** buttons: the expected answer first, as the `primary` one. A third is not drawn.
 
 ## Every open tab shows its own
