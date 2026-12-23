@@ -24,7 +24,7 @@ host name; a URL with another scheme, a port or credentials is refused, and so i
 target, before it is requested. `HTTPS_PROXY` is applied on Node 22.21+ and 24+, not on 23: 24.14+ applies it in
 process, older versions get `NODE_USE_ENV_PROXY=1` and the script restarts itself once with it.
 Agent sandboxes (Claude Code, `claude plugin eval`) reach the network only through such a proxy.
-The system certificate store is added on 22.19+. On older versions the error says what to set.
+The system certificate store is added on 22.19+ and 24.5+, not on 23. Elsewhere the error says what to set.
 
 Cache: `<os.tmpdir()>/onlyoffice-api-cache-<uid>/<name>.txt` (no `-<uid>` on Windows), refreshed
 after 3 days. If the refresh fails, the old index is used with a warning; with no index and no

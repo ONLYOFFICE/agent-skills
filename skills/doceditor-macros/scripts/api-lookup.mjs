@@ -129,8 +129,11 @@ function describeError(e) {
   if (e?.name === "TimeoutError") text = "no answer within 60 seconds";
   const hints = [];
   if (/CERT|SELF_SIGNED|ISSUER/.test(code)) {
+    // Where setDefaultCACertificates exists the system store is already trusted, so a newer Node would not help
+    const newerNode = typeof tls.setDefaultCACertificates === "function" ? ""
+      : ", or use Node 22.19+ or 24.5+, where this script also trusts the system store";
     hints.push("the certificate is not trusted (a TLS-inspecting corporate proxy?): set NODE_EXTRA_CA_CERTS " +
-      "to the proxy's root certificate (.pem), or use Node 22.19+, where this script also trusts the system store");
+      `to the proxy's root certificate (.pem)${newerNode}`);
   }
   if (proxyFromEnv() && !envProxySupported()) {
     hints.push("a proxy is set, and Node before 22.21, or Node 23, cannot send fetch through it: use Node 22.21+ or 24+");
