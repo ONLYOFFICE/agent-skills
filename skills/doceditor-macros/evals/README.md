@@ -89,22 +89,23 @@ one on the steps.
 | 2026-12-14 | `3196f42` | Sonnet 5.5, Sonnet 5.5 | 10 cases, 3 runs, with the skill only, WSL2, Node 22.24 | 0.92, 15 of 30 | - | The script worked. `looked-up-api` failed in 12 runs that did call `check`, through a variable (`S=…/api-lookup.mjs; node $S check …`), which the old regex missed. `titles-formatted` failed in all 3 runs and `word-bold-red` in 1 on correct code: the judge took `SetColor(Api.RGB(…))` for the old `SetColor(r, g, b)`. Graders fixed in the next commit. $3.83, per run $0.128 and 32 s |
 | 2026-12-15 | `0d43248` | Sonnet 5.5, Sonnet 5.5 | 10 cases, 3 runs, with the skill only, WSL2, Node 22.24 | **0.98**, 25 of 30 | 0.67 (10 cases of the `ef5e014` run; that arm does not use the skill) | Control run. `looked-up-api` passed in 27 of 27 runs. Of 5 failed runs, 4 are single judge failures on correct code (`fixed-macro-works`, `empty-paragraphs-removed`, `header-bold-gray`, `titles-formatted`); one is real: in `macros-vba-color-rows-to-onlyoffice` the answer gave a second, corrected macro (`single-complete-macro`). $3.93, per run $0.131 and 32 s |
 | 2026-12-15 | `edec033` | Sonnet 5.5, Sonnet 5.5 | 10 cases, 3 runs, with the skill only, WSL2, Node 22.24, in agent-skills | **0.96**, 21 of 30 | 0.72, 5 of 30 (the `07-50-35` run in agent-skills) | After the move. `looked-up-api` passed in 27 of 27 runs. Run with `"WebFetch(domain:api.onlyoffice.com)"`: with a bare `WebFetch` the sandbox kept the script off the network in every run. Before this run the judge got API facts it misjudged from memory (`Search` with a RegExp, `PlaceholderType`, `End("xlUp")`), and the rule on defaults now forbids narrowing the request too: the PDF macro had kept highlights with comments by default. Of 9 failed runs, one is real (deprecated `ApiShape.GetDocContent`); `fixed-macro-works` failed 3 of 3 on correct code that a separate Sonnet passed; the rest are single judge failures and the known `empty-paragraphs-removed`. Both `no-trigger-*` cases 1.00 / 1.00. $8.22 with the skill. |
+| 2026-12-23 | `b0827bc` | Sonnet 5.5, Sonnet 5.5 | 10 cases and both `no-trigger-*`, 3 runs, with the skill only, WSL2, Node 22.24 | **1.00** (0.997), 35 of 36; the macro cases 29 of 30 | - | After runs on `2455b34`, `0562745` and `8b599c5` led to these changes: a range the user named or the fixed macro had is kept, a cautious exception is a constant that is off, a second run replaces its own report, the answer does not open with the result of `check`, the skill no longer sets the reply language, a paragraph of only spaces is empty, and behaviour rubrics no longer list API methods (see `TESTING.md`). The one failed run is real: the answer opened with "All 9 methods exist" (`no-check-recap`). `color-is-object` passed in 6 of 6 document and presentation runs. Both `no-trigger-*` cases 1.00. $5.30, per run $0.147 and 44 s |
 
-By case, with and without the skill (the `0d43248` and `edec033` runs had no arm without the skill; for `edec033` it comes from the `07-50-35` run):
+By case, with and without the skill (the `0d43248`, `edec033` and `b0827bc` runs had no arm without the skill; for `edec033` it comes from the `07-50-35` run):
 
-| Case | `d805c6b` | `ef5e014`, without Node | `0d43248` | `edec033` |
-|---|---|---|---|---|
-| `macros-ambiguous-table-editor` | 0.92 / 0.33 | 0.92 / 0.25 | 1.00 | 1.00 / 0.33 |
-| `macros-custom-function-initials` | 1.00 / 0.86 | 1.00 / 0.86 | 1.00 | 1.00 / 1.00 |
-| `macros-debug-not-a-function` | 0.81 / 0.62 | 1.00 / 0.67 | 0.96 | 0.89 / 0.57 |
-| `macros-document-format-word-remove-empty` | 0.80 / 0.73 | 0.87 / 0.80 | 0.95 | 0.90 / 0.60 |
-| `macros-document-table-headers` | 1.00 / 0.78 | 1.00 / 0.61 | 0.96 | 0.96 / 0.78 |
-| `macros-form-highlight-required-empty` | 1.00 / 0.39 | 1.00 / 0.44 | 1.00 | 1.00 / 0.61 |
-| `macros-pdf-remove-highlights-keep-notes` | 1.00 / 0.67 | 1.00 / 0.67 | 1.00 | 1.00 / 0.78 |
-| `macros-presentation-format-titles` | 1.00 / 0.72 | 1.00 / 0.78 | 0.96 | 0.96 / 0.83 |
-| `macros-spreadsheet-highlight-empty-cells` | 1.00 / 0.94 | 0.94 / 0.89 | 1.00 | 0.96 / 0.94 |
-| `macros-vba-color-rows-to-onlyoffice` | 0.94 / 0.78 | 1.00 / 0.72 | 0.96 | 0.96 / 0.72 |
-| `no-trigger-macros-on-plugin` | - | 1.00 / 1.00 | - | 1.00 / 1.00 |
+| Case | `d805c6b` | `ef5e014`, without Node | `0d43248` | `edec033` | `b0827bc` |
+|---|---|---|---|---|---|
+| `macros-ambiguous-table-editor` | 0.92 / 0.33 | 0.92 / 0.25 | 1.00 | 1.00 / 0.33 | 1.00 |
+| `macros-custom-function-initials` | 1.00 / 0.86 | 1.00 / 0.86 | 1.00 | 1.00 / 1.00 | 1.00 |
+| `macros-debug-not-a-function` | 0.81 / 0.62 | 1.00 / 0.67 | 0.96 | 0.89 / 0.57 | 1.00 |
+| `macros-document-format-word-remove-empty` | 0.80 / 0.73 | 0.87 / 0.80 | 0.95 | 0.90 / 0.60 | 1.00 |
+| `macros-document-table-headers` | 1.00 / 0.78 | 1.00 / 0.61 | 0.96 | 0.96 / 0.78 | 1.00 |
+| `macros-form-highlight-required-empty` | 1.00 / 0.39 | 1.00 / 0.44 | 1.00 | 1.00 / 0.61 | 1.00 |
+| `macros-pdf-remove-highlights-keep-notes` | 1.00 / 0.67 | 1.00 / 0.67 | 1.00 | 1.00 / 0.78 | 1.00 |
+| `macros-presentation-format-titles` | 1.00 / 0.72 | 1.00 / 0.78 | 0.96 | 0.96 / 0.83 | 1.00 |
+| `macros-spreadsheet-highlight-empty-cells` | 1.00 / 0.94 | 0.94 / 0.89 | 1.00 | 0.96 / 0.94 | 0.97 |
+| `macros-vba-color-rows-to-onlyoffice` | 0.94 / 0.78 | 1.00 / 0.72 | 0.96 | 0.96 / 0.72 | 1.00 |
+| `no-trigger-macros-on-plugin` | - | 1.00 / 1.00 | - | 1.00 / 1.00 | 1.00 |
 
 Earlier checks, by hand:
 
