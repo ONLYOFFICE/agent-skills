@@ -44,11 +44,16 @@ All of them are offline and finish in seconds; a red one blocks the commit.
 cheap behaviour suite:
 
 ```sh
-claude plugin eval . --tag question --tag trigger --trust-plugin --no-publish --max-cost-usd 12 --allow-tools WebFetch
+claude plugin eval . --tag question --tag trigger --trust-plugin --no-publish --max-cost-usd 12 --allow-tools Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"
 ```
 
 `WebFetch` is for `ui-kit-explain-aside-prop`, which is graded on naming the docs page it read;
-without the grant it cannot pass. Seven cases, two arms, three runs each: about 20 minutes and $5–6. Compare with the last row of
+without the grant it cannot pass. `Bash` and `WebFetch(domain:api.onlyoffice.com)` are for
+`macros-debug-not-a-function`: its `looked-up-api` grader needs `api-lookup.mjs` to run, and the
+eval sandbox lets that script reach only the domains granted this way, never through a bare
+`WebFetch`. A `Bash` grant needs the sandbox, so run the suite on Linux, macOS or WSL2 (see
+[skills/doceditor-macros/evals/README.md → Running](skills/doceditor-macros/evals/README.md#running)).
+Two arms, three runs each: about 20 minutes and $5–6. Compare with the last row of
 [evals/README.md → Results](evals/README.md#results) and add a row.
 
 **Before a release**, everything above plus the build cases and the live checks
@@ -57,7 +62,7 @@ without the grant it cannot pass. Seven cases, two arms, three runs each: about 
 ```sh
 node tools/sync-sources.mjs --verify
 node .claude/skills/onlyoffice-docs/scripts/docs.mjs status
-claude plugin eval . --tag build --trust-plugin --no-publish --max-cost-usd 20 --allow-tools Write Edit Bash WebFetch
+claude plugin eval . --tag build --trust-plugin --no-publish --max-cost-usd 20 --allow-tools Write Edit Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"
 ```
 
 ## The behaviour suite

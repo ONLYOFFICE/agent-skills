@@ -29,13 +29,15 @@ land in `evals/results/` (gitignored).
 ## Running
 
 ```sh
-claude plugin eval . --tag question --tag trigger --runs 1 --ablation none --allow-tools WebFetch   # smoke: format and graders, ~6 short runs
-claude plugin eval . --tag question --tag trigger --allow-tools WebFetch                             # the cheap suite, 3 runs per arm
-claude plugin eval . --tag build --allow-tools Write Edit Bash WebFetch       # builds need the write and shell grants
+claude plugin eval . --tag question --tag trigger --runs 1 --ablation none --allow-tools Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"   # smoke: format and graders, ~6 short runs
+claude plugin eval . --tag question --tag trigger --allow-tools Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"   # the cheap suite, 3 runs per arm
+claude plugin eval . --tag build --allow-tools Write Edit Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"   # builds need the write and shell grants
 claude plugin eval . --json evals/results/last.json --threshold 0.8 --trust-plugin --no-publish --max-cost-usd 20
 ```
 
 Build cases write files, so they need `--allow-tools Write Edit Bash` (and `WebFetch` for the docs);
+the `macros-*` cases also need `WebFetch(domain:api.onlyoffice.com)`: the eval sandbox lets
+`api-lookup.mjs` reach only domains granted that way, not through a bare `WebFetch`;
 without the grant the progress output lists the tools as `not granted` and the run scores low.
 The `heavy` cases install packages from npm and build with Vite; run them with `--tag heavy` when
 the network allows it and budget an hour.

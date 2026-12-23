@@ -184,7 +184,7 @@ Before tagging a release:
    instructions work for users. Exit 1 means only the stand serves them, and the release waits
    for the docs. `node .claude/skills/onlyoffice-docs/scripts/test-docs.mjs` passes.
 3. The plugin eval suite passes after the last content change:
-   `claude plugin eval . --json evals/results/release.json --threshold 0.8 --trust-plugin --no-publish --allow-tools Write Edit Bash WebFetch`
+   `claude plugin eval . --json evals/results/release.json --threshold 0.8 --trust-plugin --no-publish --allow-tools Write Edit Bash WebFetch "WebFetch(domain:api.onlyoffice.com)"`
    (the `heavy` cases need the network for npm; run them once, `--tag heavy`). Pin `--model`
    and `--judge-model` in the notes so the number is reproducible. The per-skill A/B
    protocols (`skills/<name>/evals/`) are for iterating on a skill, not a release gate.
