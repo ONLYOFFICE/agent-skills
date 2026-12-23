@@ -433,8 +433,8 @@ function parse(argv) {
   }
   if (spec.editorOption) args.editor = values.editor;
   if (spec.limit) {
-    if (values.limit !== undefined && !/^-?\d+$/.test(values.limit)) {
-      throw usageError(`--limit must be a whole number, not '${values.limit}'.`);
+    if (values.limit !== undefined && !/^[1-9]\d*$/.test(values.limit)) {
+      throw usageError(`--limit must be a positive whole number, not '${values.limit}'.`);
     }
     args.limit = values.limit === undefined ? spec.limit : Number(values.limit);
   }
