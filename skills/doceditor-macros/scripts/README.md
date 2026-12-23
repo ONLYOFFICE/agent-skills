@@ -10,7 +10,9 @@ lines:
 - `search`, `class`, `check` read the per-editor index (`document`, `spreadsheet`, `presentation`,
   `form`, `pdf`); `check` for `form` also reads the `document` index, since a form macro calls the
   Document API too. It marks a method `!` when its index description starts with "Deprecated"; a
-  deprecation stated elsewhere, such as one form of a method's parameters, is not seen. `samples` reads the Macros index and keeps the entries under `/samples/`.
+  deprecation stated elsewhere, such as one form of a method's parameters, is not seen. When nothing
+  is missing or deprecated, its last line adds that the result is not for the answer: without it agents
+  opened the answer with "All 12 methods exist". `samples` reads the Macros index and keeps the entries under `/samples/`.
 - `doc` fetches one page (`<Class>.md` or `<Class>/Methods/<Method>.md`) and prints it without the
   front matter.
 - Editor aliases (`xlsx`, `word`, `pptx`, ...) live in `ALIASES`. `table` and `cell` are refused

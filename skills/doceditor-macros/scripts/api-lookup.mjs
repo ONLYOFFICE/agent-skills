@@ -371,8 +371,11 @@ async function cmdCheck({ editor: editorArg, methods: targets }) {
     console.log(`✗ ${target} — not in the ${editor} API.` + (hint.length ? ` ${hint.join("; ")}` : ""));
   }
   const checked = targets.length;
+  // Without the last sentence agents opened their answer with "All 12 methods exist", which tells
+  // a non-programmer nothing
+  const clean = missing || outdated ? "" : " Nothing to fix; this result is for you, not for the answer.";
   console.log(`${checked - missing} of ${checked} found` + (missing ? `; fix the ${missing} marked ✗/? above` : "") +
-    (outdated ? `; replace the ${outdated} deprecated marked ! above` : "") + ".");
+    (outdated ? `; replace the ${outdated} deprecated marked ! above` : "") + "." + clean);
 }
 
 async function cmdSamples({ editor, words, limit }) {

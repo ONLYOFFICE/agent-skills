@@ -138,7 +138,7 @@ const CASES = [
 
   // check
   { name: "check confirms existing methods", args: ["check", "spreadsheet", "ApiRange.SetFillColor", "Api.GetActiveSheet"],
-    has: [/^2 of 2 found\.$/m], lacks: [/[✗?] /] },
+    has: [/^2 of 2 found\. Nothing to fix; this result is for you, not for the answer\.$/m], lacks: [/[✗?] /] },
   { name: "check marks a missing method and where it exists", args: ["check", "spreadsheet", "ApiWorksheet.SetFillColor"],
     has: [/^✗ ApiWorksheet\.SetFillColor — not in the spreadsheet API\. exists on: ApiRange$/m, /^0 of 1 found; fix the 1 marked/m] },
   { name: "check suggests the class's similar methods", args: ["check", "spreadsheet", "ApiRange.SetFill"],
@@ -152,7 +152,7 @@ const CASES = [
   { name: "a method from another editor is missing", args: ["check", "presentation", "ApiParagraph.AddText"],
     has: [/^✗ ApiParagraph\.AddText — no class ApiParagraph in the presentation API\./m] },
   { name: "form also accepts the Document API", args: ["check", "form", "ApiTextForm.SetText", "ApiParagraph.AddText", "Api.GetDocument"],
-    has: [/^3 of 3 found\.$/m] },
+    has: [/^3 of 3 found\. Nothing to fix; this result is for you, not for the answer\.$/m] },
   { name: "document does not accept the Form API", args: ["check", "document", "ApiTextForm.SetText"],
     has: [/^✗ ApiTextForm\.SetText — no class ApiTextForm/m] },
   { name: "check marks a deprecated method but counts it as found", args: ["check", "presentation", "ApiShape.GetDocContent", "ApiShape.GetContent"],
@@ -162,14 +162,14 @@ const CASES = [
 
   // editor names
   ...[["docx", "document"], ["word", "document"], ["text", "document"], ["doc", "document"]]
-    .map(([alias]) => ({ name: `alias ${alias} → document`, args: ["check", alias, "ApiParagraph.AddText"], has: [/^1 of 1 found\.$/m] })),
+    .map(([alias]) => ({ name: `alias ${alias} → document`, args: ["check", alias, "ApiParagraph.AddText"], has: [/^1 of 1 found\./m] })),
   ...[["xlsx"], ["sheet"], ["excel"], ["spreadsheets"]]
-    .map(([alias]) => ({ name: `alias ${alias} → spreadsheet`, args: ["check", alias, "ApiRange.SetValue"], has: [/^1 of 1 found\.$/m] })),
+    .map(([alias]) => ({ name: `alias ${alias} → spreadsheet`, args: ["check", alias, "ApiRange.SetValue"], has: [/^1 of 1 found\./m] })),
   ...[["pptx"], ["slide"], ["slides"]]
-    .map(([alias]) => ({ name: `alias ${alias} → presentation`, args: ["check", alias, "ApiSlide.GetAllShapes"], has: [/^1 of 1 found\.$/m] })),
-  { name: "alias forms → form", args: ["check", "forms", "ApiTextForm.GetText"], has: [/^1 of 1 found\.$/m] },
-  { name: "alias pdf-api → pdf", args: ["check", "pdf-api", "ApiPage.AddObject"], has: [/^1 of 1 found\.$/m] },
-  { name: "editor names ignore case", args: ["check", "XLSX", "ApiRange.SetValue"], has: [/^1 of 1 found\.$/m] },
+    .map(([alias]) => ({ name: `alias ${alias} → presentation`, args: ["check", alias, "ApiSlide.GetAllShapes"], has: [/^1 of 1 found\./m] })),
+  { name: "alias forms → form", args: ["check", "forms", "ApiTextForm.GetText"], has: [/^1 of 1 found\./m] },
+  { name: "alias pdf-api → pdf", args: ["check", "pdf-api", "ApiPage.AddObject"], has: [/^1 of 1 found\./m] },
+  { name: "editor names ignore case", args: ["check", "XLSX", "ApiRange.SetValue"], has: [/^1 of 1 found\./m] },
   { name: "'table' is ambiguous", args: ["search", "table", "row"], exit: 1, err: /^'table' is ambiguous: a table in a text document → document/m },
   { name: "'cell' is ambiguous", args: ["class", "cell", "ApiRange"], exit: 1, err: /^'cell' is ambiguous: /m },
   { name: "an unknown editor", args: ["check", "visio", "Api.GetDocument"], exit: 1, err: /^Unknown editor 'visio'\. Use: document, spreadsheet, presentation, form, pdf\.$/m },

@@ -73,6 +73,9 @@ words; putting the class name in the query narrows results a lot.
   `ApiWorksheet.GetUsedRange`, `ApiRange.SetFillColor`). It prints only the names that do
   not exist (`✗`) or are deprecated (`!`); replace both and check again. A method can be real in another editor or
   class and still fail in this one.
+  If the shell reports an error of its own after the script's output (working directory,
+  read-only file system), the output above it still counts: do not run the check again and do not
+  mention the error to the user.
 - Run `doc` for every method whose parameters the reference file does not show, and whenever you
   are not certain of the order, number or units of the parameters or of the return type. `check`
   confirms names only, and extra arguments are ignored without an error. Telling the user that you
