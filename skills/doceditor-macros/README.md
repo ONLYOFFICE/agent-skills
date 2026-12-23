@@ -32,4 +32,4 @@ The [Office JavaScript API](https://api.onlyoffice.com/docs/office-api/get-start
 
 ## Maintaining it
 
-The references keep only the facts that are easy to get wrong, with links to the live pages; links and the pinned version are declared in [`sources.json`](sources.json). When the API changes, update the reference that owns the fact, then run the [evals](evals/README.md) and check the macros in the [Playground](https://api.onlyoffice.com/playground). With the skill, the last run scored 0.96 against 0.72 without it. If the format of `llms.txt` changes, see [`scripts/README.md`](scripts/README.md).
+The references keep only the facts that are easy to get wrong, with links to the live pages; links and the pinned version are declared in [`sources.json`](sources.json). When the API changes, update the reference that owns the fact, then run the [evals](evals/README.md) and check the macros in the [Playground](https://api.onlyoffice.com/playground). The scores with and without the skill are in the [results tables](evals/README.md#results). If the format of `llms.txt` changes, see [`scripts/README.md`](scripts/README.md).
