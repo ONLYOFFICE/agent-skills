@@ -1,6 +1,6 @@
 # Selector
 
-The portal's own picker — files, rooms, people, groups, or a list of the plugin's own items — opened as an aside.
+The portal's own picker — files, rooms, people, groups, or a list of the plugin's own items — opened as an aside. The files one can list [sections of the plugin's own](#sections-of-the-plugins-own) beside the portal's. A section in the portal's own Copy window is another thing, the [`FilesSelector`](../items/files-selector-item.md) scope.
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@ The portal's own picker — files, rooms, people, groups, or a list of the plugi
 | Class side | `Actions.showSelector` / `updateSelector` / `closeSelector` with `selectorProps` |
 | From a component | the same names on `usePluginActions()` |
 
-Contents: [The five types](#the-five-types) · [The Files selector: folder vs file](#the-files-selector-folder-vs-file) · [From a dialog: one surface at a time](#from-a-dialog-one-surface-at-a-time)
+Contents: [The five types](#the-five-types) · [The Files selector: folder vs file](#the-files-selector-folder-vs-file) · [Sections of the plugin's own](#sections-of-the-plugins-own) · [From a dialog: one surface at a time](#from-a-dialog-one-surface-at-a-time)
 
 ## The five types
 
@@ -79,6 +79,51 @@ openInEditor(copy.id);                             // a page load, not navigate(
 ```
 
 Progress and failure of the copy: the third shape in [Work that takes a while](floating-operations-button.md#work-that-takes-a-while).
+
+## Sections of the plugin's own
+
+`sections` of the `Files` props (portal 4.1) adds the folders and files of an outside service to the picker, after the portal's Files, Rooms and Forms: "attach a file from the portal or from the CRM" in one window. A section is `TFilesSelectorSection` of the installed SDK: `key`, `label`, `icon`, `getItems`, an optional `onCreateFolder` and its own `onSubmit`. `icon`, `getItems` and `onCreateFolder` work as [in the FilesSelector scope](../items/files-selector-item.md#fields), pages from `startIndex` and thrown errors included; the rest differs:
+
+- **The root level has to be reachable**: `openRoot: true` opens the picker on it, `withBreadCrumbs: true` leads back to it. With neither, nobody sees the section.
+- **Files can be picked only with `filterParam`**; without it, or with `FilterType.FoldersOnly`, they are grayed out, as the portal's are. The filter is not applied to the section: return only the files that fit.
+- **`onSubmit` of the section replaces the selector's**, and `getIsDisabled`, `onSelect` and `withCreate` are not asked inside it. It gets `{ folderId, folderTitle, file, fileName, isChecked }`; `file` is `undefined` when the user chose the open folder. In a picker of files return `isSubmitDisabled: true` with every page: the button then waits for a file.
+- It closes nothing by itself: return `Actions.closeSelector`. The button shows a loader until it resolves, and an `Error` it throws is shown as a toast with the picker still open.
+- Nobody else sees the section, so there are no role filters: leave it out of `sections` for those who should not have it. A portal before 4.1 ignores the field and opens the picker without it.
+
+```ts
+const close = (): IMessage => ({ actions: [Actions.closeSelector] });
+
+/** Returned from the click that attaches a file. */
+const attachFile = (): IMessage => ({
+  actions: [Actions.showSelector],
+  selectorProps: {
+    type: SelectorType.Files,
+    props: {
+      withHeader: true, headerProps: { label: t("attach.title"), isCloseable: true, onCloseClick: close }, onCancel: close,
+      openRoot: true, withBreadCrumbs: true, withSearch: true,
+      submitButtonLabel: t("attach.submit"),
+      filterParam: FilterType.DocumentsOnly,                                   // files can be picked, in the section too
+      getIsDisabled: ({ isFirstLoad, selectedItemId, selectedItemType }) =>
+        isFirstLoad || !selectedItemId || selectedItemType === "rooms",
+      onSubmit: async ({ selectedFileInfo }) => {                              // a file of the portal
+        if (!selectedFileInfo) return { actions: [Actions.showToast], toastProps: [{ type: ToastType.warning, title: t("pickAFile") }] };
+        await attachPortalFile(selectedFileInfo.id);
+        return close();
+      },
+      sections: [{
+        key: "crm", label: "CRM", icon: "crm.svg",
+        getItems: async (request) => ({ ...(await loadCrmPage(request)), isSubmitDisabled: true }),
+        onSubmit: async ({ file }) => {                                        // a file of the CRM
+          if (file) await attachCrmFile(file.id);
+          return close();
+        },
+      }],
+    },
+  },
+});
+```
+
+One `getItems` can serve both places: the picker here and the plugin's `FilesSelector` item.
 
 ## From a dialog: one surface at a time
 

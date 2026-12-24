@@ -77,7 +77,7 @@ A navigation sub-item changes through its parent's `items`, never on its own ([a
 | Callback belongs to | `updateProps` / `updateContext` | `updateCreateDialogModal` | `saveSettings` / `updateStatus` | everything else |
 |---|---|---|---|---|
 | A React component (`usePluginActions()`) | not offered — a component owns its state | not offered | not offered — `usePluginSettings().save()` stores the value and re-reads the status | all work |
-| A menu item, file click, `subMenu.onClick`, event handler, selector, notification panel or PostMessage callback | **silently ignored** — the setter they need belongs to a mounted element | **silently ignored** | works | all work |
+| A menu item, file click, `subMenu.onClick`, event handler, selector, notification panel or PostMessage callback, `onCopy` of a `FilesSelector` item | **silently ignored** — the setter they need belongs to a mounted element | **silently ignored** | works | all work |
 | The create dialog's own `onSave`, `onError`, `onChange`, `onSelect` | **silently ignored** | works | works | all work |
 | An element of an SDK 2 declarative tree | works | **silently ignored** | works | all work |
 
