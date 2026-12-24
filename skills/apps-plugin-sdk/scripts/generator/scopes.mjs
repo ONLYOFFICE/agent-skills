@@ -185,6 +185,12 @@ export const SCOPE_SPECS = {
     note: "section (files, rooms, forms or ai-hub) picks the sidebar section whose badge gets the messages, label is the heading above them in its panel; count is added to the section's number of new files and hides the item at 0, so keep it equal to what notifications.onLoad returns; onLoad runs every time the panel opens and returns { notifications: [{ id, date, title }] } - let a failed request throw, the portal shows the error; notifications.onMarkAsRead puts count back to 0 with updateArticleBadgeItem and returns Actions.updateArticleBadgeItems; messages on the plugin's own sidebar entry are badge and notifications of an ArticleNavigation item, not this scope; usersTypes, devices, users and groups decide who sees them; a portal before 4.1 skips the scope",
   },
 
+  FilesSelector: {
+    icons: ["icon-16.svg"],
+
+    note: "a section after the portal's own in the window where the user picks a folder to copy files to, and in no other window of the portal (a files selector the plugin opens takes sections of its own in selectorProps.props.sections); getItems({ folderId, search, startIndex }) returns { items: [{ id, label }], hasNextPage }, folderId is undefined at the top level, search filters the open folder and startIndex is the number of rows already loaded; a file goes in with itemType \"file\" and is shown for reference only; isSubmitDisabled marks a folder that only leads to others; onCreateFolder is optional and returns the new folder, without it there is no New folder row; onCopy gets the ids of the portal's files and folders and the plugin copies them itself, the window closes once it resolves; throw an Error with a text for the user from any of the three, the portal shows it as a toast; a long copy is started without waiting for it and returns Actions.addFloatingOperationsButton; icon is drawn at 16x16, fill=\"currentColor\" takes the color of the portal's own sections; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
+  },
+
   ArticleWidget: {
     types: ["IArticleWidgetItem"],
 

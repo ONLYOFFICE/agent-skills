@@ -54,6 +54,10 @@ const FILE_STUB = {
 
 const isFn = (value) => typeof value === "function";
 
+/** The FilterType values under which a files selector picks no files. */
+const FILTER_NONE = 0;
+const FILTER_FOLDERS_ONLY = 2;
+
 /** What a click that opens a surface says in the source - only those plugins hide one behind a fetch. */
 const OPENS_A_SURFACE = /dialogBodyComponent|mediaViewerProps/;
 
@@ -81,6 +85,8 @@ const INVOCATIONS = {
   SettingsTab: () => [],
   // Its callbacks are those of the notification panel: see #invokeNotifications.
   ArticleBadge: () => [],
+  // The portal shows what its callbacks throw: see #invokeFilesSection.
+  FilesSelector: () => [],
 };
 
 /** The scopes whose items open a notification panel, and the action that redraws their number. */
@@ -308,6 +314,7 @@ export class RuntimeChecks extends Check {
       if (this.options.invoke) {
         await this.#invokeItemCallbacks(scope, key, item);
         await this.#invokeNotifications(scope, key, item);
+        if (scope === "FilesSelector") await this.#invokeFilesSection(`${scope} item "${key}"`, item);
       }
     }
   }
@@ -414,6 +421,7 @@ export class RuntimeChecks extends Check {
         const result = await withTimeout(run(), CALLBACK_TIMEOUT_MS, where);
         this.shapes.message(where, result);
         this.#collectMessageSurfaces(where, result);
+        await this.#invokeSelectorSections(where, result);
         // Read from the message, not from this.surfaces - a component collected once already
         // does not grow the list, and that is not the same as the click opening nothing.
         openedSurface = Boolean(
@@ -443,6 +451,79 @@ export class RuntimeChecks extends Check {
 
       // A callback that threw took no failure path; its error above is the whole story.
       if (!threw) this.#reportNetworkTruncation(where, network.attempts - fetchesBefore, openedSurface);
+    }
+  }
+
+  /** The plugin's own sections of a files selector the click opens. */
+  async #invokeSelectorSections(where, message) {
+    const { type, props } = message?.selectorProps ?? {};
+    if (type !== "files" || !Array.isArray(props?.sections)) return;
+
+    const sections = props.sections.filter((section) => section && typeof section === "object");
+    const picksFiles = ![undefined, FILTER_NONE, FILTER_FOLDERS_ONLY].includes(props.filterParam);
+
+    this.shapes.filesSection.selector(where, { ...props, sections });
+
+    for (const section of sections)
+      await this.#invokeFilesSection(`${where} section "${section.key}"`, section, picksFiles);
+  }
+
+  /**
+   * What the window asks a section for: its top level, the next page of it, a new folder, then the
+   * choice - onCopy of a FilesSelector item, onSubmit of a section in a selector the plugin opens.
+   */
+  async #invokeFilesSection(where, item, picksFiles = false) {
+    const call = (name, run) =>
+      this.#callFromPanel(`${where} ${name}`, run, "the user gets this text in an error toast");
+    const root = { folderId: undefined, search: "", startIndex: 0 };
+
+    let page = null;
+
+    if (isFn(item.getItems)) {
+      const first = await call("getItems", () => item.getItems(root));
+
+      if (!first.threw) page = this.shapes.filesSection.page(`${where} getItems`, first.result);
+      if (page?.hasNextPage && page.items.length > 0) {
+        const next = await call("getItems for the second page", () => item.getItems({ ...root, startIndex: page.items.length }));
+
+        if (!next.threw) this.shapes.filesSection.nextPage(`${where} getItems`, page, next.result);
+      }
+    }
+
+    // The folder the user goes into: the first that opens, the top level without one, a made-up id when nothing was listed.
+    const folder = page?.items.find((entry) => entry.itemType !== "file" && !entry.isDisabled);
+    const folderId = page ? folder?.id : 1;
+
+    if (isFn(item.onCreateFolder) && (folder || !page?.isCreateFolderDisabled)) {
+      const at = `${where} onCreateFolder`;
+      const created = await call("onCreateFolder", () => item.onCreateFolder({ folderId, label: "New folder" }));
+
+      if (!created.threw) this.shapes.filesSection.created(at, created.result);
+    }
+
+    // A file is picked where it is listed, on the top level.
+    const file = picksFiles ? page?.items.find((entry) => entry.itemType === "file" && !entry.isDisabled) : undefined;
+    const isRefused = page?.isSubmitDisabled && !file && (picksFiles || !folder);
+    const choice = { folderId: file ? undefined : folderId, folderTitle: "Folder" };
+    const choices = {
+      onCopy: { ...choice, items: [{ id: FILE_STUB.id, itemType: "file" }] },
+      onSubmit: { ...choice, file: file && { id: file.id, label: file.label }, fileName: "", isChecked: false },
+    };
+
+    for (const [name, params] of Object.entries(choices)) {
+      if (!isFn(item[name])) continue;
+
+      const at = `${where} ${name}`;
+
+      if (isRefused) {
+        if (folder) this.info("runtime", `${at} was not checked - the top level has no file to pick; check it on a portal`);
+        continue;
+      }
+
+      const chosen = await call(name, () => item[name](params));
+
+      this.shapes.message(at, chosen.result);
+      this.#collectMessageSurfaces(at, chosen.result);
     }
   }
 
@@ -500,10 +581,15 @@ export class RuntimeChecks extends Check {
   }
 
   /**
-   * One callback of a notification panel. Unlike a click on an item, the portal catches what it
-   * throws and shows a toast of its own, so a refused request is no defect here - only unchecked.
+   * One callback of a notification panel or of a section of the files selector. Unlike a click on an
+   * item, the portal catches what it throws and shows a toast, so a refused request is no defect
+   * here - only unchecked. `onThrow` says what the user gets.
    */
-  async #callFromPanel(where, run) {
+  async #callFromPanel(
+    where,
+    run,
+    onThrow = `the user gets the portal's toast "Something went wrong" instead of the ${where.endsWith("onLoad") ? "messages" : "action"}`,
+  ) {
     const fetchesBefore = network.attempts;
     const outcome = (rest) => ({ result: undefined, threw: false, fetches: network.attempts - fetchesBefore, ...rest });
 
@@ -518,13 +604,13 @@ export class RuntimeChecks extends Check {
           `${where} threw: ${message}. A class-side callback has no runtime context - fetch and return an IMessage there, and use the hooks inside a component instead`,
         );
       else if (network.attempts > fetchesBefore || message.includes(NETWORK_REFUSED))
-        this.info("runtime", `${where} was not checked past its request - the sandbox has no network; open the panel on a portal`);
+        this.info("runtime", `${where} was not checked past its request - the sandbox has no network; check it on a portal`);
       else if (isMissingHostApi(e))
         this.warn("runtime", `${where} needs a browser API the validator does not stub (${message}) - verify this one on a portal`);
       else
         this.warn(
           "message",
-          `${where} threw: ${message}. If it throws on the portal too, the user gets the portal's toast "Something went wrong" instead of the ${where.endsWith("onLoad") ? "messages" : "action"}`,
+          `${where} threw: ${message}. If it throws on the portal too, ${onThrow}`,
         );
 
       return outcome({ threw: true });

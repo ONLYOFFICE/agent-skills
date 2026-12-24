@@ -34,6 +34,7 @@ import {
   USERS_TYPES,
 } from "../contract.mjs";
 import { Check } from "./findings.mjs";
+import { FilesSectionShapes } from "./files-section-shapes.mjs";
 import { NotificationShapes } from "./notification-shapes.mjs";
 
 /** Both role enums' values: the portal matches a UserRole value as well as a UsersType one. */
@@ -90,6 +91,7 @@ export class ShapeChecks extends Check {
     super(context);
 
     this.notifications = new NotificationShapes(context);
+    this.filesSection = new FilesSectionShapes(context);
   }
 
   /** One registered item, against the contract of the scope that registered it. */
@@ -379,6 +381,7 @@ export class ShapeChecks extends Check {
       );
 
     if (scope === "ArticleBadge") this.#checkArticleBadge(where, item);
+    if (scope === "FilesSelector") this.filesSection.item(where, item);
 
     // The portal reads a falsy one on a navigation item as a badge without messages.
     if (scope === "ArticleBadge" ? item.notifications !== undefined : scope === "ArticleNavigation" && item.notifications)

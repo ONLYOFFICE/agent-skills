@@ -251,6 +251,18 @@ export const SCOPE_CONTRACT = {
     required: ["key", "section", "label", "count", "notifications"],
     filter: "usersTypes",
   },
+  FilesSelector: {
+    iface: "IFilesSelectorPlugin",
+    item: "IFilesSelectorItem",
+    field: "filesSelectorItems",
+    getter: "getFilesSelectorItems",
+    adder: "addFilesSelectorItem",
+    updater: "updateFilesSelectorItem",
+    refresh: "updateFilesSelectorItems",
+    key: "key",
+    required: ["key", "label", "icon", "getItems", "onCopy"],
+    filter: "usersTypes",
+  },
 };
 
 export const SCOPES = Object.keys(SCOPE_CONTRACT);
@@ -420,6 +432,7 @@ const PAYLOAD_FREE_ACTIONS = [
   "update-info-panel-widget-items",
   "update-settings-tab-items",
   "update-article-badge-items",
+  "update-files-selector-items",
 ];
 
 export const KNOWN_ACTIONS = [...Object.keys(ACTION_PAYLOAD), ...PAYLOAD_FREE_ACTIONS];
