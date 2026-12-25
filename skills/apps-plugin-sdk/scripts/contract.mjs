@@ -251,6 +251,18 @@ export const SCOPE_CONTRACT = {
     required: ["key", "section", "label", "count", "notifications"],
     filter: "usersTypes",
   },
+  ItemBadge: {
+    iface: "IItemBadgePlugin",
+    item: "IItemBadgeItem",
+    field: "itemBadgeItems",
+    getter: "getItemBadgeItems",
+    adder: "addItemBadgeItem",
+    updater: "updateItemBadgeItem",
+    refresh: "updateItemBadgeItems",
+    key: "key",
+    required: ["key", "rooms"],
+    filter: "usersTypes",
+  },
 };
 
 export const SCOPES = Object.keys(SCOPE_CONTRACT);
@@ -420,6 +432,7 @@ const PAYLOAD_FREE_ACTIONS = [
   "update-info-panel-widget-items",
   "update-settings-tab-items",
   "update-article-badge-items",
+  "update-item-badge-items",
 ];
 
 export const KNOWN_ACTIONS = [...Object.keys(ACTION_PAYLOAD), ...PAYLOAD_FREE_ACTIONS];
