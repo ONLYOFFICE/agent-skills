@@ -43,7 +43,7 @@ import { SCOPE_CONTRACT } from "../contract.mjs";
 /** The scopes whose items carry a component the portal renders, with the surface each gets. */
 const COMPONENT_SCOPES = {
   ContextMenu: { width: 400, hasCurrentFile: false },
-  InfoPanel: { width: 337, hasCurrentFile: true },
+  InfoPanel: { width: 360, hasCurrentFile: true },
   MainButton: { width: 400, hasCurrentFile: false },
   ProfileMenu: { width: 400, hasCurrentFile: false },
   File: { width: 400, hasCurrentFile: false },
@@ -75,6 +75,8 @@ const COMPONENT_SCOPES = {
   // column of the 660px card, beside the avatar and the label column.
   ProfileTab: { width: 988, hasCurrentFile: false },
   ProfileField: { width: 350, hasCurrentFile: false },
+  InfoPanelWidget: { width: 360, hasCurrentFile: true },
+  SettingsTab: { width: 984, hasCurrentFile: false },
 };
 
 /** Widths the portal actually gives each surface, in px. */
@@ -258,6 +260,10 @@ const boot = async () => {
   for (const { scope, getter, width, hasCurrentFile, hostPadding } of SURFACE_TABLE) {
     for (const [key, item] of readMap(plugin[getter]?.())) {
       add(scope + "/" + key, item?.component, hasCurrentFile, width, hostPadding);
+
+      // A navigation sub-item is a page of its own.
+      for (const child of Array.isArray(item?.items) ? item.items : [])
+        add(scope + "/" + key + " > " + child?.key, child?.component, hasCurrentFile, width, hostPadding);
 
       // What a class-side click asks the portal to draw. The message is the only way to
       // reach a dialog or a viewer that no item carries directly.

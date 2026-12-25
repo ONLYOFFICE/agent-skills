@@ -154,7 +154,7 @@ export const SCOPE_SPECS = {
   ArticleNavigation: {
     icons: ["icon-20.svg"],
 
-    note: "key becomes the page URL (/p/<key>) so it must be unique across every installed plugin; appears pins the entry to Section.Files / Accounts / Settings; the component is a whole page - lay it out with the kit's Heading and Text",
+    note: "key becomes the page URL (/p/<key>) so it must be unique across every installed plugin; appears pins the entry to Section.Files / Accounts / Settings, and only an appears that lists Section.DeveloperTools puts it in Developer Tools (/developer-tools/p/<key>); the component is a whole page - lay it out with the kit's Heading and Text",
   },
 
   DashboardWidget: {
@@ -167,6 +167,26 @@ export const SCOPE_SPECS = {
 
   ProfileField: {
     note: "each item is a row of the profile card after the portal's own rows: label in the label column (optional), component in the value column - about 350px wide, vertically centered; on a narrow profile the row becomes a card with the label above; useCurrentUser() is the profile owner; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
+  },
+
+  InfoPanelWidget: {
+    note: "component is a block under the item's title in the info panel, on every portal tab or only on those listed in tabs (info_members, info_history, info_details, info_share, info_metadata), never on a plugin tab, its own included, scrolling with the tab's content - 360px wide, up to 760px when the person widens the panel, so lay it out fluidly; useCurrentFile() is the selection, live, and the component returns null when it has nothing to show for it; filesType, filesExsts, roomType, itemSecurity and itemId pick the selections as on an InfoPanel tab; widgets of several plugins stack by plugin name; none for several items, in Trash, on the root folder, on a room template, an agent or an agent template, a private item or in a private room, for an item opened through an expired external link or a room whose external link still asks for its password; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
+  },
+
+  Theme: {
+    note: "key, with the plugin name before it, is what the account keeps once the user picks the theme, so renaming it drops that choice; base (ThemeBase.light or ThemeBase.dark) is the portal theme drawn under it, and every role the palette leaves out, images and logos included, comes from base; a palette value is a CSS color, anything else is skipped; the theme is a card on the Interface theme tab of the profile for everyone the plugin is offered to, no usersTypes or devices; the portal reads the map again on Actions.updateStatus, so a palette built from settings returns updateStatus after it changes; a portal before 4.1 skips the scope",
+  },
+
+  SettingsTab: {
+    note: "section (a SettingsSection value: Customization, Security, Backup, Integration or AI) picks the one settings section the tab goes to, after the section's own tabs; key becomes the tab address (/portal-settings/<section>/p/<key>) and label the tab name; component fills the section under the tab bar with no current file and saves through a button of its own; the settings are open to the owner and full admins only, and usersTypes, devices, users and groups narrow it within them; a personal plugin adds no settings tabs; a portal before 4.1 skips the scope",
+  },
+
+  ArticleBadge: {
+    note: "section (files, rooms, forms or ai-hub) picks the sidebar section whose badge gets the messages, label is the heading above them in its panel; count is added to the section's number of new files and hides the item at 0, so keep it equal to what notifications.onLoad returns; onLoad runs every time the panel opens and returns { notifications: [{ id, date, title }] } - let a failed request throw, the portal shows the error; notifications.onMarkAsRead puts count back to 0 with updateArticleBadgeItem and returns Actions.updateArticleBadgeItems; messages on the plugin's own sidebar entry are badge and notifications of an ArticleNavigation item, not this scope; usersTypes, devices, users and groups decide who sees them; a portal before 4.1 skips the scope",
+  },
+
+  ItemBadge: {
+    note: "rooms is a plain object with the badges by room ID, not a Map or an array: { [roomId]: { icon, tooltip, label, onClick } }; icon (a file from assets/, drawn in one color by its shape) and tooltip (what the badge says) are required, a badge without either is not drawn; label is a number or a word after the icon, tiles leave out a word and phones both, so pass a count as a number and repeat the label in tooltip; onClick is optional and returns an IMessage, without it the badge is only a mark; one badge shows per room, the others open from +N; a badge is a state, unread messages go to ArticleBadge; rooms only, no files or folders, and none on private rooms, room templates, archived rooms and in AI Chat; after a change pass the whole rooms object to updateItemBadgeItem and return Actions.updateItemBadgeItems; usersTypes, devices, users and groups decide who sees them; a portal before 4.1 skips the scope",
   },
 
   ArticleWidget: {
@@ -183,7 +203,7 @@ export const SCOPE_SPECS = {
   getArticleWidgetItem = (): IArticleWidgetItem | null => this.articleWidgetItem;
 `,
 
-    note: "call this.setArticleWidgetItem({ component: Widget, icon: \"icon-16.svg\" }) here; Widget fills a 211px-wide slot at the top of the sidebar of each section in appears (Files, Accounts, Settings; all three when left out), and in a collapsed sidebar a dropdown of the same width opened from the item's icon (an SVG asset with a viewBox, drawn at 16x16 and recolored through the fill of its shapes, so one color and filled shapes, never outlines; without an icon the collapsed sidebar shows no widget), and each section shows one widget - that of the first plugin by name whose appears, usersTypes, devices, users and groups let it through; the sidebar remounts per section, so state that must outlive it (a typed query) lives at module scope, and the widget reaches the plugin's own page with usePluginActions().navigate(\"/p/<key>\"); a portal before 4.1 skips the scope",
+    note: "call this.setArticleWidgetItem({ component: Widget, icon: \"icon-16.svg\" }) here; Widget fills a 211px-wide slot at the top of the sidebar of each section in appears (Files, Accounts, Settings, DeveloperTools; the first three when left out), and in a collapsed sidebar a dropdown of the same width opened from the item's icon (an SVG asset with a viewBox, drawn at 16x16 and recolored through the fill of its shapes, so one color and filled shapes, never outlines; without an icon the collapsed sidebar shows no widget), and each section shows one widget - that of the first plugin by name whose appears, usersTypes, devices, users and groups let it through; the sidebar remounts per section, so state that must outlive it (a typed query) lives at module scope, and the widget reaches the plugin's own page with usePluginActions().navigate(\"/p/<key>\"); a portal before 4.1 skips the scope",
   },
 };
 

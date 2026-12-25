@@ -6,7 +6,7 @@ The self-test behind [`../test-validator.mjs`](../test-validator.mjs): builds th
 |---|---|
 | [`harness.mjs`](harness.mjs) | a temp workspace, a validator run, a scoreboard — knows nothing about ONLYOFFICE Apps |
 | [`fixtures.mjs`](fixtures.mjs) | the material to vary: manifests, hand-written ES module bundles, source files, a Vite config |
-| [`suites/`](suites/) | the claims, one file per area: `manifest` (manifest, assets, registration, how a stylesheet is imported), `items`, `ui` (modals), `runtime` (load, imports, build config, settings), `render` (each surface rendered with its own runtime), `locales` (tables keyed by a tag `PluginLocale` does not have), `sdk-drift` |
+| [`suites/`](suites/) | the claims, one file per area: `manifest` (manifest, assets, registration, how a stylesheet is imported), `items`, `notifications` (the messages behind a badge), `item-badges` (the badges on rooms), `ui` (modals), `runtime` (load, imports, build config, settings), `render` (each surface rendered with its own runtime), `locales` (tables keyed by a tag `PluginLocale` does not have), `sdk-drift` |
 
 Bundles are hand-written rather than compiled, which keeps this fast and offline — and blind to whether a real project builds; that is checked by generating and building one ([Verifying the toolchain](../README.md#verifying-the-toolchain)). Run it after touching anything in `scripts/`.
 

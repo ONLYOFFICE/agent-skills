@@ -68,25 +68,61 @@ const INVOCATIONS = {
   EventListener: (item) => (isFn(item.eventHandler) ? [["eventHandler", () => item.eventHandler()]] : []),
   InfoPanel: (item) => (isFn(item.subMenu?.onClick) ? [["subMenu.onClick", () => item.subMenu.onClick(1)]] : []),
   ArticleButton: () => [],
-  // The Home page card's button; without an onClick the card only navigates to the page.
+  // The buttons of the Home page and Developer Tools cards; without an onClick a card only navigates to the page.
   ArticleNavigation: (item) =>
-    isFn(item.dashboardCard?.onClick) ? [["dashboardCard.onClick", () => item.dashboardCard.onClick()]] : [],
+    ["dashboardCard", "developerToolsCard"]
+      .filter((card) => isFn(item[card]?.onClick))
+      .map((card) => [`${card}.onClick`, () => item[card].onClick()]),
   DashboardWidget: () => [],
   ProfileTab: () => [],
   ProfileField: () => [],
+  InfoPanelWidget: () => [],
+  Theme: () => [],
+  SettingsTab: () => [],
+  // Its callbacks are those of the notification panel: see #invokeNotifications.
+  ArticleBadge: () => [],
+  // The portal catches what a badge throws, unlike the clicks above: see #invokeRoomBadges.
+  ItemBadge: () => [],
 };
 
-const invocationsFor = (scope, item) => {
-  if (INVOCATIONS[scope]) return INVOCATIONS[scope](item);
+/** The scopes whose items open a notification panel, and the action that redraws their number. */
+const NOTIFICATION_REDRAW = {
+  ArticleNavigation: { action: "update-article-navigation-items", number: "badge" },
+  ArticleBadge: { action: "update-article-badge-items", number: "count" },
+};
 
+/** Every clickable part of the messages a panel loaded, as [name, run] pairs. */
+const messageClicks = (notifications) =>
+  notifications.flatMap((notification) => {
+    const at = `message "${notification?.id ?? "?"}"`;
+    const attachments = Array.isArray(notification?.attachments) ? notification.attachments : [];
+    const calls = isFn(notification?.onClick) ? [[`${at} onClick`, () => notification.onClick()]] : [];
+
+    for (const attachment of attachments)
+      for (const name of ["onClick", "onLocationClick"])
+        if (isFn(attachment?.[name]))
+          calls.push([`${at} attachment "${attachment.title ?? "?"}" ${name}`, () => attachment[name]()]);
+
+    return calls;
+  });
+
+const menuClicks = (item) => {
   const calls = [];
   if (isFn(item.onItemClick)) calls.push(["onItemClick", () => item.onItemClick(1)]);
   else if (isFn(item.onClick)) calls.push(["onClick", () => item.onClick(1)]);
   if (isFn(item.onGroupClick)) calls.push(["onGroupClick", () => item.onGroupClick([{ id: 1, itemType: "file" }])]);
+  return calls;
+};
 
-  // A submenu child is clicked by the same host code as its parent.
+const invocationsFor = (scope, item, isSubItem = false) => {
+  const calls = INVOCATIONS[scope] ? INVOCATIONS[scope](item) : menuClicks(item);
+
+  // The portal ignores a navigation sub-item's own items, so there is nothing to click in them.
+  if (scope === "ArticleNavigation" && isSubItem) return calls;
+
+  // A submenu child, or a navigation sub-item's card, is clicked by the same host code as its parent.
   for (const child of Array.isArray(item.items) ? item.items : [])
-    for (const [name, run] of invocationsFor(scope, child ?? {}))
+    for (const [name, run] of invocationsFor(scope, child ?? {}, true))
       calls.push([`> "${child?.key ?? child?.label ?? "?"}" ${name}`, run]);
 
   return calls;
@@ -263,10 +299,19 @@ export class RuntimeChecks extends Check {
     for (const [key, item] of entries) {
       this.shapes.item(scope, contract, key, item);
 
-      // An info panel tab is the one item surface the portal renders over a selection.
-      this.#collectSurface(`${scope} item "${key}" component`, item.component, scope === "InfoPanel");
+      // The info panel's tabs and widgets are the item surfaces the portal renders over a selection.
+      const overSelection = scope === "InfoPanel" || scope === "InfoPanelWidget";
+      this.#collectSurface(`${scope} item "${key}" component`, item.component, overSelection);
 
-      if (this.options.invoke) await this.#invokeItemCallbacks(scope, key, item);
+      // A navigation sub-item is a page of its own.
+      for (const child of Array.isArray(item.items) ? item.items : [])
+        this.#collectSurface(`${scope} item "${key}" > "${child?.key}" component`, child?.component, overSelection);
+
+      if (this.options.invoke) {
+        await this.#invokeItemCallbacks(scope, key, item);
+        await this.#invokeNotifications(scope, key, item);
+        if (scope === "ItemBadge") await this.#invokeRoomBadges(key, item);
+      }
     }
   }
 
@@ -401,6 +446,101 @@ export class RuntimeChecks extends Check {
 
       // A callback that threw took no failure path; its error above is the whole story.
       if (!threw) this.#reportNetworkTruncation(where, network.attempts - fetchesBefore, openedSurface);
+    }
+  }
+
+  async #invokeRoomBadges(key, item) {
+    for (const [roomId, badge] of Object.entries(item.rooms ?? {})) {
+      if (!isFn(badge?.onClick)) continue;
+
+      await this.#invokeCaught(`ItemBadge item "${key}" rooms["${roomId}"] onClick`, () => badge.onClick());
+    }
+  }
+
+  /** The panels of an item: its own and, on a navigation item, those of its sub-items. */
+  async #invokeNotifications(scope, key, item) {
+    const redraw = NOTIFICATION_REDRAW[scope];
+    if (!redraw) return;
+
+    const children = scope === "ArticleNavigation" && Array.isArray(item.items) ? item.items : [];
+    const owners = [
+      [`${scope} item "${key}"`, item],
+      ...children.map((child) => [`${scope} item "${key}" > "${child?.key ?? child?.label ?? "?"}"`, child]),
+    ];
+
+    for (const [where, owner] of owners)
+      if (owner?.notifications) await this.#invokePanel(`${where} notifications`, owner.notifications, redraw);
+  }
+
+  async #invokePanel(where, panel, { action, number }) {
+    if (isFn(panel.onLoad)) {
+      const load = await this.#callCaught(`${where}.onLoad`, () => panel.onLoad());
+
+      if (!load.threw) {
+        const notifications = this.shapes.notifications.loaded(`${where}.onLoad`, load.result);
+
+        if (load.fetches && notifications?.length === 0)
+          this.warn(
+            "message",
+            `${where}.onLoad returned no messages after its request failed - the user then reads that there is nothing new; let the error through, the portal catches it and says that something went wrong. The messages of a request that succeeds were not checked here`,
+          );
+
+        for (const [name, run] of messageClicks(notifications ?? [])) await this.#invokeCaught(`${where} ${name}`, run);
+      }
+    }
+
+    if (!isFn(panel.onMarkAsRead)) return;
+
+    const at = `${where}.onMarkAsRead`;
+    const read = await this.#invokeCaught(at, () => panel.onMarkAsRead());
+
+    if (!read.threw && !read.fetches && !read.result?.actions?.includes?.(action))
+      this.warn(
+        "message",
+        `${at} returned no "${action}" - the number is the plugin's own, so the badge keeps it after the user has read everything; reset ${number} on the item and return that action`,
+      );
+  }
+
+  /** A click whose errors the portal catches: what it returns is checked as any other message. */
+  async #invokeCaught(where, run) {
+    const call = await this.#callCaught(where, run);
+
+    this.shapes.message(where, call.result);
+    this.#collectMessageSurfaces(where, call.result);
+
+    return call;
+  }
+
+  /**
+   * One callback of a notification panel or of a room badge. Unlike a click on an item, the portal
+   * catches what it throws and shows a toast of its own, so a refused request is no defect here -
+   * only unchecked.
+   */
+  async #callCaught(where, run) {
+    const fetchesBefore = network.attempts;
+    const outcome = (rest) => ({ result: undefined, threw: false, fetches: network.attempts - fetchesBefore, ...rest });
+
+    try {
+      return outcome({ result: await withTimeout(run(), CALLBACK_TIMEOUT_MS, where) });
+    } catch (e) {
+      const message = e?.message ?? "";
+
+      if (/inside a plugin component/.test(message))
+        this.error(
+          "message",
+          `${where} threw: ${message}. A class-side callback has no runtime context - fetch and return an IMessage there, and use the hooks inside a component instead`,
+        );
+      else if (network.attempts > fetchesBefore || message.includes(NETWORK_REFUSED))
+        this.info("runtime", `${where} was not checked past its request - the sandbox has no network; check it on a portal`);
+      else if (isMissingHostApi(e))
+        this.warn("runtime", `${where} needs a browser API the validator does not stub (${message}) - verify this one on a portal`);
+      else
+        this.warn(
+          "message",
+          `${where} threw: ${message}. If it throws on the portal too, the user gets the portal's toast "Something went wrong" instead of the ${where.endsWith("onLoad") ? "messages" : "action"}`,
+        );
+
+      return outcome({ threw: true });
     }
   }
 

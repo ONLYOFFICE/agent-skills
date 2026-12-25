@@ -27,7 +27,7 @@ That is the whole registration for a module plugin (`"runtime": "module"` in `pa
 
 ## Per-scope interfaces
 
-Each scope's interface has a page, listed in [scopes.md](scopes.md): `API`, `Settings` and `PostMessage` in this folder ([api-plugin.md](api-plugin.md), [settings-plugin.md](settings-plugin.md), [post-message-plugin.md](post-message-plugin.md)), the eleven item-map scopes and `ArticleWidget` on their item pages, with what they share in [common-fields.md](../items/common-fields.md).
+Each scope's interface has a page, listed in [scopes.md](scopes.md): `API`, `Settings` and `PostMessage` in this folder ([api-plugin.md](api-plugin.md), [settings-plugin.md](settings-plugin.md), [post-message-plugin.md](post-message-plugin.md)), the sixteen item-map scopes and `ArticleWidget` on their item pages, with what they share in [common-fields.md](../items/common-fields.md).
 
 ## Two kinds of callback
 
@@ -38,7 +38,7 @@ Each scope's interface has a page, listed in [scopes.md](scopes.md): `API`, `Set
 
 Hooks throw outside a rendered component. The two worlds meet at `showModal`: a callback returns `{ actions: [Actions.showModal], modalDialogProps: { dialogBodyComponent: Panel } }` and `Panel` is React — but `useCurrentFile()` is `null` there, so pass the clicked id through a module variable or a factory ([hooks.md](../react/hooks.md#what-usecurrentfile-returns-where)).
 
-**A class-side callback carries its own error handling — all of them, not just the ones that await.** The host `await`s each one bare: `onItemClick`, `onClick`, `onGroupClick`, `subMenu.onClick` and `eventHandler` are called with no `try` around them, so a throw or a rejection becomes an unhandled rejection and the `IMessage` never reaches the dispatcher — no modal, no navigation, no toast, and an item that reads as broken. Return an error toast instead, carrying the portal's own words (a `PluginApiError`'s `message`, a `fetch`'s status text) rather than one house phrase for everything: a plugin's failed request does not move the user anywhere the way the portal's own do, so that toast is the entire diagnosis, both for the person clicking and for whoever they report it to.
+**A class-side callback carries its own error handling — all of them, not just the ones that await.** The host `await`s each one bare: `onItemClick`, `onClick`, `onGroupClick`, `subMenu.onClick` and `eventHandler` are called with no `try` around them, so a throw or a rejection becomes an unhandled rejection and the `IMessage` never reaches the dispatcher — no modal, no navigation, no toast, and an item that reads as broken. Return an error toast instead, carrying the portal's own words (a `PluginApiError`'s `message`, a `fetch`'s status text) rather than one house phrase for everything: a plugin's failed request does not move the user anywhere the way the portal's own do, so that toast is the entire diagnosis, both for the person clicking and for whoever they report it to. The one exception is the [notification panel](../components/notification-panel.md#loading-the-messages): the portal catches what its callbacks throw and shows a toast itself, so let those errors through.
 
 ```ts
 onItemClick = async (id: string | number): Promise<IMessage> => {
@@ -87,7 +87,7 @@ Still compile and render (SDK 2 forms), recognised by the validator and warned a
 - `ISettings.settings`/`onLoad` → `component` (`saveButton` is **not** deprecated — see below)
 - `IContextMenuItem.onClick`, `IMainButtonItem.onClick` → `onItemClick`
 - `window.Plugins.<pluginName> = plugin` — replaced by the default export; harmless but dead
-- build script `webpack && node ./scripts/createZip.js` → `vite build && npx build-docspace-plugin`
+- build script `webpack && node ./scripts/createZip.js` → `vite build && build-docspace-plugin`
 
 Removed in SDK 3, so an import of it no longer compiles: `ISeparatorItem`.
 

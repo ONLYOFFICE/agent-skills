@@ -62,7 +62,7 @@ invokes npm, so it is blind to the toolchain — see below.
 `npx create-docspace-plugin` is built on an interactive prompt (`inquirer`), so it blocks a tool
 call; it emits an empty `onLoadCallback`; it derives `pluginName` itself (`my-plugin` →
 `Myplugin`); and it knows nothing of the UI kit. Packaging, by contrast, comes from the SDK
-untouched: generated projects run `vite build && npx build-docspace-plugin`, and the build
+untouched: generated projects run `vite build && build-docspace-plugin`, and the build
 configs mirror the SDK's `template/`.
 
 ## Where the SDK and the UI kit come from
@@ -70,8 +70,8 @@ configs mirror the SDK's `template/`.
 `@onlyoffice/apps-ui-kit` is installed from npm at `UI_KIT_RANGE` in
 [`generator/project-files.mjs`](generator/project-files.mjs) — the range the portal itself
 installs, so a plugin compiles against the kit it is handed. The bundle keeps the kit external, so
-it is a build-time (types) need only. When the kit changes, move that range with the portal and
-update [references/ui-kit.md](../references/ui-kit.md) where behaviour moved —
+it is a build-time (types) need only and goes into `devDependencies`. When the kit changes, move
+that range with the portal and update [references/ui-kit.md](../references/ui-kit.md) where behaviour moved —
 `docspace-ui-kit-react` has a `sync-ui-kit-reference` skill that reports exactly what drifted.
 The SDK comes from npm at `SDK_RANGE` in the same file; its packer copies the installed package's
 `minDocSpaceVersion` into every generated plugin's `config.json`, and agents read the SDK's JSDoc
@@ -104,14 +104,14 @@ so after touching `generator/project-files.mjs`, `../templates/` or `../vendor/`
 or kit release:
 
 ```sh
-node skills/apps-plugin-sdk/scripts/generate-plugin.mjs --name smoke --plugin-name Smoke --scopes <all fifteen> --locales ru,pt-BR --dir ../smoke
+node skills/apps-plugin-sdk/scripts/generate-plugin.mjs --name smoke --plugin-name Smoke --scopes <all twenty> --locales ru,pt-BR --dir ../smoke
 cd ../smoke && npm install && npm run build && npm run typecheck && node ../agent-skills/skills/apps-plugin-sdk/scripts/validate-plugin.mjs . --invoke
 ```
 
 A missing `dist/plugin.zip` means the toolchain disagrees with itself, and `typecheck` is the
 only thing that reads the generated types at all — `vite build` strips them, so a broken
 `locales.ts` or `css-modules.d.ts` builds cleanly. Pass `--locales`, or the extra-language tables
-are never generated in a smoke run. Use all fifteen scopes — a renamed SDK export only surfaces
+are never generated in a smoke run. Use all twenty scopes — a renamed SDK export only surfaces
 when every scope's imports are emitted. If you swap the SDK for a checkout, `npm pack` it
 rather than linking the directory, or the SDK's `react` peer resolves outside the project and the
 validator cannot import the bundle.

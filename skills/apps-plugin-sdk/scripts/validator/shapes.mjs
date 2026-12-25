@@ -22,14 +22,19 @@
 
 import {
   ACTION_PAYLOAD,
+  BADGE_SECTIONS,
   DEVICES,
   EVENT_TYPES,
   KNOWN_ACTIONS,
   SECTIONS,
+  SETTINGS_SECTIONS,
+  THEME_BASES,
+  THEME_ROLES,
   USER_ROLES,
   USERS_TYPES,
 } from "../contract.mjs";
 import { Check } from "./findings.mjs";
+import { NotificationShapes } from "./notification-shapes.mjs";
 
 /** Both role enums' values: the portal matches a UserRole value as well as a UsersType one. */
 const ROLE_VALUES = [...new Set([...USERS_TYPES, ...USER_ROLES])];
@@ -37,6 +42,7 @@ const ROLE_VALUES = [...new Set([...USERS_TYPES, ...USER_ROLES])];
 /** The scopes whose items carry a submenu of the same interface in `items`. */
 const SUBMENU_SCOPES = ["ContextMenu", "MainButton"];
 const SIDEBAR_SCOPES = ["ArticleNavigation", "ArticleWidget"];
+const WIDGET_TABS = ["info_members", "info_history", "info_details", "info_share", "info_metadata"];
 
 /** The drawn shapes of an SVG, and every element whose fill its shapes inherit or carry. */
 const SVG_SHAPE_TAG = /<(?:path|circle|ellipse|rect|polygon|polyline|line)\b[^>]*>/g;
@@ -52,6 +58,7 @@ const carriesFill = (tag) => {
 const KEY_ADDRESS = {
   ArticleNavigation: "/p/<key>",
   ProfileTab: "/profile/p/<key>",
+  SettingsTab: "/portal-settings/<section>/p/<key>",
 };
 
 /** Actions whose setter belongs to a mounted element: from an item callback they do nothing. */
@@ -69,6 +76,8 @@ export const isReactComponent = (value) =>
     "$$typeof" in value &&
     !("props" in value));
 
+const isPlainObject = (value) => Object.prototype.toString.call(value) === "[object Object]";
+
 const isReactElement = (value) =>
   value !== null &&
   typeof value === "object" &&
@@ -76,10 +85,22 @@ const isReactElement = (value) =>
   "props" in value;
 
 export class ShapeChecks extends Check {
+  /** The keys of this plugin's navigation items and sub-items: each is a page under its key. */
+  #pageKeys = new Set();
+
+  constructor(context) {
+    super(context);
+
+    this.notifications = new NotificationShapes(context);
+  }
+
   /** One registered item, against the contract of the scope that registered it. */
   item(scope, contract, key, item) {
-    const where = `${scope} item "${key}"`;
+    this.#entry(`${scope} item "${key}"`, scope, contract, key, item);
+  }
 
+  /** An item, or with `parent` an ArticleNavigation sub-item - the portal stores it as an item of its own. */
+  #entry(where, scope, contract, key, item, parent) {
     for (const field of contract.required)
       if (item[field] === undefined)
         this.error("item", `${where} has no ${field}`);
@@ -91,21 +112,96 @@ export class ShapeChecks extends Check {
 
     this.#checkFilters(where, scope, contract, item);
     this.#checkIcon(where, item);
-    this.#checkScopeSpecifics(where, scope, item);
+    this.#checkScopeSpecifics(where, scope, item, key, parent);
     this.#checkKeyIsUrlSegment(where, scope, key);
 
     if (SUBMENU_SCOPES.includes(scope)) this.#checkMenuEntry(where, scope, contract, item);
 
+    if (scope === "ArticleNavigation") {
+      this.#checkPageKeyIsFree(where, key);
+      if (!parent) this.#checkSubItems(where, contract, item);
+    }
+
     // A scope keyed by extension has no room for a prefix.
-    if (contract.key === "key") this.#checkKeyIsNamespaced(where, key);
-    else if (typeof item.extension === "string" && key !== item.extension)
+    if (contract.key === "key") {
+      if (scope !== "Theme") this.#checkKeyIsNamespaced(where, key);
+    } else if (typeof item.extension === "string" && key !== item.extension)
       this.error(
         "item",
         `${where} is stored under a key other than its extension "${item.extension}" - the portal draws the icon from extension but finds the click by key, so the file shows the plugin's icon and opens as if no plugin owned it; key the map by the extension`,
       );
   }
 
+  #checkPageKeyIsFree(where, key) {
+    if (typeof key !== "string") return;
+
+    if (this.#pageKeys.has(key))
+      this.error(
+        "item",
+        `${where} repeats the key "${key}" of another item or sub-item of this plugin - the portal stores each as a page under its key, so only one of them is shown: an item before a sub-item, else the first sub-item; give each its own key`,
+      );
+
+    this.#pageKeys.add(key);
+  }
+
+  /**
+   * ArticleNavigation sub-items: one level under their parent, each checked as the item the
+   * portal stores it as, with the parent's appears when it has none.
+   */
+  #checkSubItems(where, contract, item) {
+    if (item.items === undefined) return;
+
+    if (!Array.isArray(item.items)) {
+      this.error(
+        "item",
+        `${where} items is not an array - the portal reads sub-items only from an array, so none of them is drawn`,
+      );
+      return;
+    }
+
+    const parentSections = item.appears ?? SECTIONS.filter((section) => section !== "DeveloperTools");
+
+    for (const [index, child] of item.items.entries()) {
+      if (!child || typeof child !== "object") {
+        this.warn(
+          "item",
+          `${where} items[${index}] is ${child === null ? "null" : JSON.stringify(child) ?? typeof child}, not a sub-item - the portal skips it, and the SDK type takes sub-items only; build a conditional list with .filter(Boolean) instead of leaving \`isAdmin && item\` in it`,
+        );
+        continue;
+      }
+
+      const at = `${where} > "${child.key ?? child.label ?? "?"}"`;
+
+      this.#entry(at, "ArticleNavigation", contract, child.key, child, item);
+
+      if (child.items !== undefined)
+        this.warn(
+          "item",
+          `${at} has items of its own, which the portal ignores - the sidebar menu is two levels deep, so those entries and their pages do not exist; list them in the top-level item's items instead`,
+        );
+
+      if (!Array.isArray(child.appears) || !Array.isArray(parentSections)) continue;
+
+      for (const section of child.appears)
+        if (SECTIONS.includes(section) && !parentSections.includes(section))
+          this.warn(
+            "item",
+            `${at} appears lists ${section}, where its parent is not shown - a sub-item stays within its parent's sections, so it has neither an entry nor a page there`,
+          );
+    }
+  }
+
   #checkFilters(where, scope, contract, entry) {
+    if (!contract.filter) {
+      for (const field of ["usersType", "usersTypes", "devices", "users", "groups"])
+        if (entry[field] !== undefined)
+          this.warn(
+            "item",
+            `${where} sets ${field}, which the portal does not read on ${scope} - the item goes to everyone the plugin is offered to`,
+          );
+      return;
+    }
+
     this.#checkFilterFieldName(where, scope, contract, entry);
 
     this.#filterValues(where, contract.filter, entry[contract.filter]);
@@ -271,7 +367,37 @@ export class ShapeChecks extends Check {
       );
   }
 
-  #checkScopeSpecifics(where, scope, item) {
+  #checkScopeSpecifics(where, scope, item, key, parent) {
+    if (scope === "Theme") this.#checkTheme(where, key, item);
+
+    if (
+      scope === "SettingsTab" &&
+      item.section !== undefined &&
+      !SETTINGS_SECTIONS.includes(item.section)
+    )
+      this.error(
+        "item",
+        `${where} section "${item.section}" is not a SettingsSection value (${SETTINGS_SECTIONS.join(", ")}) - the tab shows in no section`,
+      );
+
+    if (scope === "ArticleBadge") this.#checkArticleBadge(where, item);
+    if (scope === "ItemBadge" && item.rooms !== undefined) this.#checkRoomBadges(where, item.rooms);
+
+    // The portal reads a falsy one on a navigation item as a badge without messages.
+    if (scope === "ArticleBadge" ? item.notifications !== undefined : scope === "ArticleNavigation" && item.notifications)
+      this.notifications.panel(where, item.notifications);
+
+    if (
+      scope === "ArticleNavigation" &&
+      item.notifications &&
+      item.badge === undefined &&
+      !/\bbadge\b/.test(this.project.sourceText)
+    )
+      this.warn(
+        "item",
+        `${where} has notifications but no badge, and nothing in the source sets one - the panel opens from the badge only, so nobody can reach the messages; set badge to the number of unread ones`,
+      );
+
     if (scope === "EventListener" && !EVENT_TYPES.includes(item.eventType))
       this.error(
         "item",
@@ -309,7 +435,7 @@ export class ShapeChecks extends Check {
       else if (item.appears.length === 0)
         this.error(
           "item",
-          `${where} appears is an empty array - the entry is shown in no section at all; leave appears out to show it in every section`,
+          `${where} appears is an empty array - the entry is shown in no section at all; leave appears out to show it in Files, Accounts and Settings`,
         );
       else
         for (const section of item.appears)
@@ -319,6 +445,98 @@ export class ShapeChecks extends Check {
               `${where} appears contains "${section}", which is not a Section value (${SECTIONS.join(", ")}) - it matches no section, so the entry is missing from the one it was meant for`,
             );
     }
+
+    if (scope === "InfoPanelWidget" && item.tabs !== undefined)
+      this.#checkWidgetTabs(where, item.tabs);
+
+    const appears = item.appears ?? parent?.appears;
+
+    if (
+      scope === "ArticleNavigation" &&
+      item.developerToolsCard !== undefined &&
+      !(Array.isArray(appears) && appears.includes("DeveloperTools"))
+    )
+      this.error(
+        "item",
+        `${where} has a developerToolsCard but appears does not list DeveloperTools${parent && item.appears === undefined ? " (a sub-item without appears takes its parent's)" : ""} - the portal draws no card for an item that Developer Tools does not show`,
+      );
+  }
+
+  #checkArticleBadge(where, item) {
+    if (item.section !== undefined && !BADGE_SECTIONS.includes(item.section))
+      this.error(
+        "item",
+        `${where} section "${item.section}" is not a section with a badge (${BADGE_SECTIONS.join(", ")}) - the messages show nowhere`,
+      );
+
+    if (item.count !== undefined && Number.isNaN(Number(item.count)))
+      this.error(
+        "item",
+        `${where} count "${item.count}" is not a number - the portal adds it to the section's badge and leaves out an item whose count is not above 0, so the messages never show`,
+      );
+  }
+
+  #checkRoomBadges(where, rooms) {
+    if (!isPlainObject(rooms)) {
+      this.error(
+        "item",
+        `${where} rooms is not a plain object - the portal looks a badge up as rooms[roomId], so ${rooms instanceof Map ? "a Map shows none of them; fill an object, rooms[roomId] = badge" : "none of them is shown; key the badges by the room ID"}`,
+      );
+      return;
+    }
+
+    for (const [roomId, badge] of Object.entries(rooms)) this.#checkRoomBadge(`${where} rooms["${roomId}"]`, badge);
+  }
+
+  #checkRoomBadge(where, badge) {
+    if (badge === null || typeof badge !== "object") {
+      this.error(
+        "item",
+        `${where} is ${badge === null ? "null" : typeof badge}, not a badge - the portal draws nothing for this room; leave a room without a badge out of rooms`,
+      );
+      return;
+    }
+
+    for (const field of ["icon", "tooltip"])
+      if (typeof badge[field] !== "string" || badge[field].trim() === "")
+        this.error("item", `${where} has no ${field} - the portal does not draw a badge without ${field === "icon" ? "an icon" : "a tooltip"}`);
+
+    this.#checkIcon(where, badge);
+
+    if (typeof badge.icon === "string" && this.project.assetNames.includes(badge.icon) && !badge.icon.toLowerCase().endsWith(".svg"))
+      this.warn(
+        "item",
+        `${where} icon "${badge.icon}" is not an SVG - the portal fills the shape of the icon with one color, so a picture with a background becomes a solid square`,
+      );
+
+    if (badge.label !== undefined && !["string", "number"].includes(typeof badge.label))
+      this.error("item", `${where} label is ${badge.label === null ? "null" : typeof badge.label}, not a string or a number - the badge shows its icon only`);
+
+    if (badge.onClick !== undefined && typeof badge.onClick !== "function")
+      this.error("item", `${where} onClick is not a function - the badge is only a mark and does not react to a click`);
+  }
+
+  #checkWidgetTabs(where, tabs) {
+    if (!Array.isArray(tabs)) {
+      this.error(
+        "item",
+        `${where} tabs is not an array - the portal ignores it and shows the widget on every portal tab; list the tabs in an array`,
+      );
+      return;
+    }
+
+    if (tabs.length === 0)
+      this.error(
+        "item",
+        `${where} tabs is an empty array - the widget is shown on no tab at all; leave tabs out to show it on every portal tab`,
+      );
+
+    for (const tab of tabs)
+      if (!WIDGET_TABS.includes(tab))
+        this.error(
+          "item",
+          `${where} tabs contains "${tab}", which is not a portal tab (${WIDGET_TABS.join(", ")}) - it never matches; plugin tabs show no widgets either, so a block meant for a plugin's own tab goes into that tab's component`,
+        );
   }
 
   /** A key that is also a page address should read as one URL segment. */
@@ -334,6 +552,76 @@ export class ShapeChecks extends Check {
         ? `${where} key is not letters, digits and hyphens - the key is the page address ${address}: a portal before 4.1 puts it there as is, so a "/", "?" or "#" in it breaks the link, and a navigate("${address}") of the plugin's own has to encodeURIComponent it; use letters, digits and hyphens only`
         : `${where} key is not letters, digits and hyphens - the key is the tab address ${address}: the portal encodes it there, but a navigate("${address}") of the plugin's own has to encodeURIComponent it, or it opens another address; use letters, digits and hyphens only`,
     );
+  }
+
+  #checkTheme(where, key, item) {
+    if (item.key !== undefined) {
+      if (typeof item.key !== "string" || item.key.trim() === "") {
+        this.error(
+          "item",
+          `${where} key is empty or not a string - the portal shows no card for a theme without a key`,
+        );
+      } else {
+        if (key !== item.key)
+          this.error(
+            "item",
+            `${where} is stored under a key other than its key "${item.key}" - key the map by the theme's key`,
+          );
+
+        const pluginSlug = this.project.manifest.name;
+        if (pluginSlug && `${pluginSlug}:${item.key}`.length > 255)
+          this.error(
+            "item",
+            `${where} variant "${pluginSlug}:${item.key}" exceeds 255 characters - the server rejects pluginTheme values longer than 255 characters`,
+          );
+      }
+    }
+
+    if (item.label !== undefined && (typeof item.label !== "string" || item.label.trim() === ""))
+      this.error(
+        "item",
+        `${where} label is empty or not a string - the portal shows no card for a theme without a label`,
+      );
+
+    if (item.base !== undefined && !THEME_BASES.includes(item.base))
+      this.error(
+        "item",
+        `${where} base "${item.base}" is not a ThemeBase value (${THEME_BASES.join(", ")}) - the portal shows no card for it`,
+      );
+
+    const { palette } = item;
+    if (palette === undefined) return;
+
+    if (palette === null || typeof palette !== "object" || Array.isArray(palette)) {
+      this.error(
+        "item",
+        `${where} palette is not an object - the theme repaints nothing and looks exactly like its base`,
+      );
+      return;
+    }
+
+    const definedRoles = Object.keys(palette).filter(
+      (role) => palette[role] !== undefined,
+    );
+
+    for (const role of definedRoles) {
+      if (!THEME_ROLES.includes(role))
+        this.warn(
+          "item",
+          `${where} palette has "${role}", which is not a role the portal repaints (${THEME_ROLES.join(", ")}) - it is ignored`,
+        );
+      else if (typeof palette[role] !== "string" || palette[role].trim() === "")
+        this.error(
+          "item",
+          `${where} palette ${role} is not a CSS color string - the portal skips it and keeps the base's color for that role`,
+        );
+    }
+
+    if (!definedRoles.some((role) => THEME_ROLES.includes(role)))
+      this.warn(
+        "item",
+        `${where} palette sets no role the portal repaints - the theme looks exactly like its base`,
+      );
   }
 
   /** Item keys share one host-wide map per scope, across every installed plugin. */

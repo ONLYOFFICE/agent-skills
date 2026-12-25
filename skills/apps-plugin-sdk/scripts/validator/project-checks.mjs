@@ -67,7 +67,7 @@ export class ProjectChecks extends Check {
     if (!buildScript.includes("build-docspace-plugin"))
       this.error(
         "pkg.scripts",
-        `build script "${buildScript}" must end with "npx build-docspace-plugin" (SDK 1.1.1 createZip scripts are dead)`,
+        `build script "${buildScript}" must end with "build-docspace-plugin" (SDK 1.1.1 createZip scripts are dead)`,
       );
   }
 
@@ -338,12 +338,21 @@ export class ProjectChecks extends Check {
 
   #checkIconReferences(sourceText) {
     const references = sourceText.matchAll(
-      /(?:icon|fileRowIcon|fileTileIcon)\s*:\s*["']([^"']+)["']/g,
+      /\b(icon|fileRowIcon|fileTileIcon)\s*:\s*["']([^"']+)["']/g,
     );
 
-    for (const [, icon] of references)
+    for (const [, field, icon] of references) {
+      // IThemePalette also has a color role named `icon` (e.g. "#9da5b4", "rgb(...)").
+      if (
+        field === "icon" &&
+        this.project.scopes.includes("Theme") &&
+        /^(?:#|[a-z-]+\()/i.test(icon)
+      )
+        continue;
+
       if (!this.project.assetNames.includes(icon))
         this.error("icon", `icon "${icon}" referenced in src/ is not in assets/`);
+    }
   }
 
   /** Only unmistakable names are matched - a bare `body:` is too common a word. */
