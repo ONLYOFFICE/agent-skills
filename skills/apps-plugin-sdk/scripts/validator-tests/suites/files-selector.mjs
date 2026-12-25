@@ -171,14 +171,14 @@ export default ({ check, workspace }) => {
       `{
         key: "files", label: "CRM", icon: "logo.svg",
         getItems: async () => ({ items: [{ id: 1, label: "Deals" }, { id: 7, label: "Offer.docx", itemType: "file" }], isSubmitDisabled: true }),
-        onSubmit: async ({ folderId, file, fileName, isChecked }) => {
-          if (folderId !== undefined || file.id !== 7 || fileName !== "" || isChecked !== false) throw new Error("wrong choice");
+        onSubmit: async ({ folderId, files, fileName, isChecked }) => {
+          if (folderId !== undefined || files.map(({ id }) => id).join() !== "7" || fileName !== "" || isChecked !== false) throw new Error("wrong choice");
           return { actions: ["close-selector"] };
         },
       }, {
         key: "folders", label: "CRM", icon: "logo.svg",
         getItems: async () => ({ items: [{ id: 1, label: "Deals" }], isSubmitDisabled: true }),
-        onSubmit: ({ file }) => ({ actions: ["close-selector"], id: file.id }),
+        onSubmit: ({ files }) => ({ actions: ["close-selector"], id: files[0].id }),
       }`,
     ),
     "--invoke",
@@ -201,8 +201,8 @@ export default ({ check, workspace }) => {
       `{
         key: "save", label: "CRM", icon: "logo.svg",
         getItems: async () => ({ items: [{ id: 7, label: "Offer.docx", itemType: "file" }, { id: 1, label: "Deals" }] }),
-        onSubmit: async ({ folderId, file }) => {
-          if (folderId !== 1 || file !== undefined) throw new Error("wrong choice");
+        onSubmit: async ({ folderId, files }) => {
+          if (folderId !== 1 || files.length > 0) throw new Error("wrong choice");
           return { actions: ["close-selector"] };
         },
       }`,
@@ -214,6 +214,29 @@ export default ({ check, workspace }) => {
     "a section of a selector that picks folders gets the open folder and no file",
     foldersOnly.ok && !foldersOnly.mentions('section "save"'),
     foldersOnly.messageSummary,
+  );
+
+  const several = workspace.validateProject(
+    "section-several",
+    selectorProject(
+      "section-several",
+      `${ROOT_LEVEL}, isMultiSelect: true`,
+      `{
+        key: "attach", label: "CRM", icon: "logo.svg",
+        getItems: async () => ({ items: [7, 8, 9].map((id) => ({ id, label: id + ".docx", itemType: "file" })), isSubmitDisabled: true }),
+        onSubmit: async ({ files }) => {
+          if (files.length < 2) throw new Error("wrong choice");
+          return { actions: ["close-selector"] };
+        },
+      }`,
+    ),
+    "--invoke",
+  );
+
+  check(
+    "a section of a selector with isMultiSelect gets several files",
+    several.ok && !several.mentions('section "attach"'),
+    several.messageSummary,
   );
 
   const wrong = workspace.validateProject(

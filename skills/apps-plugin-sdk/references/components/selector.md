@@ -86,7 +86,8 @@ Progress and failure of the copy: the third shape in [Work that takes a while](f
 
 - **The root level has to be reachable**: `openRoot: true` opens the picker on it, `withBreadCrumbs: true` leads back to it. With neither, nobody sees the section.
 - **Files can be picked only with `filterParam`**; without it, or with `FilterType.FoldersOnly`, they are grayed out, as the portal's are. The filter is not applied to the section: return only the files that fit.
-- **`onSubmit` of the section replaces the selector's**, and `getIsDisabled`, `onSelect` and `withCreate` are not asked inside it. It gets `{ folderId, folderTitle, file, fileName, isChecked }`; `file` is `undefined` when the user chose the open folder. In a picker of files return `isSubmitDisabled: true` with every page: the button then waits for a file.
+- **`onSubmit` of the section replaces the selector's**, and `getIsDisabled`, `onSelect` and `withCreate` are not asked inside it. It gets `{ folderId, folderTitle, files, fileName, isChecked }`; `files` is a list of `{ id, label }`, empty when the user chose the open folder. In a picker of files return `isSubmitDisabled: true` with every page: the button then waits for a file.
+- **`isMultiSelect: true` works in the section too**: `files` then holds everything ticked in it, in its other folders as well, while `folderId` stays the open folder. The files of the portal and of a section never come together: the user confirms one or the other.
 - It closes nothing by itself: return `Actions.closeSelector`. The button shows a loader until it resolves, and an `Error` it throws is shown as a toast with the picker still open.
 - Nobody else sees the section, so there are no role filters: leave it out of `sections` for those who should not have it. A portal before 4.1 ignores the field and opens the picker without it.
 
@@ -113,8 +114,8 @@ const attachFile = (): IMessage => ({
       sections: [{
         key: "crm", label: "CRM", icon: "crm.svg",
         getItems: async (request) => ({ ...(await loadCrmPage(request)), isSubmitDisabled: true }),
-        onSubmit: async ({ file }) => {                                        // a file of the CRM
-          if (file) await attachCrmFile(file.id);
+        onSubmit: async ({ files }) => {                                       // files of the CRM
+          await attachCrmFiles(files.map(({ id }) => id));
           return close();
         },
       }],

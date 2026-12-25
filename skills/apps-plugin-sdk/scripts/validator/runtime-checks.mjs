@@ -472,18 +472,20 @@ export class RuntimeChecks extends Check {
 
     const sections = props.sections.filter((section) => section && typeof section === "object");
     const picksFiles = ![undefined, FILTER_NONE, FILTER_FOLDERS_ONLY].includes(props.filterParam);
+    const picks = picksFiles ? (props.isMultiSelect ? 2 : 1) : 0;
 
     this.shapes.filesSection.selector(where, { ...props, sections });
 
     for (const section of sections)
-      await this.#invokeFilesSection(`${where} section "${section.key}"`, section, picksFiles);
+      await this.#invokeFilesSection(`${where} section "${section.key}"`, section, picks);
   }
 
   /**
    * What the window asks a section for: its top level, the next page of it, a new folder, then the
    * choice - onCopy of a FilesSelector item, onSubmit of a section in a selector the plugin opens.
+   * `picks` is the number of files that selector lets the user pick.
    */
-  async #invokeFilesSection(where, item, picksFiles = false) {
+  async #invokeFilesSection(where, item, picks = 0) {
     const call = (name, run) =>
       this.#callCaught(`${where} ${name}`, run, "the user gets this text in an error toast");
     const root = { folderId: undefined, search: "", startIndex: 0 };
@@ -512,13 +514,16 @@ export class RuntimeChecks extends Check {
       if (!created.threw) this.shapes.filesSection.created(at, created.result);
     }
 
-    // A file is picked where it is listed, on the top level.
-    const file = picksFiles ? page?.items.find((entry) => entry.itemType === "file" && !entry.isDisabled) : undefined;
-    const isRefused = page?.isSubmitDisabled && !file && (picksFiles || !folder);
-    const choice = { folderId: file ? undefined : folderId, folderTitle: "Folder" };
+    // Files are picked where they are listed, on the top level.
+    const files = (page?.items ?? [])
+      .filter((entry) => entry.itemType === "file" && !entry.isDisabled)
+      .slice(0, picks)
+      .map(({ id, label }) => ({ id, label }));
+    const isRefused = page?.isSubmitDisabled && !files.length && (picks > 0 || !folder);
+    const choice = { folderId: files.length ? undefined : folderId, folderTitle: "Folder" };
     const choices = {
       onCopy: { ...choice, items: [{ id: FILE_STUB.id, itemType: "file" }] },
-      onSubmit: { ...choice, file: file && { id: file.id, label: file.label }, fileName: "", isChecked: false },
+      onSubmit: { ...choice, files, fileName: "", isChecked: false },
     };
 
     for (const [name, params] of Object.entries(choices)) {
