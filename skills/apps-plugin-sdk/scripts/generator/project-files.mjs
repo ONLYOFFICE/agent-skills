@@ -43,6 +43,7 @@ const DEPENDENCIES = {
 };
 
 const DEV_DEPENDENCIES = {
+  [UI_KIT_PACKAGE]: UI_KIT_RANGE,
   "@types/react": "^19.0.0",
   "@types/react-dom": "^19.0.0",
   "@vitejs/plugin-react": "^6.0.0",
@@ -71,7 +72,6 @@ export const buildManifest = ({ name, pluginName, description, author, scopeName
   dependencies: {
     [SDK_PACKAGE]: sdkTarball ? `file:./${sdkTarball}` : SDK_RANGE,
     ...DEPENDENCIES,
-    [UI_KIT_PACKAGE]: UI_KIT_RANGE,
   },
   devDependencies: DEV_DEPENDENCIES,
 });
