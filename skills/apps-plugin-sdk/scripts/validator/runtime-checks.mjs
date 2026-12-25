@@ -85,6 +85,8 @@ const INVOCATIONS = {
   SettingsTab: () => [],
   // Its callbacks are those of the notification panel: see #invokeNotifications.
   ArticleBadge: () => [],
+  // The portal catches what a badge throws, unlike the clicks above: see #invokeRoomBadges.
+  ItemBadge: () => [],
   // The portal shows what its callbacks throw: see #invokeFilesSection.
   FilesSelector: () => [],
 };
@@ -314,6 +316,7 @@ export class RuntimeChecks extends Check {
       if (this.options.invoke) {
         await this.#invokeItemCallbacks(scope, key, item);
         await this.#invokeNotifications(scope, key, item);
+        if (scope === "ItemBadge") await this.#invokeRoomBadges(key, item);
         if (scope === "FilesSelector") await this.#invokeFilesSection(`${scope} item "${key}"`, item);
       }
     }
@@ -454,6 +457,14 @@ export class RuntimeChecks extends Check {
     }
   }
 
+  async #invokeRoomBadges(key, item) {
+    for (const [roomId, badge] of Object.entries(item.rooms ?? {})) {
+      if (!isFn(badge?.onClick)) continue;
+
+      await this.#invokeCaught(`ItemBadge item "${key}" rooms["${roomId}"] onClick`, () => badge.onClick());
+    }
+  }
+
   /** The plugin's own sections of a files selector the click opens. */
   async #invokeSelectorSections(where, message) {
     const { type, props } = message?.selectorProps ?? {};
@@ -474,7 +485,7 @@ export class RuntimeChecks extends Check {
    */
   async #invokeFilesSection(where, item, picksFiles = false) {
     const call = (name, run) =>
-      this.#callFromPanel(`${where} ${name}`, run, "the user gets this text in an error toast");
+      this.#callCaught(`${where} ${name}`, run, "the user gets this text in an error toast");
     const root = { folderId: undefined, search: "", startIndex: 0 };
 
     let page = null;
@@ -544,7 +555,7 @@ export class RuntimeChecks extends Check {
 
   async #invokePanel(where, panel, { action, number }) {
     if (isFn(panel.onLoad)) {
-      const load = await this.#callFromPanel(`${where}.onLoad`, () => panel.onLoad());
+      const load = await this.#callCaught(`${where}.onLoad`, () => panel.onLoad());
 
       if (!load.threw) {
         const notifications = this.shapes.notifications.loaded(`${where}.onLoad`, load.result);
@@ -555,23 +566,14 @@ export class RuntimeChecks extends Check {
             `${where}.onLoad returned no messages after its request failed - the user then reads that there is nothing new; let the error through, the portal catches it and says that something went wrong. The messages of a request that succeeds were not checked here`,
           );
 
-        for (const [name, run] of messageClicks(notifications ?? [])) {
-          const at = `${where} ${name}`;
-          const click = await this.#callFromPanel(at, run);
-
-          this.shapes.message(at, click.result);
-          this.#collectMessageSurfaces(at, click.result);
-        }
+        for (const [name, run] of messageClicks(notifications ?? [])) await this.#invokeCaught(`${where} ${name}`, run);
       }
     }
 
     if (!isFn(panel.onMarkAsRead)) return;
 
     const at = `${where}.onMarkAsRead`;
-    const read = await this.#callFromPanel(at, () => panel.onMarkAsRead());
-
-    this.shapes.message(at, read.result);
-    this.#collectMessageSurfaces(at, read.result);
+    const read = await this.#invokeCaught(at, () => panel.onMarkAsRead());
 
     if (!read.threw && !read.fetches && !read.result?.actions?.includes?.(action))
       this.warn(
@@ -580,12 +582,22 @@ export class RuntimeChecks extends Check {
       );
   }
 
+  /** A click whose errors the portal catches: what it returns is checked as any other message. */
+  async #invokeCaught(where, run) {
+    const call = await this.#callCaught(where, run);
+
+    this.shapes.message(where, call.result);
+    this.#collectMessageSurfaces(where, call.result);
+
+    return call;
+  }
+
   /**
-   * One callback of a notification panel or of a section of the files selector. Unlike a click on an
-   * item, the portal catches what it throws and shows a toast, so a refused request is no defect
-   * here - only unchecked. `onThrow` says what the user gets.
+   * One callback of a notification panel, of a room badge or of a section of the files selector. Unlike a
+   * click on an item, the portal catches what it throws and shows a toast, so a refused request is
+   * no defect here - only unchecked. `onThrow` says what the user gets.
    */
-  async #callFromPanel(
+  async #callCaught(
     where,
     run,
     onThrow = `the user gets the portal's toast "Something went wrong" instead of the ${where.endsWith("onLoad") ? "messages" : "action"}`,
