@@ -1,6 +1,6 @@
 # ItemBadge
 
-A small mark on a room in the room list that tells the state of the room — a meeting is running and three people are in it, a document waits for approval. It is a **state, not a counter of news**: the number of unread messages goes on the section's badge with [`ArticleBadge`](article-badge-item.md), and the portal's own number of new files on the room stays apart from it.
+A small mark on a room in the room list that tells the state of the room — a meeting is running and three people are in it, a document waits for approval. It is a **state, not a counter of news**: the number of unread messages, of a section or [of a room](article-badge-item.md#numbers-on-the-rooms), goes to [`ArticleBadge`](article-badge-item.md), which adds it to the portal's own number of new files. This badge stands beside that number.
 
 | | |
 |---|---|
