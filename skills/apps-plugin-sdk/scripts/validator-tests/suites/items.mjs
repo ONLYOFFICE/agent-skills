@@ -445,6 +445,7 @@ export default ({ workspace, check }) => {
 </svg>`;
   const unscaledIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M0 0h16v16H0z" fill="#657077"/></svg>`;
   const groupFilledIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g fill="#657077"><path d="M0 0h16v16H0z"/></g></svg>`;
+  const rectIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#657077"/></svg>`;
 
   const navIconShapes = workspace.validateProject("nav-icon-shapes", {
     pkg: manifestFor("nav-icon-shapes", "FixtureNavIconShapes", { scopes: ["ArticleNavigation"] }),
@@ -455,6 +456,7 @@ export default ({ workspace, check }) => {
       onLoadBody: `this.pages.set("fixture-nav-icon-shapes-outlined", { key: "fixture-nav-icon-shapes-outlined", label: "Outlined", icon: "outlined.svg", component: () => null });
     this.pages.set("fixture-nav-icon-shapes-unscaled", { key: "fixture-nav-icon-shapes-unscaled", label: "Unscaled", icon: "unscaled.svg", component: () => null });
     this.pages.set("fixture-nav-icon-shapes-group", { key: "fixture-nav-icon-shapes-group", label: "Group", icon: "group.svg", component: () => null });
+    this.pages.set("fixture-nav-icon-shapes-rect", { key: "fixture-nav-icon-shapes-rect", label: "Rect", icon: "rect.svg", component: () => null });
     this.pages.set("fixture-nav-icon-shapes-filled", { key: "fixture-nav-icon-shapes-filled", label: "Filled", icon: "logo.svg", component: () => null });`,
     }),
     src: scopeSource({ adder: "addArticleNavigationItem", getter: "getArticleNavigationItems" }),
@@ -463,22 +465,29 @@ export default ({ workspace, check }) => {
       { name: "outlined.svg", contents: outlinedIcon },
       { name: "unscaled.svg", contents: unscaledIcon },
       { name: "group.svg", contents: groupFilledIcon },
+      { name: "rect.svg", contents: rectIcon },
     ],
   });
 
   check(
-    "a sidebar icon drawn only with strokes is warned about, since the sidebar recolors the fill of its shapes",
-    navIconShapes.warningsMention('icon "outlined.svg" has no shape with a fill'),
+    "a sidebar icon drawn with strokes is warned about, since the sidebar fills every path and circle",
+    navIconShapes.warningsMention('icon "outlined.svg" is drawn with a stroke'),
     navIconShapes.messageSummary,
   );
   check(
-    "a sidebar icon without a viewBox is warned about",
+    "a sidebar icon drawn with a rect is warned about, since the sidebar recolors only paths and circles",
+    navIconShapes.warningsMention('icon "rect.svg" draws a <rect>'),
+    navIconShapes.messageSummary,
+  );
+  check(
+    "a sidebar icon without a viewBox is warned about, and for nothing else when its paths are filled",
     navIconShapes.warningsMention('icon "unscaled.svg" has no viewBox') &&
-      !navIconShapes.mentions('icon "unscaled.svg" has no shape with a fill'),
+      !navIconShapes.mentions('icon "unscaled.svg" is drawn') &&
+      !navIconShapes.mentions('icon "unscaled.svg" draws'),
     navIconShapes.messageSummary,
   );
   check(
-    "a fill on a group, or on each shape with a viewBox, draws no icon warning",
+    "filled paths with a viewBox, the fill on them or on a group, draw no icon warning",
     !navIconShapes.mentions('icon "group.svg"') && !navIconShapes.mentions('icon "logo.svg"'),
     navIconShapes.messageSummary,
   );

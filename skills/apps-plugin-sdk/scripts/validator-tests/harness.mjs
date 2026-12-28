@@ -30,7 +30,7 @@ import { VITE_CONFIG } from "./fixtures.mjs";
 
 const validatorPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), "validate-plugin.mjs");
 
-const PLACEHOLDER_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='#657077'/></svg>";
+const PLACEHOLDER_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M0 0h16v16H0z' fill='#657077'/></svg>";
 
 const SDK_DIR = "@onlyoffice/docspace-plugin-sdk";
 

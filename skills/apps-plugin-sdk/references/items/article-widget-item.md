@@ -26,7 +26,7 @@ A portal before 4.1 has no slot: it skips the scope without a word, and the plug
 
 In the sidebars of the sections `appears` lists — Files (Home and the apps: Files, Rooms, Forms, the AI sections), Accounts, Settings, Developer Tools — right under the logo, or under the Back arrow in the Accounts, Settings and Developer Tools sidebars. The payments sidebar has no slot. The slot sticks to the top of the menu: the entries, and the Back arrow with them, scroll under it, so the widget stays in reach. On a phone it heads the opened drawer, which `navigate` closes. The slot takes the menu's side padding (20px on a desktop, 8px on a tablet and a phone), so a kit `SearchInput` with `scale` spans exactly the highlight of the entries; **the portal draws no frame**, and the widget sets no height of its own.
 
-A collapsed sidebar is icon-wide. There the slot shows the item's `icon` — the name of an SVG asset, drawn at 16×16 and recolored like the entries under it, so one color and filled shapes, with a `viewBox` (without one it is cropped, not scaled; a `.png` or `.jpg` is not drawn at all) — and a click opens the same `component` in a dropdown beside the sidebar, 211px wide as in the expanded slot, as tall as the component and never taller than the window (it scrolls inside). The dropdown closes on a click outside, on a second click on the icon, and when the portal moves to another page; the component is mounted only while it is open, so a request it makes in an effect runs on each opening. **Without an `icon` a collapsed sidebar shows no widget.**
+A collapsed sidebar is icon-wide. There the slot shows the item's `icon` — the name of an SVG asset, drawn at 16×16 and recolored like the entries under it — every `path` and `circle` filled in their color, whatever `fill` it carries, while other shapes keep their own — so filled paths and circles only, no outlines, with a `viewBox` (without one it is cropped, not scaled; a `.png` or `.jpg` is not drawn at all) — and a click opens the same `component` in a dropdown beside the sidebar, 211px wide as in the expanded slot, as tall as the component and never taller than the window (it scrolls inside). The dropdown closes on a click outside, on a second click on the icon, and when the portal moves to another page; the component is mounted only while it is open, so a request it makes in an effect runs on each opening. **Without an `icon` a collapsed sidebar shows no widget.**
 
 The sidebar is mounted anew when the user moves to another section, so the component's state is lost there. Keep what must survive — a typed query — at module scope, and share it with the plugin's page the same way: the widget and the page are separate React trees.
 
@@ -43,12 +43,20 @@ export const useQuery = () => useSyncExternalStore(subscribe, getQuery, getQuery
 const SearchBox = () => {
   const { navigate } = usePluginActions();
   return (
-    <SearchInput size={InputSize.base} scale value={useQuery()} placeholder={t("search.placeholder")}
-      onChange={(value) => { setQuery(value); if (value.trim()) navigate("/p/my-plugin-results"); }}
-      onClearSearch={() => setQuery("")} />
+    <form onSubmit={(event) => {
+      event.preventDefault();
+      const value = String(new FormData(event.currentTarget).get("query") ?? "").trim();
+      setQuery(value);
+      if (value) navigate("/p/my-plugin-results");
+    }}>
+      <SearchInput name="query" size={InputSize.base} scale value={useQuery()} placeholder={t("search.placeholder")}
+        onChange={setQuery} onClearSearch={() => setQuery("")} />
+    </form>
   );
 };
 // in onLoadCallback: this.setArticleWidgetItem({ component: SearchBox, icon: "search.svg" });
 ```
 
-`getServerSnapshot` (the third argument) matters only to the validator's render pass, which renders on the server; the portal does not. A widget may navigate on every query: a path that is already open adds no history entry, and on a phone the call closes the drawer, so the results are in view.
+`getServerSnapshot` (the third argument) matters only to the validator's render pass, which renders on the server; the portal does not.
+
+**Navigate on Enter, not on every change.** A move to another page closes the collapsed sidebar's dropdown, which stays open only on the page it was opened on, so the field the user is typing in is unmounted; on a phone every `navigate` closes the drawer; and from the Accounts or Settings sidebar the move goes to another section, whose sidebar is mounted anew, so the field loses focus. Typing still filters live once the results page is open, through the shared query. `SearchInput` reports a change only a second after typing stops, so the submit reads the field itself (`name` and `FormData`) rather than the last value reported.

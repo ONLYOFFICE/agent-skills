@@ -82,13 +82,15 @@ const DEFAULT_ICON_SIZE = 16;
 
 const sizeFromFileName = (fileName) => Number(fileName.match(/(\d+)/)?.[1] ?? DEFAULT_ICON_SIZE);
 
-// An explicit fill attribute on every shape: the portal recolors only shapes that carry one.
+// The square is a path, not a rect: the sidebar recolors only paths and circles.
 const placeholderSvg = (size, letter) => {
   const radius = Math.max(2, Math.round(size / 8));
+  const side = size - 2 * radius;
+  const corner = `a${radius} ${radius} 0 0 1`;
   const fontSize = Math.round(size * 0.5);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <rect width="${size}" height="${size}" rx="${radius}" fill="#657077"/>
+  <path d="M${radius} 0h${side}${corner} ${radius} ${radius}v${side}${corner} -${radius} ${radius}h-${side}${corner} -${radius} -${radius}v-${side}${corner} ${radius} -${radius}z" fill="#657077"/>
   <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="#ffffff"
         font-family="Arial, sans-serif" font-size="${fontSize}">${letter}</text>
 </svg>
