@@ -15,7 +15,7 @@ Contents: [Registering the page](#registering-the-page) · [The settings client]
 
 `setAdminPluginSettings({ component: SettingsPage })` in `onLoadCallback` registers the page, and `getAdminPluginSettings()` returns that same stored object, which the portal reads once each time the aside opens; the component loads and saves through `usePluginSettings()` ([below](#the-settings-client)). Stored settings are an opaque **string** delivered to `setAdminPluginSettingsValue` **after** installation, again on every re-enable, and after every `save()` in the session that saved — for class-side callbacks that need them — and straight after each delivery the portal re-reads `getStatus()` ([plugin.md](plugin.md#iplugin--always-required)). Parse defensively: `null`/`""` is a normal first-run value, and a throw there at load marks the plugin *Failed to initialize* and skips that re-read. They survive a disable/enable cycle.
 
-The page renders in an aside: a header, then your component, then the plugin's metadata, rendered by the portal behind a separator it draws itself (do not duplicate it), and a Save/Cancel footer the portal owns.
+The aside opens from *Settings* in the menu of the plugin's row, on the Plugin SDK page of Developer Tools. It holds a header, *Settings (plugin name)*; your component, 16px under it and nothing else; and a Save/Cancel footer the portal owns. The plugin's description, version, status and a failure reason are in another aside, **Info**, in the same menu.
 
 ## The settings client
 

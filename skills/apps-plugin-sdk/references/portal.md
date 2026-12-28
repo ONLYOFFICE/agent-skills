@@ -56,7 +56,7 @@ The packed `config.json` and how `package.json` maps onto it are in [Config](htt
 
 ## When loading fails
 
-A plugin that never becomes a plugin is reported — to whoever installed it: the administrator, or for a personal plugin its owner. The upload ends with a toast, **Failed to load** or **Failed to initialize**, carrying the reason; after that, on every page load, the plugin's row in the plugin list (Developer Tools → Plugin SDK on portal 4.1, Settings → Integration → Plugins before it) shows an icon — red for a load failure, in the warning colour for an initialization failure — whose tooltip is that reason, and the plugin's settings aside shows the same failure as its status. Users see nothing: for them the plugin is simply not there.
+A plugin that never becomes a plugin is reported — to whoever installed it: the administrator, or for a personal plugin its owner. The upload ends with a toast, **Failed to load** or **Failed to initialize**, carrying the reason; after that, on every page load, the plugin's row in the plugin list (Developer Tools → Plugin SDK on portal 4.1, Settings → Integration → Plugins before it) shows an icon — red for a load failure, in the warning colour for an initialization failure — whose tooltip is that reason, and the plugin's **Info**, opened from the same row, gives the failure as its status with the reason under it. Users see nothing: for them the plugin is simply not there.
 
 | The card says | The reason reads | Cause |
 |---|---|---|
@@ -78,7 +78,7 @@ The plugin loaded, so the portal reports nothing: none of these produce an error
 | Symptom | Cause |
 |---|---|
 | Nothing loads at all: no bundle request, no console output | `plugins.enabled` is off, or the paid period expired |
-| Installed and enabled, no CSS and no items; the plugin's settings aside gives its status as *Need enter settings* | `getStatus()` returned `hide` — reversible: the portal re-reads it after the stored settings arrive, after a settings save and on `Actions.updateStatus` |
+| Installed and enabled, no CSS and no items; the plugin's Info on the Plugin SDK page gives its status as *Need enter settings* | `getStatus()` returned `hide` — reversible: the portal re-reads it after the stored settings arrive, after a settings save and on `Actions.updateStatus` |
 | One scope is dead, others work | scope declared but its getter is missing, or `add*Item` never called |
 | A tab, page or modal opens **blank**; console `[Plugin: name] …` | the component threw while rendering — swallowed by the error boundary. Usually an unguarded parse, a conditional hook, or a bundled React (next rows) |
 | A tab, page or modal **never leaves its skeleton**; console *Uncaught (in promise)* | a request in an effect rejected with no `catch` — a rejected promise escapes the error boundary, so nothing replaces the loading state ([rendering.md](react/rendering.md#errors-loading-language-styling)) |
