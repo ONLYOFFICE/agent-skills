@@ -70,8 +70,8 @@ configs mirror the SDK's `template/`.
 `@onlyoffice/apps-ui-kit` is installed from npm at `UI_KIT_RANGE` in
 [`generator/project-files.mjs`](generator/project-files.mjs) — the range the portal itself
 installs, so a plugin compiles against the kit it is handed. The bundle keeps the kit external, so
-it is a build-time (types) need only. When the kit changes, move that range with the portal and
-update [references/ui-kit.md](../references/ui-kit.md) where behaviour moved —
+it is a build-time (types) need only and goes into `devDependencies`. When the kit changes, move
+that range with the portal and update [references/ui-kit.md](../references/ui-kit.md) where behaviour moved —
 `docspace-ui-kit-react` has a `sync-ui-kit-reference` skill that reports exactly what drifted.
 The SDK comes from npm at `SDK_RANGE` in the same file; its packer copies the installed package's
 `minDocSpaceVersion` into every generated plugin's `config.json`, and agents read the SDK's JSDoc
