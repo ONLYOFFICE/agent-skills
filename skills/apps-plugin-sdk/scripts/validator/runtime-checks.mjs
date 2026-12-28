@@ -81,6 +81,8 @@ const INVOCATIONS = {
   SettingsTab: () => [],
   // Its callbacks are those of the notification panel: see #invokeNotifications.
   ArticleBadge: () => [],
+  // The portal catches what a badge throws, unlike the clicks above: see #invokeRoomBadges.
+  ItemBadge: () => [],
 };
 
 /** The scopes whose items open a notification panel, and the action that redraws their number. */
@@ -308,6 +310,7 @@ export class RuntimeChecks extends Check {
       if (this.options.invoke) {
         await this.#invokeItemCallbacks(scope, key, item);
         await this.#invokeNotifications(scope, key, item);
+        if (scope === "ItemBadge") await this.#invokeRoomBadges(key, item);
       }
     }
   }
@@ -446,6 +449,14 @@ export class RuntimeChecks extends Check {
     }
   }
 
+  async #invokeRoomBadges(key, item) {
+    for (const [roomId, badge] of Object.entries(item.rooms ?? {})) {
+      if (!isFn(badge?.onClick)) continue;
+
+      await this.#invokeCaught(`ItemBadge item "${key}" rooms["${roomId}"] onClick`, () => badge.onClick());
+    }
+  }
+
   /** The panels of an item: its own and, on a navigation item, those of its sub-items. */
   async #invokeNotifications(scope, key, item) {
     const redraw = NOTIFICATION_REDRAW[scope];
@@ -463,7 +474,7 @@ export class RuntimeChecks extends Check {
 
   async #invokePanel(where, panel, { action, number }) {
     if (isFn(panel.onLoad)) {
-      const load = await this.#callFromPanel(`${where}.onLoad`, () => panel.onLoad());
+      const load = await this.#callCaught(`${where}.onLoad`, () => panel.onLoad());
 
       if (!load.threw) {
         const notifications = this.shapes.notifications.loaded(`${where}.onLoad`, load.result);
@@ -474,23 +485,14 @@ export class RuntimeChecks extends Check {
             `${where}.onLoad returned no messages after its request failed - the user then reads that there is nothing new; let the error through, the portal catches it and says that something went wrong. The messages of a request that succeeds were not checked here`,
           );
 
-        for (const [name, run] of messageClicks(notifications ?? [])) {
-          const at = `${where} ${name}`;
-          const click = await this.#callFromPanel(at, run);
-
-          this.shapes.message(at, click.result);
-          this.#collectMessageSurfaces(at, click.result);
-        }
+        for (const [name, run] of messageClicks(notifications ?? [])) await this.#invokeCaught(`${where} ${name}`, run);
       }
     }
 
     if (!isFn(panel.onMarkAsRead)) return;
 
     const at = `${where}.onMarkAsRead`;
-    const read = await this.#callFromPanel(at, () => panel.onMarkAsRead());
-
-    this.shapes.message(at, read.result);
-    this.#collectMessageSurfaces(at, read.result);
+    const read = await this.#invokeCaught(at, () => panel.onMarkAsRead());
 
     if (!read.threw && !read.fetches && !read.result?.actions?.includes?.(action))
       this.warn(
@@ -499,11 +501,22 @@ export class RuntimeChecks extends Check {
       );
   }
 
+  /** A click whose errors the portal catches: what it returns is checked as any other message. */
+  async #invokeCaught(where, run) {
+    const call = await this.#callCaught(where, run);
+
+    this.shapes.message(where, call.result);
+    this.#collectMessageSurfaces(where, call.result);
+
+    return call;
+  }
+
   /**
-   * One callback of a notification panel. Unlike a click on an item, the portal catches what it
-   * throws and shows a toast of its own, so a refused request is no defect here - only unchecked.
+   * One callback of a notification panel or of a room badge. Unlike a click on an item, the portal
+   * catches what it throws and shows a toast of its own, so a refused request is no defect here -
+   * only unchecked.
    */
-  async #callFromPanel(where, run) {
+  async #callCaught(where, run) {
     const fetchesBefore = network.attempts;
     const outcome = (rest) => ({ result: undefined, threw: false, fetches: network.attempts - fetchesBefore, ...rest });
 
@@ -518,7 +531,7 @@ export class RuntimeChecks extends Check {
           `${where} threw: ${message}. A class-side callback has no runtime context - fetch and return an IMessage there, and use the hooks inside a component instead`,
         );
       else if (network.attempts > fetchesBefore || message.includes(NETWORK_REFUSED))
-        this.info("runtime", `${where} was not checked past its request - the sandbox has no network; open the panel on a portal`);
+        this.info("runtime", `${where} was not checked past its request - the sandbox has no network; check it on a portal`);
       else if (isMissingHostApi(e))
         this.warn("runtime", `${where} needs a browser API the validator does not stub (${message}) - verify this one on a portal`);
       else

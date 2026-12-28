@@ -1,6 +1,6 @@
 # ArticleBadge
 
-Messages of the plugin's own behind the badge of a portal section — documents waiting for approval on Rooms, a finished conversion on Files. They share the section's one badge and its panel with the new files, so the user finds them where they already look. Messages that belong to the plugin's own page go on that page's sidebar entry instead: [`badge` and `notifications`](article-navigation-item.md#a-counter-and-its-messages) of its `ArticleNavigation` item.
+Messages of the plugin's own behind the badge of a portal section — documents waiting for approval on Rooms, a finished conversion on Files. They share the section's one badge and its panel with the new files, so the user finds them where they already look. Messages that belong to the plugin's own page go on that page's sidebar entry instead: [`badge` and `notifications`](article-navigation-item.md#a-counter-and-its-messages) of its `ArticleNavigation` item. The state of one room, a running meeting for one, is an [`ItemBadge`](item-badge-item.md) on that room.
 
 | | |
 |---|---|

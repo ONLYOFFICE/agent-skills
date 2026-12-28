@@ -185,6 +185,10 @@ export const SCOPE_SPECS = {
     note: "section (files, rooms, forms or ai-hub) picks the sidebar section whose badge gets the messages, label is the heading above them in its panel; count is added to the section's number of new files and hides the item at 0, so keep it equal to what notifications.onLoad returns; onLoad runs every time the panel opens and returns { notifications: [{ id, date, title }] } - let a failed request throw, the portal shows the error; notifications.onMarkAsRead puts count back to 0 with updateArticleBadgeItem and returns Actions.updateArticleBadgeItems; messages on the plugin's own sidebar entry are badge and notifications of an ArticleNavigation item, not this scope; usersTypes, devices, users and groups decide who sees them; a portal before 4.1 skips the scope",
   },
 
+  ItemBadge: {
+    note: "rooms is a plain object with the badges by room ID, not a Map or an array: { [roomId]: { icon, tooltip, label, onClick } }; icon (a file from assets/, drawn in one color by its shape) and tooltip (what the badge says) are required, a badge without either is not drawn; label is a number or a word after the icon, tiles leave out a word and phones both, so pass a count as a number and repeat the label in tooltip; onClick is optional and returns an IMessage, without it the badge is only a mark; one badge shows per room, the others open from +N; a badge is a state, unread messages go to ArticleBadge; rooms only, no files or folders, and none on private rooms, room templates, archived rooms and in AI Chat; after a change pass the whole rooms object to updateItemBadgeItem and return Actions.updateItemBadgeItems; usersTypes, devices, users and groups decide who sees them; a portal before 4.1 skips the scope",
+  },
+
   ArticleWidget: {
     types: ["IArticleWidgetItem"],
 
