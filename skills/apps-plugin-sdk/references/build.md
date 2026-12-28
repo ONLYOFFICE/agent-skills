@@ -112,7 +112,7 @@ Fix what it reports and run it again. Then **look at the screenshots** it writes
 
 ## 8. Report
 
-- where the archive is (`<target>/dist/plugin.zip`), what it does and where it appears (a page's URL `/p/<key>` is worth stating);
+- where the archive is (`<target>/dist/plugin.zip`), what it does and where it appears (a page's URL is worth stating: `/p/<key>` in Files, under the section's own path elsewhere, `/portal-settings/p/<key>` for one);
 - anything left as a placeholder — icons especially;
 - every third-party package the plugin now bundles, one line each: what it does, why it was the one to take, **and what it does not handle** — a library's known blind spot ([dependencies.md](dependencies.md)) becomes the plugin's silent bug, so it is part of the decision, not a footnote;
 - what could not be checked offline: a request whose shape only the portal answers, anything behind a real upload, an untested edge in someone else's format, a render path no fixture was pushed through;

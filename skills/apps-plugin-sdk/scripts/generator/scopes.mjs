@@ -154,7 +154,7 @@ export const SCOPE_SPECS = {
   ArticleNavigation: {
     icons: ["icon-20.svg"],
 
-    note: "key becomes the page URL (/p/<key>) so it must be unique across every installed plugin; appears pins the entry to Section.Files / Accounts / Settings, and only an appears that lists Section.DeveloperTools puts it in Developer Tools (/developer-tools/p/<key>); the component is a whole page - lay it out with the kit's Heading and Text",
+    note: "key is the last segment of the page URL, so it must be unique across every installed plugin: /p/<key> in Files, /accounts/p/<key>, /portal-settings/p/<key> or /developer-tools/p/<key> in the other sections, and navigate() takes the whole path; appears pins the entry to Section.Files / Accounts / Settings, and only an appears that lists Section.DeveloperTools puts it in Developer Tools; the component is a whole page - lay it out with the kit's Heading and Text",
   },
 
   DashboardWidget: {
