@@ -26,6 +26,7 @@ Portal 4.1. The types are `INotificationPanel`, `INotification` and `INotificati
 - `title` is one line and `text` two, both cut with an ellipsis. Everything is **plain text**: markup shows as it is written, so strip the HTML of a mail first.
 - The picture is the first of these the message has: `avatar`, a URL drawn as a circle, where `""` gives the initials from `title` and leaving it out means no avatar; `icon`, a file from `assets/` at 24×24, **not recolored**, so it has to read on the light and the dark theme; the icon of the sidebar entry, recolored like the entry, or on a portal section the plugin's logo.
 - `id` is unique within the list: the portal tells the rows apart by it.
+- `roomId`, on a portal section only, is the room the message belongs to: it shows in the panel of that room as well, when the item gives the room a number in [`rooms`](../items/article-badge-item.md#numbers-on-the-rooms).
 
 ## Clicks
 
