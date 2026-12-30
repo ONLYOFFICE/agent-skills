@@ -291,6 +291,9 @@ export const SETTINGS_SECTIONS = ["Customization", "Security", "Backup", "Integr
 /** The sidebar sections an ArticleBadge item may add its messages to with `section`. */
 export const BADGE_SECTIONS = ["files", "rooms", "forms", "ai-hub"];
 
+/** The people and groups of Contacts a ContextMenu or InfoPanelWidget item may list in `contactTypes`. */
+export const CONTACT_TYPES = ["member", "guest", "group"];
+
 /** The server's assetMaxCount. */
 const MAX_ASSETS = 10;
 
@@ -492,6 +495,7 @@ export const checkSdkDrift = (sdk, installedVersion) => {
   compare("Section values", SECTIONS, values(sdk.Section));
   compare("ThemeBase values", THEME_BASES, values(sdk.ThemeBase));
   compare("SettingsSection values", SETTINGS_SECTIONS, values(sdk.SettingsSection));
+  compare("ContactType values", CONTACT_TYPES, values(sdk.ContactType));
   compare(
     "actions",
     KNOWN_ACTIONS,

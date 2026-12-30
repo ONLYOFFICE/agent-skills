@@ -8,7 +8,7 @@ The portal's modal or aside, with a React component of the plugin's as its body.
 | Class side | `Actions.showModal` with `modalDialogProps` (carrying `dialogBodyComponent`); `Actions.closeModal` |
 | From a component | `showModal(props)`, `closeModal()` from `usePluginActions()` |
 | Surface | header from `dialogHeader`, and the close cross with it — no `dialogHeader`, no header and no cross, only Esc and the backdrop; **no footer slot**; a modal is padded on every side, an **aside only on the sides** — its vertical gutter is yours |
-| `useCurrentFile()` in the body | the opening component's current file; `null` when a class-side callback opened it ([hooks.md](../react/hooks.md#what-usecurrentfile-returns-where)) |
+| `useCurrentFile()` in the body | the opening component's current file; `null` when a class-side callback opened it ([hooks.md](../react/hooks.md#what-usecurrentfile-returns-where)). The same goes for `currentContact` of `usePluginRuntime()` |
 
 ```ts
 showModal({

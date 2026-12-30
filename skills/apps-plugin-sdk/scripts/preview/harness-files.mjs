@@ -38,6 +38,7 @@
  * hard-coded fallback.
  */
 
+import { CONTACTS, contactsOf, menuTargets } from "../contacts.mjs";
 import { SCOPE_CONTRACT } from "../contract.mjs";
 
 /** The scopes whose items carry a component the portal renders, with the surface each gets. */
@@ -171,6 +172,10 @@ const CURRENT_FILE = {
   isRoom: false,
 };
 
+const CONTACTS = ${JSON.stringify(CONTACTS, null, 2)};
+const contactsOf = ${contactsOf};
+const menuTargets = ${menuTargets};
+
 const CURRENT_USER = {
   id: "00000000-0000-0000-0000-000000000000",
   displayName: "Preview User",
@@ -194,8 +199,9 @@ const asyncRecord = (label) => async (...args) => {
   throw new Error("the preview harness has no portal API - fetch from an effect and handle the failure");
 };
 
-const runtime = (hasCurrentFile) => ({
+const runtime = (hasCurrentFile, currentContact) => ({
   currentFile: hasCurrentFile ? CURRENT_FILE : null,
+  currentContact,
   currentUser: CURRENT_USER,
   actions: new Proxy({}, { get: (_t, p) => record("actions." + String(p)) }),
   api: new Proxy({}, { get: (_t, p) => asyncRecord("api." + String(p)) }),
@@ -210,12 +216,12 @@ const runtime = (hasCurrentFile) => ({
 const surfaces = [];
 const seen = new Set();
 
-const add = (where, component, hasCurrentFile, width, hostPadding = null) => {
+const add = (where, component, hasCurrentFile, width, hostPadding = null, contact = null) => {
   if (!component || typeof component !== "function") return;
   const key = where;
   if (seen.has(key)) return;
   seen.add(key);
-  surfaces.push({ where, component, hasCurrentFile, width, hostPadding });
+  surfaces.push({ where, component, hasCurrentFile, width, hostPadding, contact });
 };
 
 const readMap = (value) => {
@@ -229,7 +235,7 @@ const readMap = (value) => {
 /* The class-side callbacks the portal calls on an item of this scope - submenu children
  * included - each with the argument the portal passes, on its own object, and named by where
  * it sits so two children's dialogs stay two surfaces. The same set validate-plugin.mjs runs. */
-const clicksOf = (scope, item, path = "") => {
+const clicksOf = (scope, item, path = "", parent = null) => {
   if (!item) return [];
   const calls = [];
   const push = (owner, name, arg, label = "") => {
@@ -241,11 +247,14 @@ const clicksOf = (scope, item, path = "") => {
   else if (scope === "EventListener") push(item, "eventHandler", undefined);
   else if (scope === "InfoPanel") push(item.subMenu, "onClick", 1);
   else if (scope === "ContextMenu" || scope === "MainButton") {
-    if (typeof item.onItemClick === "function") push(item, "onItemClick", 1);
-    else push(item, "onClick", 1);
-    push(item, "onGroupClick", [{ id: 1, itemType: "file" }], " (group)");
+    for (const target of menuTargets(item, parent)) {
+      const on = target.itemType === "file" ? "" : " on a " + target.itemType;
+      if (typeof item.onItemClick === "function") push(item, "onItemClick", target.id, on);
+      else push(item, "onClick", target.id, on);
+      push(item, "onGroupClick", [target], on + " (group)");
+    }
     for (const child of Array.isArray(item.items) ? item.items : [])
-      calls.push(...clicksOf(scope, child, path + " > " + (child?.key ?? "?")));
+      calls.push(...clicksOf(scope, child, path + " > " + (child?.key ?? "?"), item));
   }
   return calls;
 };
@@ -259,7 +268,12 @@ const boot = async () => {
 
   for (const { scope, getter, width, hasCurrentFile, hostPadding } of SURFACE_TABLE) {
     for (const [key, item] of readMap(plugin[getter]?.())) {
-      add(scope + "/" + key, item?.component, hasCurrentFile, width, hostPadding);
+      // A widget with contactTypes is over a file or a room only when it lists their types too.
+      const contacts = scope === "InfoPanelWidget" ? contactsOf(item) : [];
+      for (const contact of contacts)
+        add(scope + "/" + key + " on a " + contact.type, item.component, false, width, hostPadding, contact);
+      if (!contacts.length || item.filesType?.length)
+        add(scope + "/" + key, item?.component, hasCurrentFile, width, hostPadding);
 
       // A navigation sub-item is a page of its own.
       for (const child of Array.isArray(item?.items) ? item.items : [])
@@ -309,7 +323,7 @@ const boot = async () => {
     createElement(
       ThemeProviderComponent,
       { theme },
-      shown.map(({ where, component, hasCurrentFile, width, hostPadding }) => {
+      shown.map(({ where, component, hasCurrentFile, width, hostPadding, contact }) => {
         const surface = createElement(
           "div",
           {
@@ -318,7 +332,7 @@ const boot = async () => {
             "data-surface-width": String(width),
             style: { width: "100%", maxWidth: "100%" },
           },
-          createElement(withPluginRuntime(component), { runtime: runtime(hasCurrentFile) }),
+          createElement(withPluginRuntime(component), { runtime: runtime(hasCurrentFile, contact) }),
         );
 
         return createElement("div", { key: where, style: { width: width || "100%", maxWidth: "100%" } }, [

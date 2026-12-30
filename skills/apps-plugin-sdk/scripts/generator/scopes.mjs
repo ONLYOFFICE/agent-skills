@@ -104,7 +104,7 @@ export const SCOPE_SPECS = {
 
     icons: ["icon-16.svg"],
 
-    note: "the host reads usersTypes (plural) here, and fileExt/fileType decide which rows the item appears on; a modal opened from onItemClick gets no current file, so capture the id in the closure",
+    note: "the host reads usersTypes (plural) here, and fileExt/fileType decide which rows the item appears on; contactTypes (ContactType.member, guest, group) puts it into the menus of people and groups in Contacts on portal 4.1, with fileType: [] when it is only for them - an older portal shows it for every file otherwise; a modal opened from onItemClick gets no current file, so capture the id in the closure",
   },
 
   InfoPanel: {
@@ -170,7 +170,7 @@ export const SCOPE_SPECS = {
   },
 
   InfoPanelWidget: {
-    note: "component is a block under the item's title in the info panel, on every portal tab or only on those listed in tabs (info_members, info_history, info_details, info_share, info_metadata), never on a plugin tab, its own included, scrolling with the tab's content - 360px wide, up to 760px when the person widens the panel, so lay it out fluidly; useCurrentFile() is the selection, live, and the component returns null when it has nothing to show for it; filesType, filesExsts, roomType, itemSecurity and itemId pick the selections as on an InfoPanel tab; widgets of several plugins stack by plugin name; none for several items, in Trash, on the root folder, on a room template, an agent or an agent template, a private item or in a private room, for an item opened through an expired external link or a room whose external link still asks for its password; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
+    note: "component is a block under the item's title in the info panel, on every portal tab or only on those listed in tabs (info_members, info_history, info_details, info_share, info_metadata), never on a plugin tab, its own included, scrolling with the tab's content - 360px wide, up to 760px when the person widens the panel, so lay it out fluidly; useCurrentFile() is the selection, live, and the component returns null when it has nothing to show for it; filesType, filesExsts, roomType, itemSecurity and itemId pick the selections as on an InfoPanel tab; contactTypes (ContactType.member, guest, group) shows it under the name of a person or a group in Contacts instead, or as well when filesType is listed too, and there usePluginRuntime().currentContact is the selection; widgets of several plugins stack by plugin name; none for several items, in Trash, on the root folder, on a room template, an agent or an agent template, a private item or in a private room, for an item opened through an expired external link or a room whose external link still asks for its password; usersTypes, devices, users and groups decide who sees it; a portal before 4.1 skips the scope",
   },
 
   Theme: {

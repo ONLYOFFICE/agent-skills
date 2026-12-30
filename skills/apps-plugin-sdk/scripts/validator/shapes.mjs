@@ -23,6 +23,7 @@
 import {
   ACTION_PAYLOAD,
   BADGE_SECTIONS,
+  CONTACT_TYPES,
   DEVICES,
   EVENT_TYPES,
   KNOWN_ACTIONS,
@@ -43,6 +44,9 @@ const ROLE_VALUES = [...new Set([...USERS_TYPES, ...USER_ROLES])];
 /** The scopes whose items carry a submenu of the same interface in `items`. */
 const SUBMENU_SCOPES = ["ContextMenu", "MainButton"];
 const SIDEBAR_SCOPES = ["ArticleNavigation", "ArticleWidget"];
+const CONTACT_SCOPES = ["ContextMenu", "InfoPanelWidget"];
+/** What narrows an item for files and rooms and is not read in Contacts. */
+const FILE_FILTERS = ["fileExt", "filesExsts", "roomType", "security", "itemSecurity", "tabs"];
 const WIDGET_TABS = ["info_members", "info_history", "info_details", "info_share", "info_metadata"];
 
 /** The sidebar fills every path and circle in its own color; these shapes keep the color they were drawn in. */
@@ -202,6 +206,52 @@ export class ShapeChecks extends Check {
 
     this.#filterValues(where, contract.filter, entry[contract.filter]);
     this.#filterValues(where, "devices", entry.devices);
+
+    if (CONTACT_SCOPES.includes(scope) && entry.contactTypes !== undefined)
+      this.#checkContactTypes(where, entry);
+  }
+
+  #checkContactTypes(where, entry) {
+    const { contactTypes } = entry;
+    const isForFiles = (entry.fileType ?? entry.filesType)?.length > 0;
+
+    if (!Array.isArray(contactTypes)) {
+      this.error("item", `${where} contactTypes must be an array of ContactType values`);
+      return;
+    }
+
+    if (contactTypes.length === 0 && !isForFiles)
+      this.error(
+        "item",
+        `${where} contactTypes is an empty array - it names nobody in Contacts, and an item with contactTypes shows for files and rooms only when it lists their types too; leave contactTypes out of an item that is not for Contacts`,
+      );
+
+    for (const type of contactTypes)
+      if (!CONTACT_TYPES.includes(type))
+        this.error(
+          "item",
+          `${where} contactTypes contains "${type}", which is not a ContactType value (${CONTACT_TYPES.join(", ")}) - it matches nobody in Contacts`,
+        );
+
+    if (isForFiles) return;
+
+    for (const field of FILE_FILTERS)
+      if (entry[field] !== undefined)
+        this.warn(
+          "item",
+          `${where} sets ${field}, which the portal does not check in Contacts - the item is shown for everyone its contactTypes name`,
+        );
+  }
+
+  #checkChildContacts(where, child, parent) {
+    if (!Array.isArray(child.contactTypes)) return;
+
+    for (const type of child.contactTypes)
+      if (CONTACT_TYPES.includes(type) && !parent.contactTypes?.includes(type))
+        this.warn(
+          "item",
+          `${where} contactTypes lists ${type}, where its parent is not shown - a submenu child is only where its parent is, so add ${type} to the contactTypes of the parent`,
+        );
   }
 
   #checkIcon(where, entry) {
@@ -250,7 +300,7 @@ export class ShapeChecks extends Check {
           : `${where} nests deeper than 2 levels - the SDK types leave items off a child, and the portal drops a child's items, so it renders as an entry that does nothing; keep the submenu one level deep`,
       );
 
-    this.#checkSubmenu(where, scope, contract, entry.items);
+    this.#checkSubmenu(where, scope, contract, entry);
   }
 
   /**
@@ -292,16 +342,19 @@ export class ShapeChecks extends Check {
    * carry every mistake its parent can. A ContextMenu child is filtered like its parent; a
    * MainButton child is not, its filters are copied in unread, so their values are moot.
    */
-  #checkSubmenu(where, scope, contract, children) {
-    if (!Array.isArray(children)) return;
+  #checkSubmenu(where, scope, contract, parent) {
+    if (!Array.isArray(parent.items)) return;
 
-    for (const child of children) {
+    for (const child of parent.items) {
       if (!child || typeof child !== "object") continue;
 
       const at = `${where} > "${child.key ?? child.label ?? "?"}"`;
 
       if (scope === "MainButton") this.#warnUnreadFilters(at, child);
-      else this.#checkFilters(at, scope, contract, child);
+      else {
+        this.#checkFilters(at, scope, contract, child);
+        this.#checkChildContacts(at, child, parent);
+      }
 
       this.#checkIcon(at, child);
       this.#checkMenuEntry(at, scope, contract, child);
@@ -451,6 +504,12 @@ export class ShapeChecks extends Check {
 
     if (scope === "InfoPanelWidget" && item.tabs !== undefined)
       this.#checkWidgetTabs(where, item.tabs);
+
+    if (scope === "ContextMenu" && item.contactTypes !== undefined && item.fileType === undefined)
+      this.warn(
+        "item",
+        `${where} has contactTypes but no fileType - portal 4.1 shows it in Contacts only, but an older portal does not read contactTypes and shows it for every file, folder and room, whose id the click then gets; set fileType: [] on an item that is only for Contacts`,
+      );
 
     const appears = item.appears ?? parent?.appears;
 

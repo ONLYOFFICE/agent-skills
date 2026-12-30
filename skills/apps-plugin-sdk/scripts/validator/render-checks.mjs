@@ -76,8 +76,9 @@ const clientProxy = (label) =>
  * a component that fires an action or a request during render, instead of from an effect or
  * an event, is reported as that.
  */
-const pluginRuntime = (currentFile) => ({
+const pluginRuntime = (currentFile, currentContact) => ({
   currentFile,
+  currentContact,
   currentUser: CURRENT_USER,
   actions: clientProxy("actions"),
   api: clientProxy("api"),
@@ -101,7 +102,7 @@ export class RenderChecks extends Check {
   }
 
   /**
-   * @param surfaces {{ where: string, component: unknown, hasCurrentFile: boolean }[]}
+   * @param surfaces {{ where: string, component: unknown, hasCurrentFile: boolean, contact: object | null }[]}
    *   every component the loader would render, with the selection its surface receives.
    */
   async run(surfaces) {
@@ -112,18 +113,20 @@ export class RenderChecks extends Check {
 
     const { renderToStaticMarkup, createElement, withPluginRuntime } = renderer;
 
-    for (const { where, component, hasCurrentFile } of surfaces) {
+    for (const surface of surfaces) {
+      const { component, hasCurrentFile, contact } = surface;
+
       // A memo/forwardRef object renders too; anything else shapes.mjs has already reported.
       if (!isReactComponent(component)) continue;
 
-      const runtime = pluginRuntime(hasCurrentFile ? CURRENT_FILE : null);
+      const runtime = pluginRuntime(hasCurrentFile ? CURRENT_FILE : null, contact);
       this.report.attempted += 1;
 
       try {
         renderToStaticMarkup(createElement(withPluginRuntime(component), { runtime }));
         this.report.rendered += 1;
       } catch (e) {
-        this.#reportRenderFailure(where, hasCurrentFile, e);
+        this.#reportRenderFailure(surface, e);
       }
     }
   }
@@ -150,7 +153,7 @@ export class RenderChecks extends Check {
    * a browser API the sandbox does not provide, or a server-rendering requirement, which are
    * this tool's gaps, not the plugin's.
    */
-  #reportRenderFailure(where, hasCurrentFile, e) {
+  #reportRenderFailure({ where, hasCurrentFile, contact }, e) {
     const message = e?.message ?? String(e);
 
     if (/getServerSnapshot/.test(message)) {
@@ -169,9 +172,10 @@ export class RenderChecks extends Check {
       return;
     }
 
-    const selection = hasCurrentFile
-      ? "the portal's own selection"
-      : "useCurrentFile() null, which is what this surface gets";
+    let selection = "useCurrentFile() null, which is what this surface gets";
+    if (hasCurrentFile) selection = "the portal's own selection";
+    if (contact)
+      selection = `a ${contact.type} selected in Contacts, where useCurrentFile() is null and usePluginRuntime().currentContact is the selection${contact.email ? "" : ", without an email"}`;
 
     const hint = /Cannot read propert|Cannot destructure|of null|of undefined/.test(message)
       ? " - the value a hook returned was used without a guard; render a placeholder for the empty case instead"

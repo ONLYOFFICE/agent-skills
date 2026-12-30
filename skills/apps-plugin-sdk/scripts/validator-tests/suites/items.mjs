@@ -342,6 +342,102 @@ export default ({ workspace, check }) => {
     submenu.messageSummary,
   );
 
+  // --- people and groups in Contacts -------------------------------------------
+
+  const contacts = workspace.validateProject(
+    "contacts",
+    {
+      pkg: manifestFor("contacts", "FixtureContacts"),
+      bundle: mapScopePlugin({
+        onLoadBody: `
+    const onItemClick = async (id) => {
+      if (typeof id !== "string") throw new Error("not a person");
+      return { actions: ["show-toast"] };
+    };
+    const add = (key, rest) => this.items.set(key, { key, label: key, icon: "logo.svg", onItemClick, ...rest });
+    add("fixture-contacts-person", { fileType: [], contactTypes: ["member", "guest"] });
+    const toast = async () => ({ actions: ["show-toast"] });
+    add("fixture-contacts-both", { fileType: ["file"], contactTypes: ["group"], itemSecurity: ["Edit"], onItemClick: toast });
+    add("fixture-contacts-bulk", { fileType: [], contactTypes: ["guest"], isGroupAction: true, onItemClick: undefined,
+      onGroupClick: async ([{ id, itemType }]) => ({ actions: itemType === "guest" && typeof id === "string" ? ["show-toast"] : [] }) });
+    add("fixture-contacts-parent", { fileType: [], contactTypes: ["member"], onItemClick: undefined,
+      items: [{ key: "fixture-contacts-child", label: "Child", icon: "logo.svg", onItemClick }] });
+    add("fixture-contacts-split", { fileType: ["file"], contactTypes: ["member", "group"], onItemClick: undefined,
+      items: Object.entries({
+        same: {}, files: { fileType: ["file"] }, people: { fileType: [] },
+        group: { contactTypes: ["group"] }, guest: { contactTypes: ["guest"] }, role: { contactTypes: ["user"] },
+      }).map(([name, lists]) => ({ key: "fixture-split-" + name, label: name, icon: "logo.svg", onItemClick: toast, ...lists })) });
+    add("fixture-contacts-rights", { fileType: [], contactTypes: ["member"], itemSecurity: ["Edit"] });
+    add("fixture-contacts-off", { fileType: ["file"], contactTypes: [], onItemClick: toast });
+    add("fixture-contacts-open", { contactTypes: ["member"] });
+    add("fixture-contacts-role", { fileType: [], contactTypes: ["user"] });
+    add("fixture-contacts-empty", { fileType: [], contactTypes: [] });
+    add("fixture-contacts-string", { fileType: [], contactTypes: "member" });`,
+      }),
+      src: contextMenuSource(),
+    },
+    "--invoke",
+  );
+
+  check(
+    "an item for Contacts is clicked on a person, its submenu child too, and a group action gets the type",
+    contacts.errorsMention('"fixture-contacts-person" onItemClick on a member returns action "show-toast"') &&
+      contacts.errorsMention('> "fixture-contacts-child" onItemClick on a member returns action "show-toast"') &&
+      contacts.errorsMention('"fixture-contacts-bulk" onGroupClick on a guest returns action "show-toast"') &&
+      !contacts.hasFindingMentioning('"fixture-contacts-person"', "threw") &&
+      !contacts.hasFindingMentioning('"fixture-contacts-child"', "threw"),
+    contacts.messageSummary,
+  );
+
+  const clickedOn = (child) =>
+    Object.entries({ file: "", member: " on a member", guest: " on a guest", group: " on a group" })
+      .filter(([, on]) => contacts.errorsMention(`> "fixture-split-${child}" onItemClick${on} returns action "show-toast"`))
+      .map(([target]) => target)
+      .join("+");
+
+  check(
+    "a submenu child is clicked where the portal shows it: by its own lists or else its parent's, and only where the parent is",
+    clickedOn("same") === "file+member" &&
+      clickedOn("files") === "file" &&
+      clickedOn("people") === "member" &&
+      clickedOn("group") === "group" &&
+      clickedOn("guest") === "",
+    contacts.messageSummary,
+  );
+  check(
+    "a submenu child for people its parent is not shown for is a warning",
+    contacts.warningsMention('> "fixture-split-guest" contactTypes lists guest, where its parent is not shown') &&
+      !contacts.hasFindingMentioning('> "fixture-split-group"', "its parent is not shown"),
+    contacts.messageSummary,
+  );
+  check(
+    "a filter of files and rooms on an item that is only for Contacts is a warning, since Contacts do not check it",
+    contacts.warningsMention('"fixture-contacts-rights" sets itemSecurity, which the portal does not check in Contacts') &&
+      !contacts.hasFindingMentioning('"fixture-contacts-both" sets itemSecurity'),
+    contacts.messageSummary,
+  );
+  check(
+    "an item for files and for Contacts is clicked on both",
+    contacts.errorsMention('"fixture-contacts-both" onItemClick returns action "show-toast"') &&
+      contacts.errorsMention('"fixture-contacts-both" onItemClick on a group returns action "show-toast"'),
+    contacts.messageSummary,
+  );
+  check(
+    "contactTypes without fileType is a warning, since a portal before 4.1 shows the item for every file",
+    contacts.warningsMention('"fixture-contacts-open" has contactTypes but no fileType') &&
+      !contacts.hasFindingMentioning('"fixture-contacts-person"', "no fileType"),
+    contacts.messageSummary,
+  );
+  check(
+    "contactTypes that names nobody is an error: a value outside the enum, an empty array, not an array",
+    contacts.errorsMention('"fixture-contacts-role" contactTypes contains "user", which is not a ContactType value') &&
+      contacts.errorsMention('"fixture-contacts-empty" contactTypes is an empty array') &&
+      contacts.errorsMention('"fixture-contacts-string" contactTypes must be an array') &&
+      contacts.errorsMention('> "fixture-split-role" contactTypes contains "user"') &&
+      !contacts.hasFindingMentioning('"fixture-contacts-off" contactTypes'),
+    contacts.messageSummary,
+  );
+
   // --- scope-specific shapes ---------------------------------------------------
 
   const mainButton = workspace.validateProject("main-button-dead", {
@@ -798,7 +894,8 @@ export default ({ workspace, check }) => {
       adder: "addInfoPanelWidgetItem",
       getter: "getInfoPanelWidgetItems",
       onLoadBody: `this.widgets.set("fixture-info-panel-widget-good", { key: "fixture-info-panel-widget-good", component: () => null });
-    this.widgets.set("fixture-info-panel-widget-empty", { key: "fixture-info-panel-widget-empty", filesType: ["room"] });`,
+    this.widgets.set("fixture-info-panel-widget-empty", { key: "fixture-info-panel-widget-empty", filesType: ["room"] });
+    this.widgets.set("fixture-info-panel-widget-contacts", { key: "fixture-info-panel-widget-contacts", component: () => null, contactTypes: ["member", "user"], tabs: ["info_details"] });`,
     }),
     src: scopeSource({ adder: "addInfoPanelWidgetItem", getter: "getInfoPanelWidgetItems" }),
   });
@@ -812,6 +909,12 @@ export default ({ workspace, check }) => {
   check(
     "an info panel widget without a component is an error",
     infoPanelWidgets.errorsMention('InfoPanelWidget item "fixture-info-panel-widget-empty" has no component'),
+    infoPanelWidgets.messageSummary,
+  );
+  check(
+    "contactTypes of an info panel widget are checked as those of a menu item, and its tabs are not read in Contacts",
+    infoPanelWidgets.errorsMention('"fixture-info-panel-widget-contacts" contactTypes contains "user"') &&
+      infoPanelWidgets.warningsMention('"fixture-info-panel-widget-contacts" sets tabs, which the portal does not check in Contacts'),
     infoPanelWidgets.messageSummary,
   );
 

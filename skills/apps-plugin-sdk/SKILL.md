@@ -72,11 +72,11 @@ A question that turns out to need a whole feature is better answered by building
 | They want | Scope | Visible surface |
 |---|---|---|
 | A whole screen of their own — a dashboard, a list, a workspace; a tool for developers goes in Developer Tools, only when `appears` lists `Section.DeveloperTools` | [`ArticleNavigation`](references/items/article-navigation-item.md) | a full page, `component`; on portal 4.1 also sub-items (`items`), a card on Home (`dashboardCard`) or the Developer Tools overview (`developerToolsCard`), a counter (`badge`) that opens its messages (`notifications`) |
-| An action on a selected file, folder or room | [`ContextMenu`](references/items/context-menu-item.md) | none, or a modal it opens |
+| An action on a selected file, folder or room, or on a person or a group in Contacts (portal 4.1) | [`ContextMenu`](references/items/context-menu-item.md) | none, or a modal it opens |
 | A "create new…" entry | [`MainButton`](references/items/main-button-item.md) | none, or a dialog it opens |
 | An entry point in the user's own profile menu | [`ProfileMenu`](references/items/profile-menu-item.md) | none — one item; what its click opens is up to you |
 | Information about a file or room, alongside it | [`InfoPanel`](references/items/info-panel-item.md) | a tab, `component` |
-| A short status or action about a file or room, on the info panel's own tabs — "a meeting is on, Join" | [`InfoPanelWidget`](references/items/info-panel-widget-item.md) | a block under the item's title, `component` (portal 4.1) |
+| A short status or action about a file or room, on the info panel's own tabs — "a meeting is on, Join" — or about a person or a group in Contacts — "Write in chat" | [`InfoPanelWidget`](references/items/info-panel-widget-item.md) | a block under the item's title, `component` (portal 4.1) |
 | To own a file extension — icon, open action | [`File`](references/items/file-item.md) | none, or a viewer/modal it opens |
 | To react when the user starts a portal action — a create, rename, room or user-type dialog opening, a column toggled; it fires before anything exists and carries no data | [`EventListener`](references/items/event-listener-item.md) | none |
 | A small persistent control in the sidebar | [`ArticleButton`](references/items/article-button-item.md) | a 32×32 slot, `component` |

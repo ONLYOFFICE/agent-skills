@@ -22,6 +22,7 @@
 
 import * as fs from "node:fs";
 
+import { contactsOf, menuTargets } from "../contacts.mjs";
 import { MODULE_RUNTIME, SCOPE_CONTRACT } from "../contract.mjs";
 import { Check } from "./findings.mjs";
 import {
@@ -112,23 +113,25 @@ const messageClicks = (notifications) =>
     return calls;
   });
 
-const menuClicks = (item) => {
-  const calls = [];
-  if (isFn(item.onItemClick)) calls.push(["onItemClick", () => item.onItemClick(1)]);
-  else if (isFn(item.onClick)) calls.push(["onClick", () => item.onClick(1)]);
-  if (isFn(item.onGroupClick)) calls.push(["onGroupClick", () => item.onGroupClick([{ id: 1, itemType: "file" }])]);
-  return calls;
-};
+const menuClicks = (item, parent) =>
+  menuTargets(item, parent).flatMap((target) => {
+    const at = target.itemType === "file" ? "" : ` on a ${target.itemType}`;
+    const calls = [];
+    if (isFn(item.onItemClick)) calls.push([`onItemClick${at}`, () => item.onItemClick(target.id)]);
+    else if (isFn(item.onClick)) calls.push([`onClick${at}`, () => item.onClick(target.id)]);
+    if (isFn(item.onGroupClick)) calls.push([`onGroupClick${at}`, () => item.onGroupClick([target])]);
+    return calls;
+  });
 
-const invocationsFor = (scope, item, isSubItem = false) => {
-  const calls = INVOCATIONS[scope] ? INVOCATIONS[scope](item) : menuClicks(item);
+const invocationsFor = (scope, item, parent = null) => {
+  const calls = INVOCATIONS[scope] ? INVOCATIONS[scope](item) : menuClicks(item, parent);
 
   // The portal ignores a navigation sub-item's own items, so there is nothing to click in them.
-  if (scope === "ArticleNavigation" && isSubItem) return calls;
+  if (scope === "ArticleNavigation" && parent) return calls;
 
   // A submenu child, or a navigation sub-item's card, is clicked by the same host code as its parent.
   for (const child of Array.isArray(item.items) ? item.items : [])
-    for (const [name, run] of invocationsFor(scope, child ?? {}, true))
+    for (const [name, run] of invocationsFor(scope, child ?? {}, item))
       calls.push([`> "${child?.key ?? child?.label ?? "?"}" ${name}`, run]);
 
   return calls;
@@ -148,12 +151,17 @@ export class RuntimeChecks extends Check {
   }
 
   /** Deduplicated - the same component registered twice is one render. */
-  #collectSurface(where, component, hasCurrentFile) {
+  #collectSurface(where, component, hasCurrentFile, contact = null) {
     if (!component) return;
-    if (this.surfaces.some((surface) => surface.component === component && surface.hasCurrentFile === hasCurrentFile))
+    if (
+      this.surfaces.some(
+        (surface) =>
+          surface.component === component && surface.hasCurrentFile === hasCurrentFile && surface.contact === contact,
+      )
+    )
       return;
 
-    this.surfaces.push({ where, component, hasCurrentFile });
+    this.surfaces.push({ where, component, hasCurrentFile, contact });
   }
 
   async run() {
@@ -307,7 +315,14 @@ export class RuntimeChecks extends Check {
 
       // The info panel's tabs and widgets are the item surfaces the portal renders over a selection.
       const overSelection = scope === "InfoPanel" || scope === "InfoPanelWidget";
-      this.#collectSurface(`${scope} item "${key}" component`, item.component, overSelection);
+      // A widget with contactTypes is over a file or a room only when it lists their types too.
+      const contacts = scope === "InfoPanelWidget" ? contactsOf(item) : [];
+
+      for (const contact of contacts)
+        this.#collectSurface(`${scope} item "${key}" component`, item.component, false, contact);
+
+      if (!contacts.length || item.filesType?.length)
+        this.#collectSurface(`${scope} item "${key}" component`, item.component, overSelection);
 
       // A navigation sub-item is a page of its own.
       for (const child of Array.isArray(item.items) ? item.items : [])

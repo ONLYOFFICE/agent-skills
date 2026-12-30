@@ -179,6 +179,51 @@ import { useCurrentFile } from "@onlyoffice/docspace-plugin-sdk/react";
     widget.messageSummary,
   );
 
+  const contactWidgetDir = workspace.write("render-contacts", {
+    pkg: manifestFor("render-contacts", "FixtureRenderContacts", { scopes: ["InfoPanelWidget"] }),
+    bundle: mapScopePlugin({
+      field: "widgets",
+      adder: "addInfoPanelWidgetItem",
+      getter: "getInfoPanelWidgetItems",
+      imports: `import { jsx } from "react/jsx-runtime";
+import { useCurrentFile, usePluginRuntime } from "@onlyoffice/docspace-plugin-sdk/react";
+`,
+      prelude: `const Name = () => { const { currentContact } = usePluginRuntime(); return jsx("p", { children: currentContact.displayName }); };
+const Mail = () => { const { currentContact } = usePluginRuntime(); return jsx("p", { children: currentContact.email.split("@")[0] }); };
+const Title = () => { ${READS_FILE} };
+const Both = () => { ${GUARDED} };
+`,
+      onLoadBody: `const add = (key, rest) => this.widgets.set(key, { key, ...rest });
+    add("fixture-render-contacts-name", { component: Name, contactTypes: ["member", "group"] });
+    add("fixture-render-contacts-mail", { component: Mail, contactTypes: ["member", "group"] });
+    add("fixture-render-contacts-title", { component: Title, contactTypes: ["guest"] });
+    add("fixture-render-contacts-both", { component: Both, contactTypes: ["guest"], filesType: ["room"] });`,
+    }),
+    src: scopeSource({ adder: "addInfoPanelWidgetItem", getter: "getInfoPanelWidgetItems" }),
+  });
+
+  workspace.installRenderer(contactWidgetDir);
+  const contactWidget = workspace.validate(contactWidgetDir);
+
+  check(
+    "a widget for Contacts is rendered over each type it lists, and over a file only when it lists files too",
+    contactWidget.runtime.render?.attempted === 7 &&
+      !contactWidget.hasFindingMentioning('"fixture-render-contacts-name"') &&
+      !contactWidget.hasFindingMentioning('"fixture-render-contacts-both"'),
+    `${JSON.stringify(contactWidget.runtime.render)} ${contactWidget.messageSummary}`,
+  );
+  check(
+    "a widget that takes an email for granted fails on a group, which has none",
+    contactWidget.hasFindingMentioning('"fixture-render-contacts-mail"', "a group selected in Contacts", "without an email") &&
+      !contactWidget.hasFindingMentioning('"fixture-render-contacts-mail"', "a member selected in Contacts"),
+    contactWidget.messageSummary,
+  );
+  check(
+    "a widget for Contacts that reads useCurrentFile() without a guard is a render error",
+    contactWidget.hasFindingMentioning('"fixture-render-contacts-title"', "useCurrentFile() is null"),
+    contactWidget.messageSummary,
+  );
+
   const subPageDir = workspace.write("render-sub-item", {
     pkg: manifestFor("render-sub-item", "FixtureRenderSubItem", { scopes: ["ArticleNavigation"] }),
     bundle: mapScopePlugin({
