@@ -30,6 +30,7 @@ $SKILL/references/                   the knowledge base — read these instead o
 |---|---|
 | The build workflow — scaffold, write, build, validate, preview, report | [build.md](references/build.md) |
 | The audit workflow — the switches, both passes, what to read for, how to report | [audit.md](references/audit.md) |
+| Something does not load, show or save — the switches, load failures, symptom tables | [troubleshooting.md](references/troubleshooting.md) |
 | Which scopes exist, what version to target, what is not supported | [plugins/scopes.md](references/plugins/scopes.md) |
 | What the class implements, how the portal gets it, localisation, deprecated members | [plugins/plugin.md](references/plugins/plugin.md) |
 | One scope — its filter field, where it renders, what the host does with its fields | its page, linked from [Pick scopes](#pick-scopes); what every item shares — keys, role and device filters, `UserRole` — in [items/common-fields.md](references/items/common-fields.md) |
@@ -42,7 +43,7 @@ $SKILL/references/                   the knowledge base — read these instead o
 | The UI kit in a plugin — what differs from the `apps-ui-kit` skill (imports, providers, dialogs, toasts), the layout of its wrappers, the traps only the portal shows | [ui-kit.md](references/ui-kit.md) |
 | Anything visual that is not a kit prop: theme variables, the type scale and spacing, scoping a stylesheet, which rules win | [styles.md](references/styles.md) |
 | Whether to take a third-party package, which one, and what it leaves unhandled | [dependencies.md](references/dependencies.md) |
-| Load order, the silent-failure tables, what breaks the portal, limits | [portal.md](references/portal.md) |
+| The loading sequence, what breaks the portal, limits | [portal.md](references/portal.md) |
 | Calling the REST API from a component and from the class, file bytes, uploads, `cspDomains` | [rest-api.md](references/rest-api.md) |
 | Reading an SDK 2 plugin (declarative trees) | [sdk-2-plugins.md](references/sdk-2-plugins.md) |
 | A signature, a prop list, an enum's values, a method's parameters | the docs page linked from the reference — start at the [interfaces](https://api.onlyoffice.com/docspace/plugins-sdk/usage-sdk/coding-plugin/interfaces/plugins.md) or the [React runtime](https://api.onlyoffice.com/docspace/plugins-sdk/usage-sdk/coding-plugin/react.md) |
@@ -95,7 +96,7 @@ The official one-line description of each scope is in [Creating plugin template]
 
 Answer from the references and the documentation pages they link, not from memory — the docs say what compiles, the references say what the portal does with it, and material circulating about the SDK describes scopes, hooks and interfaces that never shipped. If you cannot point at the scope, interface, hook, field or action in the references, the docs or the installed SDK, say it is not supported on the target pair and name the closest thing that is.
 
-"Why doesn't my item appear?" and "why is my page blank?" are the most frequent questions. When the plugin may not have loaded at all, first ask what its row in the plugin list says (Developer Tools → Plugin SDK on portal 4.1, Settings → Integration → Plugins before it) — a plugin that failed to load or initialize is flagged there with the portal's own reason ([portal.md → When loading fails](references/portal.md#when-loading-fails)). One that loaded fails silently, and the answer is nearly always in the silent-failures tables in [portal.md](references/portal.md#silent-failures). Give the direct answer, then the reason — and label portal quirks as quirks (the filter field is `usersTypes` for some scopes and `usersType` for others; a modal opened from a menu has no current file), so people can tell principle from accident.
+"Why doesn't my item appear?" and "why is my page blank?" are the most frequent questions. When the plugin may not have loaded at all, first ask what its row in the plugin list says (Developer Tools → Plugin SDK on portal 4.1, Settings → Integration → Plugins before it) — a plugin that failed to load or initialize is flagged there with the portal's own reason ([troubleshooting.md → When loading fails](references/troubleshooting.md#when-loading-fails)). One that loaded fails silently, and the answer is nearly always in the silent-failures tables in [troubleshooting.md](references/troubleshooting.md#silent-failures). Give the direct answer, then the reason — and label portal quirks as quirks (the filter field is `usersTypes` for some scopes and `usersType` for others; a modal opened from a menu has no current file), so people can tell principle from accident.
 
 ## The rules that decide whether it works
 
@@ -120,4 +121,4 @@ They apply whether writing or judging, and **no tool catches most of them**. The
 - **Item keys are prefixed with the manifest `name`, verbatim** — the maps are portal-wide. `File` and `Theme` are the exceptions: a `File` key is its extension, dot included, or its click falls through to the portal's own, and a `Theme` key is scoped under the plugin's own name ([common-fields.md](references/items/common-fields.md#item-keys-are-portal-wide)).
 - **A stylesheet is a `.module.css`** — `plugin.css` lands in the portal's own head ([styles.md](references/styles.md#scoped-css)).
 - **Colors come from the theme variables**, and a kit `color` prop takes a CSS value — `var(--accent-main)`, not `"accent"` ([styles.md](references/styles.md#colors)).
-- **Every re-upload needs a new `version`** — before portal 4.1 the portal caches the bundle and the icons by it, and from 4.1 it is still what tells the builds apart; bump the moment you start editing an installed plugin ([portal.md](references/portal.md#silent-failures)).
+- **Every re-upload needs a new `version`** — before portal 4.1 the portal caches the bundle and the icons by it, and from 4.1 it is still what tells the builds apart; bump the moment you start editing an installed plugin ([troubleshooting.md](references/troubleshooting.md#silent-failures)).
