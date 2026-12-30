@@ -2,7 +2,7 @@
 
 What the loader actually does with a plugin — not what the types allow — and therefore why a plugin can install cleanly and do nothing. Observed in the ONLYOFFICE Apps client this skill targets.
 
-Contents: [The loading sequence](#the-loading-sequence) · [What actually breaks the portal](#what-actually-breaks-the-portal) · [Limits](#limits). A plugin that does not load, does not show or shows wrong is looked up by its symptom in [troubleshooting.md](troubleshooting.md), with the switches that keep every plugin from loading; writing one does not need that page.
+Contents: [The loading sequence](#the-loading-sequence) · [Personal plugins](#personal-plugins) · [What actually breaks the portal](#what-actually-breaks-the-portal) · [Limits](#limits). A plugin that does not load, does not show or shows wrong is looked up by its symptom in [troubleshooting.md](troubleshooting.md), with the switches that keep every plugin from loading; writing one does not need that page.
 
 ## The loading sequence
 
@@ -43,6 +43,14 @@ The packed `config.json` and how `package.json` maps onto it are in [Config](htt
 - `nameLocale` / `descriptionLocale` — `{ "ru": "…", "en-US": "…" }`, used for the plugin list only; item labels you localise yourself.
 - `cssUrl` — points at `plugin.css`; re-installing updates the `<link>` in place, disabling removes it. CSS is the one thing torn down on disable — script side effects are not.
 
+## Personal plugins
+
+Portal 4.1. A member who is not a guest installs a plugin for themselves alone, on the Plugin SDK page of Developer Tools: the upload dialog asks an administrator whether the plugin is for the workspace or personal, and gives any other member a personal one (the zip goes to `POST api/2.0/settings/webplugins?personal=true`).
+
+- It loads for its owner alone, with its own state and settings. Administrators see the members' plugins in the same list, without their settings, and can switch them on or off and delete them.
+- **A workspace plugin under the same `name` or `pluginName` comes first**, an installation-wide one too: a personal upload under it is refused, and a personal copy installed before it stays in its owner's list, marked *Not in use*, but is not loaded.
+- Its `cspDomains` are checked at upload and work on its owner's pages alone ([below](#what-actually-breaks-the-portal)).
+
 ## What actually breaks the portal
 
 A module plugin runs in the portal's own window — its DOM, cookies and `localStorage` in reach. The only guard is the error boundary around each plugin component; everything outside a component is unguarded.
@@ -64,7 +72,7 @@ Enforced server-side; exceeding one rejects the upload. The archive and asset li
 | Archive size, and each extracted entry | 5 MB |
 | Archive entries | 13 — `plugin.js`, `config.json`, the `assets/` folder entry the packer writes, and ten more; `plugin.css` is one of the ten, so a plugin with a stylesheet has room for **9** assets |
 | Assets | `.svg` `.png` `.jpg` `.jpeg` only — compared case-sensitively, so `icon.PNG` is dropped without a word — and no subdirectories |
-| Plugins per portal | 100 |
+| Plugins per portal | 100, and 10 personal ones per member |
 | Upload format | `.zip` containing `plugin.js` and `config.json` |
 | Stored settings (`save()` / `saveSettings`) | one string of 4096 characters (255 before 4.1); longer is refused with a 400, not truncated |
 
